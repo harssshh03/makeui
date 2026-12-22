@@ -1,0 +1,42 @@
+{
+  "name": "makeui",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "latest",
+    "clsx": "latest",
+    "cuelume": "latest",
+    "emojibase-data": "^18.0.0",
+    "frimousse": "^0.4.0",
+    "input-otp": "^1.5.0",
+    "lucide-react": "latest",
+    "motion": "latest",
+    "next": "latest",
+    "react": "latest",
+    "react-activity-calendar": "^3.2.7",
+    "react-dom": "latest",
+    "shiki": "^4.6.1",
+    "simple-icons": "^16.41.0",
+    "tailwind-merge": "latest",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@tailwindcss/postcss": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "latest",
+    "tailwindcss": "latest",
+    "typescript": "^5.9.3"
+  }
+}

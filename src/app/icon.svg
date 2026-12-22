@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <style>
+    .tile { fill: #f7f7f5; stroke: rgba(17,17,19,0.12); }
+    .ll { fill: #2c3038; }
+    .rl { fill: #17191f; }
+    .ld { fill: #1b1e24; }
+    .rd { fill: #4d535f; }
+    .cf { fill: #2e323b; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #111217; stroke: rgba(255,255,255,0.1); }
+      .ll { fill: #e6eaf0; }
+      .rl { fill: #b2bac7; }
+      .ld { fill: #9aa4b4; }
+      .rd { fill: #ffffff; }
+      .cf { fill: #dfe5ed; }
+    }
+  </style>
+  <rect class="tile" x="2" y="2" width="124" height="124" rx="28" stroke-width="2.5"/>
+  <path class="ld" d="M41 29 L64 57 L56 80 L41 55 Z"/>
+  <path class="rd" d="M87 29 L64 57 L72 80 L87 55 Z"/>
+  <path class="cf" d="M64 57 L72 80 L56 80 Z"/>
+  <path class="ll" d="M22 41 L41 29 L41 87 L22 99 Z"/>
+  <path class="rl" d="M106 41 L87 29 L87 87 L106 99 Z"/>
+</svg>
