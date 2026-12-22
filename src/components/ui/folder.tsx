@@ -140,24 +140,24 @@ export function Folder({
   const bodyHeightClass =
     size === "sm" ? "h-[78px]" : size === "lg" ? "h-[126px]" : "h-[102px]";
 
-  // Resting staggered peek so all 3 sheets are clearly visible inside the folder
+  // Resting staggered peek, tucked inside the folder's sides
   const restConfigs = [
-    { x: -10, y: -4, rotate: -4 },
+    { x: -5, y: -5, rotate: -3 },
     { x: 0, y: -12, rotate: 0 },
-    { x: 10, y: -7, rotate: 4 },
+    { x: 5, y: -8, rotate: 3 },
   ];
 
-  // Open fanned rise — crisp staggered arc with zero clipping
+  // Open fanned rise, narrow enough to stay within the folder width
   const openConfigs = [
-    { x: -28, y: -32, rotate: -13 },
+    { x: -18, y: -32, rotate: -9 },
     { x: 0, y: -44, rotate: 0 },
-    { x: 28, y: -30, rotate: 13 },
+    { x: 18, y: -30, rotate: 9 },
   ];
 
   const reducedOpenConfigs = [
-    { x: -18, y: -16, rotate: -6 },
+    { x: -10, y: -16, rotate: -4 },
     { x: 0, y: -24, rotate: 0 },
-    { x: 18, y: -16, rotate: 6 },
+    { x: 10, y: -16, rotate: 4 },
   ];
 
   const backGradId = `${uid}-back`;
@@ -214,7 +214,7 @@ export function Folder({
           {/* 2. Three separate sheets inside, peeking at staggered heights with faint lines */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-[10%] top-[10%] bottom-[14%] overflow-visible"
+            className="pointer-events-none absolute inset-x-[17%] top-[10%] bottom-[14%] overflow-visible"
           >
             {visiblePapers.map((paper, index) => {
               const rest = restConfigs[index] ?? restConfigs[1]!;

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, Copy, RotateCcw } from "lucide-react";
 import { siBun, siNpm, siPnpm, siTailwindcss, siYarn } from "simple-icons";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { REGISTRY_BASE_URL, SUPPORT_URL } from "@/lib/site-config";
@@ -192,42 +193,68 @@ const PullCordStage = dynamic(
   },
 );
 
-const DockDemo = dynamic(
+const PromptBoxDemo = dynamic(
   () =>
-    import("@/components/ui/dock").then((m) => {
-      const C = () => (
-        <div className="flex flex-col items-center gap-4">
-          <m.Dock
-            slotSize={46}
-            magnification={1.36}
-            distance={115}
-            items={m.DEFAULT_BRAND_DOCK_ITEMS}
-          />
-          <p className="text-xs text-muted">Hover over the dock</p>
-        </div>
-      );
+    import("@/components/ui/prompt-box").then((m) => {
+      const C = () => {
+        const [generating, setGenerating] = useState(false);
+        const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+        const stop = () => {
+          if (timer.current) clearTimeout(timer.current);
+          setGenerating(false);
+        };
+
+        // clear the fake reply timer if the demo unmounts
+        useEffect(
+          () => () => {
+            if (timer.current) clearTimeout(timer.current);
+          },
+          [],
+        );
+
+        return (
+          <div className="flex w-full max-w-md flex-col items-center gap-4">
+            <m.PromptBox
+              generating={generating}
+              onSend={() => {
+                setGenerating(true);
+                timer.current = setTimeout(() => setGenerating(false), 2500);
+              }}
+              onStop={stop}
+            />
+            <p className="text-xs text-muted">
+              Type a prompt, attach a file or try voice typing
+            </p>
+          </div>
+        );
+      };
       return C;
     }),
   {
     ssr: false,
-    loading: () => <div className="h-24 w-64 rounded-2xl bg-surface/70" />,
+    loading: () => <div className="h-36 w-full max-w-md rounded-2xl bg-surface/70" />,
   },
 );
 
-const EmojiDemo = dynamic(
+const FolderDemo = dynamic(
   () =>
-    import("@/components/ui/emoji-reaction").then((m) => {
+    import("@/components/ui/folder").then((m) => {
       const C = () => (
-        <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-line bg-bg p-6 shadow-[var(--shadow-tactile-surface)]">
-          <p className="text-xs text-muted">Click a chip or tap + to pick an emoji</p>
-          <m.EmojiReaction />
+        <div className="flex w-full max-w-lg flex-col items-center gap-4 rounded-2xl border border-line bg-bg p-6 shadow-[var(--shadow-tactile-surface)]">
+          <p className="text-xs text-muted">Hover a folder or click to keep it open</p>
+          <div className="flex flex-wrap items-end justify-center gap-8 pt-8">
+            <m.Folder size="sm" label="Drafts" count={4} />
+            <m.Folder label="Components" count={20} tone="amber" />
+            <m.Folder size="lg" label="Brand Kit" count={9} tone="graphite" />
+          </div>
         </div>
       );
       return C;
     }),
   {
     ssr: false,
-    loading: () => <div className="h-28 w-full max-w-md rounded-2xl bg-surface/70" />,
+    loading: () => <div className="h-56 w-full max-w-lg rounded-2xl bg-surface/70" />,
   },
 );
 
@@ -317,17 +344,17 @@ export function HeroSection({ componentCount }: { componentCount: number }) {
   );
 }
 
-type StageTab = "dock" | "emoji" | "document-extract";
+type StageTab = "prompt-box" | "folder" | "document-extract";
 
 const STAGE_TABS: { id: StageTab; label: string }[] = [
-  { id: "dock", label: "Dock" },
-  { id: "emoji", label: "Emoji reaction" },
   { id: "document-extract", label: "Document Extract" },
+  { id: "prompt-box", label: "Prompt Box" },
+  { id: "folder", label: "Folder Pack" },
 ];
 
 export function PlayableStage() {
   const rm = useReducedMotion();
-  const [tab, setTab] = React.useState<StageTab>("dock");
+  const [tab, setTab] = React.useState<StageTab>("prompt-box");
 
   return (
     <div className="space-y-6 text-left">
@@ -387,8 +414,8 @@ export function PlayableStage() {
             transition={{ duration: rm ? 0.08 : 0.18 }}
             className="flex w-full justify-center overflow-visible"
           >
-            {tab === "dock" ? <DockDemo /> : null}
-            {tab === "emoji" ? <EmojiDemo /> : null}
+            {tab === "prompt-box" ? <PromptBoxDemo /> : null}
+            {tab === "folder" ? <FolderDemo /> : null}
             {tab === "document-extract" ? <DocExtractDemo /> : null}
           </motion.div>
         </AnimatePresence>
