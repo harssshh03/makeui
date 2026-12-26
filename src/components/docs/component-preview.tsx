@@ -53,6 +53,11 @@ import { EmojiReaction } from "@/components/ui/emoji-reaction";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { DocumentExtract } from "@/components/ui/document-extract";
 import { ContributionGraph } from "@/components/ui/contribution-graph";
+import { CommitGraph } from "@/components/ui/commit-graph";
+import { ExpandableCard } from "@/components/ui/expandable-card";
+import { ShoppingCartGrid } from "@/components/ui/shopping-cart-grid";
+import { DataPipeline } from "@/components/ui/data-pipeline";
+import { LiveVisitorMap } from "@/components/ui/live-visitor-map";
 import type { Contribution } from "@/lib/github";
 import { MakeUILogo } from "@/components/brand/logo";
 
@@ -63,7 +68,7 @@ const SAMPLE_CONTRIBUTIONS: Contribution[] = (() => {
     const d = new Date(start.getTime() + i * 86400000);
     const seed = (i * 37 + 13) % 19;
     const count = seed < 5 ? 0 : seed < 10 ? (seed % 3) + 1 : seed < 15 ? (seed % 6) + 4 : (seed % 8) + 9;
-    const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4;
+    const level = (count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4) as 0 | 1 | 2 | 3 | 4;
     out.push({ date: d.toISOString().slice(0, 10), count, level });
   }
   return out;
@@ -202,7 +207,7 @@ export function ComponentPreview({ slug }: { slug: string }) {
           </div>
           <div className="flex flex-wrap items-end justify-around gap-8 rounded-2xl border border-dashed border-line bg-bg px-6 pt-12 pb-8 shadow-[var(--shadow-tactile-surface)]">
             <Folder size="sm" tone={folderTone} label="Drafts" count={4} papers={[{ id: "d1", label: "notes.md" }, { id: "d2", label: "todo.txt" }, { id: "d3", label: "spec.md" }]} />
-            <Folder size="default" tone={folderTone} label="Components" count={20} />
+            <Folder size="default" tone={folderTone} label="Components" count={25} />
             <Folder size="lg" tone="graphite" label="Brand Kit" count={9} papers={[{ id: "b1", label: "logo.svg" }, { id: "b2", label: "og.png" }, { id: "b3", label: "icons.tsx" }]} />
           </div>
         </div>
@@ -302,7 +307,7 @@ export function ComponentPreview({ slug }: { slug: string }) {
             items={[
               { id: "overview", label: "Overview", icon: <Home className="size-4" /> },
               { id: "inbox", label: "Inbox", icon: <Inbox className="size-4" />, badge: 4 },
-              { id: "layers", label: "Components", icon: <Layers className="size-4" />, badge: 20 },
+              { id: "layers", label: "Components", icon: <Layers className="size-4" />, badge: 25 },
               { id: "settings", label: "Settings", icon: <Settings className="size-4" /> },
             ]}
           />
@@ -344,7 +349,7 @@ export function ComponentPreview({ slug }: { slug: string }) {
                 brand={<MakeUILogo />}
                 links={[
                   { label: "Components", href: "/components" },
-                  { label: "Support", href: "https://buymeacoffee.com/[USERNAME]", external: true },
+                  { label: "Support", href: "https://buymeacoffee.com/harssh", external: true },
                 ]}
                 actions={<Button size="sm">Get Pro</Button>}
               />
@@ -556,7 +561,7 @@ export function ComponentPreview({ slug }: { slug: string }) {
                     <p className="text-xs text-muted">Updated 2m ago</p>
                   </div>
                 </div>
-                <p className="text-xs text-body">All 20 components loaded cleanly with zero layout shift.</p>
+                <p className="text-xs text-body">All 25 components loaded cleanly with zero layout shift.</p>
                 <Button size="sm">Open</Button>
               </div>
               <div className="divide-y divide-dashed divide-line rounded-xl border border-line bg-bg shadow-[var(--shadow-tactile-surface)]">
@@ -724,6 +729,21 @@ export function ComponentPreview({ slug }: { slug: string }) {
           />
         </div>
       );
+
+    case "commit-graph":
+      return <CommitGraph />;
+
+    case "expandable-card":
+      return <ExpandableCard />;
+
+    case "shopping-cart-grid":
+      return <ShoppingCartGrid />;
+
+    case "data-pipeline":
+      return <DataPipeline />;
+
+    case "live-visitor-map":
+      return <LiveVisitorMap />;
 
     default:
       return null;

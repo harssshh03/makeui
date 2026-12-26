@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Navbar } from "@/components/ui/navbar";
 import { MakeUILogo } from "@/components/brand/logo";
 import { SoundToggle } from "@/components/sound-provider";
-import { ThemeSwitch, ThemeToggle } from "@/components/theme-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { PageViews } from "@/components/page-views";
 import { DotBand, Rule } from "@/components/frame";
-import { SantaHat } from "@/components/christmas/santa-hat";
+// import { SantaHat } from "@/components/christmas/santa-hat";
 import { SantaLights } from "@/components/christmas/santa-lights";
 import { GITHUB_URL, SUPPORT_URL } from "@/lib/site-config";
 
@@ -31,7 +32,7 @@ export function SiteHeader() {
       brand={
         <div className="relative inline-flex items-center">
           {/* SantaHat anchored to the M mark tile (left edge), sibling to Link */}
-          <SantaHat />
+          {/* <SantaHat /> */}
           <Link
             href="/"
             className="rounded-md no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring/35"
@@ -99,7 +100,8 @@ export function SiteFooter() {
               Registry
             </Link>
           </nav>
-          <ThemeSwitch />
+          <PageViews />
+          <ThemeToggle />
         </div>
       </footer>
     </>
