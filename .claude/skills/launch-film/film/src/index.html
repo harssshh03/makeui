@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8" />
+<script type="importmap">
+  {
+    "imports": {
+      "mediabunny": "/node_modules/mediabunny/dist/bundles/mediabunny.min.mjs",
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/"
+    }
+  }
+</script>
+<style>
+  @font-face { font-family: Geist; src: url(/font/geist-sans.woff2); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url(/font/geist-mono.woff2); font-weight: 100 900; }
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+  import { join, look, part, sheet } from "/src/encode.js";
+  import { photograph } from "/src/worlds-out.js";
+  await Promise.all([document.fonts.load("700 40px Geist"), document.fonts.load("600 40px 'Geist Mono'")]);
+  window.studio = { join, look, part, sheet, photograph };
+</script>

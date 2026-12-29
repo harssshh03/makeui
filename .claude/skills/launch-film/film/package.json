@@ -1,0 +1,9 @@
+{
+  "name": "makeui-film",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mediabunny": "1.66.8",
+    "three": "^0.180.0"
+  }
+}
