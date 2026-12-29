@@ -4,11 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { useInView } from "motion/react";
 
-import { CopyButton } from "@/components/copy-button";
+import { CopyButton } from "@/components/site/copy-button";
 import { ComponentPreview } from "@/components/docs/component-preview";
 import { usePackageManager } from "@/components/docs/install-command";
 import { getComponentMeta } from "@/lib/components-catalog";
 import { REGISTRY_BASE_URL } from "@/lib/site-config";
+import { usePhone } from "@/lib/use-phone";
 import { cn } from "@/lib/utils";
 
 /** What a tile stands on. The coloured ones stay light in dark mode, night stays dark in light mode. */
@@ -33,12 +34,15 @@ export interface Tile {
 }
 
 /** One running piece with its name under it. You can use it right here, open it, or copy its command. */
-export function LiveTile({ slug, ground = "plain", room = 340, first, className }: Tile) {
+export function LiveTile({ slug, ground = "plain", room: wanted = 340, first, className }: Tile) {
   const box = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const piece = React.useRef<HTMLDivElement>(null);
   const near = useInView(box, { margin: "300px 0px", initial: !!first });
   const [fit, setFit] = React.useState<number>();
+  // A tile is as wide as the phone, so a wide piece would only get small in it.
+  const phone = usePhone();
+  const room = phone ? Math.min(wanted, 340) : wanted;
   const [manager] = usePackageManager();
   const name = getComponentMeta(slug)?.name ?? slug;
   // The same sum as below, in CSS: tan(atan2(a, b)) is a / b for two lengths.

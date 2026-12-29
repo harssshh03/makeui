@@ -8,6 +8,7 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { ComponentPreview } from "@/components/docs/component-preview";
 import { ArrowRoll } from "@/components/landing/arrow-roll";
 import { useWidth } from "@/components/ui/chart-kit";
+import { usePhone } from "@/lib/use-phone";
 import { cn } from "@/lib/utils";
 
 const SCREENS = [
@@ -28,8 +29,9 @@ const fetchAll = () =>
     import("@/components/demos/market-terminal"),
     import("@/components/demos/support-conversation"),
   ]);
-const ROOM = 1216;
-const TALL = 740;
+/** The size a screen is laid out in before it is scaled, on a big display and on a phone. */
+const WIDE = { room: 1216, tall: 740 };
+const PHONE = { room: 390, tall: 700 };
 
 /** Whole screens you can use right here. The next one opens over the last, from the word you pressed. */
 export function Screens() {
@@ -42,10 +44,9 @@ export function Screens() {
   /** The screen in use, and the one below it that it opened over. */
   const [[on, before], setPair] = React.useState<[number, number | null]>([0, null]);
   const [from, setFrom] = React.useState(0);
-  const fit = width / ROOM;
-  const narrow = width > 0 && width < 640;
-  // On a phone a whole screen would be too small to read. There you see its left part, and can slide it.
-  const scale = narrow ? 0.62 : fit;
+  const phone = usePhone();
+  const { room, tall } = phone ? PHONE : WIDE;
+  const scale = width / room;
 
   const pick = (i: number, tab: HTMLElement) => {
     if (i === on) return;
@@ -78,7 +79,7 @@ export function Screens() {
           <ArrowRoll />
         </Link>
       </div>
-      <div ref={stage} style={{ height: Math.round(TALL * scale) }} className="relative overflow-hidden rounded-[clamp(1rem,2vw,1.75rem)] bg-tray">
+      <div ref={stage} style={{ height: Math.round(tall * scale) }} className="relative overflow-hidden rounded-[clamp(1rem,2vw,1.75rem)] bg-tray">
         {near && width
           ? [before, on].map((i) =>
               i === null ? null : (
@@ -86,15 +87,13 @@ export function Screens() {
                   key={SCREENS[i]!.slug}
                   inert={i !== on}
                   initial={reduced || before === null ? false : { clipPath: `circle(0px at ${from}px 0px)` }}
-                  animate={{ clipPath: `circle(${Math.ceil(Math.hypot(width, TALL * scale))}px at ${from}px 0px)` }}
+                  animate={{ clipPath: `circle(${Math.ceil(Math.hypot(width, tall * scale))}px at ${from}px 0px)` }}
                   transition={{ duration: 0.85, ease: [0.5, 0, 0.1, 1] }}
                   onAnimationComplete={() => i === on && setPair(([a, b]) => (a === i && b !== null ? [a, null] : [a, b]))}
-                  className={cn("absolute inset-0 bg-tray", narrow ? "overflow-x-auto overflow-y-hidden overscroll-x-contain" : "overflow-hidden", i === on ? "z-1" : "z-0")}
+                  className={cn("absolute inset-0 overflow-hidden bg-tray", i === on ? "z-1" : "z-0")}
                 >
-                  <div style={{ width: ROOM * scale, height: TALL * scale }}>
-                    <div style={{ width: ROOM, height: TALL, scale }} className="origin-top-left overflow-hidden p-5">
-                      <ComponentPreview slug={SCREENS[i]!.slug} />
-                    </div>
+                  <div style={{ width: room, height: tall, scale }} className="origin-top-left overflow-hidden p-2 sm:p-5">
+                    <ComponentPreview slug={SCREENS[i]!.slug} />
                   </div>
                 </motion.div>
               ),

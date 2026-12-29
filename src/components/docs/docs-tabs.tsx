@@ -97,7 +97,7 @@ export function DocsTabs({
             id="preview-stage"
             className={cn(
               "flex min-h-[26rem] w-full items-center justify-center rounded-3xl bg-tray",
-              screen ? "p-2 sm:p-3" : "p-4 sm:p-10",
+              screen ? "p-2 sm:p-3" : "p-2.5 sm:p-10",
             )}
           >
             {/* Only one copy runs at a time, so shortcuts and shared animations never clash. */}
@@ -134,7 +134,7 @@ export function DocsTabs({
             <div
               className={cn(
                 "flex min-h-full items-center justify-center",
-                screen ? "items-stretch" : "p-4 sm:p-12",
+                screen ? "items-stretch" : "p-2.5 sm:p-12",
               )}
             >
               {screen ? (

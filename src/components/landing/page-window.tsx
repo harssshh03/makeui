@@ -10,6 +10,7 @@ import { useWidth } from "@/components/ui/chart-kit";
 import { Header } from "@/components/ui/header";
 import { HeroSection } from "@/components/ui/hero-section";
 import { getComponentMeta } from "@/lib/components-catalog";
+import { usePhone } from "@/lib/use-phone";
 import { cn } from "@/lib/utils";
 
 const Opening = () => (
@@ -41,7 +42,8 @@ const PARTS: { slug: string; Piece?: () => React.ReactNode }[] = [
   { slug: "faqs" },
   { slug: "footer" },
 ];
-const ROOM = 1120;
+/** The width the page is laid out at, and on a phone. */
+const [ROOM, PHONE] = [1120, 390];
 /** Milliseconds on each block before it moves on by itself. */
 const STAY = 3600;
 
@@ -55,8 +57,10 @@ export function PageWindow({ children }: { children: React.ReactNode }) {
   const [on, setOn] = React.useState(0);
   const [mine, setMine] = React.useState(false);
   const y = useMotionValue(0);
-  const fit = width / ROOM;
-  const height = Math.round(Math.min(600, width * 0.72));
+  const phone = usePhone();
+  const room = phone ? PHONE : ROOM;
+  const fit = width / room;
+  const height = Math.round(Math.min(600, width * (phone ? 1.4 : 0.72)));
 
   React.useEffect(() => {
     const el = strip.current;
@@ -122,7 +126,7 @@ export function PageWindow({ children }: { children: React.ReactNode }) {
       <div ref={frame} style={{ height }} className="relative overflow-hidden rounded-3xl bg-ground shadow-[var(--shadow-tactile-raised)]">
         {near && width ? (
           <motion.div aria-hidden="true" inert style={{ y }}>
-            <div ref={strip} style={{ width: ROOM, scale: fit }} className="relative origin-top-left">
+            <div ref={strip} style={{ width: room, scale: fit }} className="relative origin-top-left">
               {PARTS.map(({ slug, Piece }) => (
                 <div key={slug}>{Piece ? <Piece /> : <ComponentPreview slug={slug} />}</div>
               ))}

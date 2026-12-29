@@ -2857,6 +2857,22 @@
       ]
     },
     {
+      "name": "sky-watch",
+      "type": "registry:ui",
+      "title": "Sky watch",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sky-watch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slide-to-confirm",
       "type": "registry:ui",
       "title": "Slide to confirm",
@@ -3378,23 +3394,6 @@
       "files": [
         {
           "path": "components/ui/ticket-tear.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "time-dial",
-      "type": "registry:ui",
-      "title": "Time dial",
-      "dependencies": [],
-      "registryDependencies": [
-        "utils",
-        "https://makeui.xyz/r/theme.json",
-        "https://makeui.xyz/r/kit.json"
-      ],
-      "files": [
-        {
-          "path": "components/ui/time-dial.tsx",
           "type": "registry:ui"
         }
       ]
@@ -4440,14 +4439,14 @@
       "type": "registry:block",
       "title": "Market terminal",
       "dependencies": [
-        "@phosphor-icons/react",
-        "motion"
+        "@base-ui/react",
+        "@phosphor-icons/react"
       ],
       "registryDependencies": [
         "utils",
         "https://makeui.xyz/r/theme.json",
-        "https://makeui.xyz/r/chart-kit.json",
-        "https://makeui.xyz/r/kit.json"
+        "https://makeui.xyz/r/kit.json",
+        "https://makeui.xyz/r/popover.json"
       ],
       "files": [
         {

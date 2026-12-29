@@ -7,7 +7,7 @@ import { PaperPlane } from "@/components/docs/paper-plane";
 import { sendPaper } from "@/components/landing/paper-sheet";
 import { glide, type Glide } from "@/lib/glide";
 
-/** Below this the page has no margin left for the trail. The plane stays in the headline then. */
+/** Below this the page has no margin left for the trail. The plane then leaves over the right edge and comes back for the landing. */
 const ROOM = 1392;
 /** Sideways for every pixel down, where one bend meets the next. Every curve joins at this slope, so there are no corners. */
 const LEAN = 0.21;
@@ -42,7 +42,17 @@ function route(root: HTMLElement): Way | null {
   const last = place(to, root);
   const [ex, ey] = [(last.left + last.right) / 2, (last.top + last.bottom) / 2];
   const land = { x: ex, y: ey, top: last.top };
-  if (width < ROOM) return { d: `M${sx} ${sy}h40`, marks: [], land };
+  if (width < ROOM) {
+    const out = width + 80;
+    // The sheet is taller than a phone, so it unfolds from its upper part. Its middle would come far too late.
+    const down = Math.min(ey, last.top + 150);
+    const [gone, back] = [sy + 170, down - 230];
+    return {
+      d: `M${sx} ${sy}C${sx + (out - sx) * 0.6} ${sy} ${out} ${sy + 50} ${out} ${gone}V${back}C${out} ${back + 130} ${ex + (out - ex) * 0.6} ${down} ${ex} ${down}`,
+      marks: [[gone, 0.3], [back, 0.76], [down, 0.9]],
+      land,
+    };
+  }
 
   const sides = [(width + stops[0].right) / 2, stops[0].left / 2];
   let x = sides[0]!;
@@ -158,19 +168,6 @@ export function Flight() {
     const top = root.getBoundingClientRect().top + window.scrollY;
     /** The sheet is still below the screen, or only just peeks in. */
     const below = () => top + way.land.top - window.scrollY > window.innerHeight * 0.92;
-
-    if (!way.marks.length) {
-      // The plane stays behind the last word.
-      const rest = path.getPointAtLength(0);
-      if (spot.current) spot.current.style.transform = `translate3d(${rest.x}px, ${rest.y}px, 0)`;
-      // No room to fly here. The sheet unfolds by itself when you get to it.
-      if (reduced || !below()) return sendPaper(sheet, { open: true });
-      sendPaper(sheet, { open: false });
-      const [x, y] = [sheet.offsetWidth * -0.3, sheet.offsetHeight * -0.3];
-      const watch = new IntersectionObserver(([entry]) => entry?.isIntersecting && sendPaper(sheet, { open: true, x, y, turn: 40 }), { threshold: 0.3 });
-      watch.observe(sheet);
-      return () => watch.disconnect();
-    }
 
     /** The plane, and the far end of its lines. */
     let at = -1;

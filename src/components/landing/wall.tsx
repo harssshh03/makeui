@@ -16,14 +16,14 @@ const COLUMNS: (Tile & { span: string; phone?: boolean })[][] = [
     { slug: "activity-heatmap", span: "row-span-32" },
   ],
   [
-    { slug: "metric-card", room: 400, first: 179, span: "row-span-32", phone: true },
+    { slug: "metric-card", room: 400, first: 179, span: "row-span-32" },
     { slug: "wallet-stack", ground: "sky", span: "row-span-50", phone: true },
     { slug: "liquid-tab-bar", ground: "night", span: "row-span-26" },
     { slug: "agent-plan", room: 360, span: "row-span-54", phone: true },
   ],
   [
     { slug: "calendar", ground: "peach", room: 300, first: 352, span: "row-span-56", phone: true },
-    { slug: "time-dial", room: 320, span: "row-span-50" },
+    { slug: "sky-watch", room: 320, span: "row-span-50", phone: true },
     { slug: "control-center", ground: "lilac", room: 340, span: "row-span-56" },
   ],
   [
