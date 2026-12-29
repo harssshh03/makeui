@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { ComponentGrid } from "@/components/docs/component-grid";
 import { itemsOf, LIBRARY, type LibraryKind } from "@/lib/components-catalog";
+import { JsonLd, shelfData } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 /** From one shelf to the next, on screens that are too narrow for the sidebar. */
@@ -32,6 +33,7 @@ function Shelves({ kind }: { kind: LibraryKind }) {
 export function ShelfPage({ kind, children }: { kind: LibraryKind; children: React.ReactNode }) {
   return (
     <main>
+      <JsonLd data={shelfData(kind)} />
       <Shelves kind={kind} />
       <h1 className="display text-4xl text-fg">{LIBRARY.find((s) => s.kind === kind)!.label}</h1>
       <p className="mt-3 mb-8 max-w-xl text-base text-body">{children}</p>

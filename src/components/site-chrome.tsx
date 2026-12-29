@@ -111,8 +111,9 @@ export function SiteHeader() {
   );
 }
 
+/* The same soft pill as in the header. */
 const linkClass =
-  "rounded text-body no-underline underline-offset-4 outline-none transition-colors hover:text-fg hover:underline";
+  "inline-flex h-9 items-center rounded-full px-3 text-body no-underline outline-none transition-[background-color,color,scale] duration-200 hover:bg-accent hover:text-fg active:scale-[0.97] motion-reduce:active:scale-100";
 
 export function SiteFooter() {
   return (
@@ -122,7 +123,7 @@ export function SiteFooter() {
           <Link href="/" aria-label="makeui home" className="group inline-flex rounded no-underline outline-none">
             <Logo />
           </Link>
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+          <nav aria-label="Footer" className="-ml-3 flex flex-wrap items-center gap-0.5 text-sm font-medium">
             {LIBRARY.map((shelf) => (
               <Link key={shelf.kind} href={shelf.href} className={linkClass}>
                 {shelf.label}
@@ -135,7 +136,7 @@ export function SiteFooter() {
               href={SUPPORT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group/heart inline-flex items-center gap-1.5 ${linkClass}`}
+              className={`group/heart gap-1.5 ${linkClass}`}
             >
               Support MakeUI
               <HeartIcon weight="bold"

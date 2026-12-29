@@ -1,9 +1,13 @@
 /**
  * Single source of truth for MakeUI site, registry, and support config.
  */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://makeui.xyz"
-);
+const own = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+
+/** The address people see and type. Install commands use it. */
+export const SITE_URL = own ?? "https://makeui.xyz";
+
+/** Where the pages really are: makeui.xyz sends visitors on to www. Search engines want this one. */
+export const PAGES_URL = own ?? "https://www.makeui.xyz";
 
 export const REGISTRY_BASE_URL = `${SITE_URL}/r`;
 

@@ -137,7 +137,7 @@ export function PaperSheet({ children, className, onFold }: { children: React.Re
         style={{ "--tilt": `${TILT}deg` } as React.CSSProperties}
         className="h-full rotate-(--tilt) transition-[rotate] duration-500 ease-[cubic-bezier(.34,1.5,.64,1)] focus-within:rotate-0 hover:rotate-0 motion-reduce:transition-none"
       >
-        <div className="relative h-full rounded-[1.75rem] bg-bg opacity-0 group-data-open/paper:opacity-100">
+        <div className="relative h-full rounded-[1.75rem] bg-tray opacity-0 group-data-open/paper:opacity-100">
           <div className="relative">{children}</div>
         </div>
         <svg ref={folds} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible opacity-0">
@@ -146,7 +146,7 @@ export function PaperSheet({ children, className, onFold }: { children: React.Re
               key={ink}
               strokeWidth="1.5"
               strokeLinejoin="round"
-              style={{ fill: `color-mix(in oklab, ${ink} var(--ink, 100%), var(--bg))`, stroke: `color-mix(in oklab, ${ink} var(--ink, 100%), var(--bg))` }}
+              style={{ fill: `color-mix(in oklab, ${ink} var(--ink, 100%), var(--tray))`, stroke: `color-mix(in oklab, ${ink} var(--ink, 100%), var(--tray))` }}
             />
           ))}
         </svg>

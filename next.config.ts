@@ -86,6 +86,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    // Every piece as Markdown, for AI tools.
+    return [{ source: "/components/:slug([a-z0-9-]+)\\.md", destination: "/plain/:slug" }];
+  },
   async headers() {
     return [
       {

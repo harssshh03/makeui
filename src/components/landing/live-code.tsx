@@ -34,7 +34,7 @@ interface PartProps<K extends Knob["kind"]> {
   name: string;
   knob: Extract<Knob, { kind: K }>;
   value: string | number;
-  /** You changed it, so it is marked with the highlighter. */
+  /** You changed it, so it stands out a little more. */
   mine: boolean;
   onChange: (value: string | number) => void;
 }
@@ -43,7 +43,7 @@ const chip = (mine: boolean) =>
   cn(
     "relative inline-flex h-[1.75em] items-center rounded-md px-1.5 align-baseline indent-0 font-medium outline-none transition-[background-color,color] duration-200",
     mine
-      ? "bg-[#ffe27a] text-[#4a3b0a] hover:bg-[#ffd84d] focus-visible:bg-[#ffd84d] dark:bg-[#6b5a14] dark:text-[#fff3c4] dark:hover:bg-[#7d6a1a] dark:focus-visible:bg-[#7d6a1a]"
+      ? "bg-brand/22 text-brand-text hover:bg-brand/28 focus-visible:bg-brand/32"
       : "bg-brand/10 text-brand-text hover:bg-brand/20 focus-visible:bg-brand/25",
     "focus-visible:shadow-none",
   );

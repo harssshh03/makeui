@@ -21,9 +21,14 @@ pnpm registry                     # Rewrite the shelves and public/r/*.json (als
 ```
 
 ## Configuration (`src/lib/site-config.ts`)
-- `SITE_URL` — canonical URL (`https://makeui.xyz` by default, or `NEXT_PUBLIC_SITE_URL`)
+- `SITE_URL`: the address in install commands (`https://makeui.xyz` by default, or `NEXT_PUBLIC_SITE_URL`)
+- `PAGES_URL`: where the pages really are (`https://www.makeui.xyz`, because the short address redirects there). Canonical links, the sitemap and share pictures use it
 - `REGISTRY_BASE_URL` — shadcn registry install base (`${SITE_URL}/r`)
 - `SUPPORT_URL` and `GITHUB_URL`: links in the header and footer
+
+## For search engines and AI tools
+
+`src/lib/seo.tsx` makes titles, canonical links and structured data. `src/lib/plain.ts` makes `/llms.txt`, `/llms-full.txt` and a Markdown version of every piece at `/components/<slug>.md`. They come from the catalog, so there is nothing to keep up to date by hand.
 
 ## Shelves
 

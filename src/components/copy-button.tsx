@@ -7,16 +7,19 @@ import { CheckIcon, CopySimpleIcon } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
-/** Copies text. The icon swaps to a check, then back. */
+/** Copies text. The icon swaps to a check, then back. With a `word` it is a button you can read. */
 export function CopyButton({
   text,
   label,
+  word,
   className,
   onCopied,
 }: {
   text: string;
   /** What gets copied, for screen readers: "Copy install command". */
   label: string;
+  /** Shown beside the icon: "Copy". */
+  word?: string;
   className?: string;
   onCopied?: () => void;
 }) {
@@ -42,7 +45,8 @@ export function CopyButton({
       onClick={() => void copy()}
       aria-label={copied ? "Copied" : label}
       className={cn(
-        "inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-muted outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg active:scale-90 motion-reduce:active:scale-100",
+        "shrink-0 cursor-pointer border-0 bg-transparent text-muted outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg motion-reduce:active:scale-100",
+        word ? "inline-flex h-9 items-center gap-2 rounded-full pr-4 pl-3 font-sans text-[13px] font-medium active:scale-95" : "inline-grid size-8 place-items-center rounded-lg active:scale-90",
         className,
       )}
     >
@@ -54,9 +58,10 @@ export function CopyButton({
           exit={{ opacity: 0, scale: 0.5 }}
           transition={{ type: "spring", stiffness: 520, damping: 30 }}
         >
-          <Icon className={cn("size-4", copied && "text-success")} aria-hidden="true" />
+          <Icon className={cn("size-4", copied && !word && "text-success")} aria-hidden="true" />
         </motion.span>
       </AnimatePresence>
+      {word ? <span>{copied ? "Copied" : word}</span> : null}
     </button>
   );
 }

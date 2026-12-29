@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-
 import { ShelfPage } from "@/components/docs/shelf-page";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Blocks",
-  description: "Finished sections for React: a cart, a live data pipeline, pricing, an inbox and more.",
-};
+export const metadata = pageMeta({
+  title: "React blocks for Tailwind CSS",
+  description: "Finished sections for React and Tailwind CSS: headers, heroes, features, pricing, questions, contact and footers. Copy one with a shadcn command.",
+  path: "/blocks",
+});
 
 export default function BlocksPage() {
   return (

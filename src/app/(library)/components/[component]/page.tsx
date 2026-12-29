@@ -19,6 +19,7 @@ import {
   LIBRARY,
 } from "@/lib/components-catalog";
 import { DETAILS } from "@/lib/generated/details";
+import { JsonLd, NOUN, pageMeta, pieceData } from "@/lib/seo";
 import { REGISTRY_BASE_URL } from "@/lib/site-config";
 
 export function generateStaticParams() {
@@ -33,10 +34,12 @@ export async function generateMetadata({
   const { component } = await params;
   const meta = getComponentMeta(component);
   if (!meta) return { title: "Component not found" };
-  return {
-    title: meta.name,
-    description: meta.summary,
-  };
+  return pageMeta({
+    title: `${meta.name}, a ${NOUN[meta.kind]}`,
+    description: `${meta.summary} Try it live and copy the source with one shadcn command. For React and Tailwind CSS.`,
+    path: `/components/${meta.slug}`,
+    plain: `/components/${meta.slug}.md`,
+  });
 }
 
 export default async function ComponentPage({
@@ -86,6 +89,7 @@ export default async function ComponentPage({
 
   return (
     <div className="flex gap-10">
+      <JsonLd data={pieceData(meta)} />
       {/* Keyed, so tabs and demos start fresh on every component. */}
       <main key={meta.slug} className="min-w-0 flex-1 space-y-14">
         <section id="preview" className="scroll-mt-24">

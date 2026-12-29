@@ -9,7 +9,6 @@ import { CopyButton } from "@/components/copy-button";
 import { MANAGERS, usePackageManager } from "@/components/docs/install-command";
 import { LiveCode, writeOut, type Knobs, type Values } from "@/components/landing/live-code";
 import { PaperSheet } from "@/components/landing/paper-sheet";
-import { Marker } from "@/components/site/marker-cloud";
 import { Button } from "@/components/ui/button";
 import { DotMatrixLoader, type DotMatrixLoaderProps } from "@/components/ui/dot-matrix-loader";
 import { LineChart } from "@/components/ui/line-chart";
@@ -197,7 +196,7 @@ const PIECES: Piece[] = [
       size: { kind: "number", start: 16, from: 5, min: 4, max: 18, pull: 9 },
       paint: { kind: "color", start: PAINTS[0]!, options: PAINTS },
     },
-    ground: "from-[#fff4d9] to-[#ffdb85]",
+    ground: "from-[#e0f7ec] to-[#a9e3c9]",
     Show: ({ v }) => (
       // The class name on the sheet is made up while you play, so here the colour comes from around it.
       <span className="grid" style={{ color: String(v.paint) }}>
@@ -208,9 +207,6 @@ const PIECES: Piece[] = [
 ];
 
 const starts = (piece: Piece): Values => Object.fromEntries(Object.entries(piece.knobs).map(([key, knob]) => [key, knob.start]));
-
-const iconButton =
-  "inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-muted outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg active:scale-90 motion-reduce:active:scale-100";
 
 /** The new word comes up from below, the old one leaves at the top. */
 function Roll({ children, className }: { children: string; className?: string }) {
@@ -232,13 +228,9 @@ function Roll({ children, className }: { children: string; className?: string })
   );
 }
 
-/** One line to copy. A press on the first word changes the package manager, and copying runs a highlighter over it. */
+/** One line to copy. A press on the first word changes the package manager. */
 function CommandBar({ slug }: { slug: string }) {
   const [manager, pick] = usePackageManager();
-  const [marked, setMarked] = React.useState(false);
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-
   const [word = "", ...rest] = manager.prefix.split(" ");
   const next = MANAGERS[(MANAGERS.findIndex((m) => m.id === manager.id) + 1) % MANAGERS.length]!;
   const url = `${REGISTRY_BASE_URL}/${slug}.json`;
@@ -246,7 +238,7 @@ function CommandBar({ slug }: { slug: string }) {
 
   return (
     <div className="flex w-full items-center gap-2 py-2 pr-2 pl-3 text-left font-mono text-xs text-fg sm:h-15 sm:pl-5 sm:text-[13px]">
-      <CaretRightIcon weight="bold" aria-hidden="true" className="size-4 shrink-0 text-[#8b8ff9] max-sm:hidden" />
+      <CaretRightIcon weight="bold" aria-hidden="true" className="size-4 shrink-0 text-brand max-sm:hidden" />
       <div className="relative min-w-0">
         <div className={cn(words, "px-2 py-1.5")}>
           <span className="flex items-center gap-[1ch] whitespace-nowrap">
@@ -266,31 +258,12 @@ function CommandBar({ slug }: { slug: string }) {
             {REGISTRY_BASE_URL}/<Roll>{slug}</Roll>.json
           </span>
         </div>
-        {/* The same words in ink on yellow, uncovered from the left and covered again from the left. */}
-        <div
-          aria-hidden="true"
-          style={{ clipPath: marked ? "inset(0 0 0 0 round 14px)" : "inset(0 100% 0 0 round 14px)" }}
-          className={cn(
-            words,
-            "pointer-events-none absolute inset-0 content-center bg-[#ffd84d] px-2 py-1.5 text-[#3d3005] motion-reduce:transition-none",
-            marked ? "transition-[clip-path] duration-500 ease-[cubic-bezier(.5,0,.2,1)]" : "opacity-0 transition-opacity duration-300",
-          )}
-        >
-          <span className="whitespace-nowrap">
-            {word} <span className="inline-block w-3" /> {rest.join(" ")}
-          </span>
-          <span className="whitespace-nowrap">{url}</span>
-        </div>
       </div>
       <CopyButton
         text={`${manager.prefix} ${url}`}
-        label="Copy install command"
-        onCopied={() => {
-          setMarked(true);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setMarked(false), 1500);
-        }}
-        className="ml-auto size-10 rounded-full bg-fg/10 text-fg hover:bg-fg/18 hover:text-fg focus-visible:bg-fg/25 focus-visible:shadow-none"
+        label="Copy the install command"
+        word="Copy"
+        className="ml-auto bg-fg text-bg hover:bg-fg/85 hover:text-bg focus-visible:bg-fg/85"
       />
     </div>
   );
@@ -352,15 +325,12 @@ export function InstallPanel() {
     <div>
       <div className="arrive mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
         <h2 className="display m-0 text-[1.75rem] text-fg sm:text-[2.25rem]">
-          Now it’s{" "}
-          <Marker stroke="highlight" color="#ffd84d" delay={0.2}>
-            yours
-          </Marker>
+          Now it’s yours
         </h2>
         <p className="m-0 max-w-md text-base leading-relaxed text-body">One command puts the code in your project. Pull the button into shape, or change a number in the code. It is the same thing.</p>
       </div>
 
-      <PaperSheet onFold={fold} className="dark text-fg [--bg:#15151a]">
+      <PaperSheet onFold={fold} className="text-fg">
         <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
           <div role="group" aria-label="Piece in the window" className="flex min-w-0 overflow-x-auto [scrollbar-width:none]">
             {PIECES.map(({ slug: pick, name }) => (
@@ -383,7 +353,7 @@ export function InstallPanel() {
                   <motion.span
                     layoutId="install-pick"
                     transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-xl bg-fg/10"
+                    className="absolute inset-0 -z-10 rounded-xl bg-bg shadow-[var(--shadow-tactile-surface)]"
                   />
                 ) : null}
                 {name}
@@ -393,30 +363,34 @@ export function InstallPanel() {
           <span className="flex-1" />
           <AnimatePresence initial={false}>
             {touched ? (
-              <motion.button
-                type="button"
-                aria-label="Undo your changes"
-                title="Undo your changes"
-                data-cuelume-tap=""
-                onClick={() => {
-                  setEdits((all) => ({ ...all, [slug]: {} }));
-                  show();
-                }}
-                initial={{ opacity: 0, scale: 0.5, rotate: 90 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0, scale: 0.5, rotate: -180 }}
-                transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 26 }}
-                className={iconButton}
+              <motion.span
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+                className="flex items-center gap-1"
               >
-                <ArrowCounterClockwiseIcon weight="bold" aria-hidden="true" className="size-4" />
-              </motion.button>
+                <button
+                  type="button"
+                  aria-label="Undo your changes"
+                  title="Undo your changes"
+                  data-cuelume-tap=""
+                  onClick={() => {
+                    setEdits((all) => ({ ...all, [slug]: {} }));
+                    show();
+                  }}
+                  className="inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg active:scale-90 motion-reduce:active:scale-100"
+                >
+                  <ArrowCounterClockwiseIcon weight="bold" aria-hidden="true" className="size-4" />
+                </button>
+                <CopyButton text={writeOut(piece.code, piece.knobs, values)} label="Copy your version of the code" word="Copy code" className="max-sm:hidden" />
+              </motion.span>
             ) : null}
           </AnimatePresence>
-          <CopyButton text={writeOut(piece.code, piece.knobs, values)} label="Copy this code" />
         </div>
 
-        <div className="grid gap-y-5 px-2 sm:px-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-          <LiveCode key={slug} code={piece.code} knobs={piece.knobs} values={values} mine={mine} onChange={change} className="self-center px-3 max-lg:order-2 max-lg:pb-3 sm:px-4 lg:min-h-88 lg:py-6" />
+        <div className="grid gap-2 px-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+          <LiveCode key={slug} code={piece.code} knobs={piece.knobs} values={values} mine={mine} onChange={change} className="flex flex-col justify-center rounded-[1.25rem] bg-bg px-4 py-5 shadow-[var(--shadow-tactile-surface)] max-lg:order-2 sm:px-6" />
           <div className="light relative isolate grid min-h-72 min-w-0 place-items-center overflow-hidden rounded-[1.25rem] px-4 py-8 text-fg sm:min-h-88 lg:min-h-104">
             <AnimatePresence initial={false}>
               <motion.span key={slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0.99 }} transition={{ duration: reduced ? 0 : 0.35 }} className={cn("absolute inset-0 -z-10 bg-linear-to-br", piece.ground)} />
