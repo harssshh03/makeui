@@ -1,25 +1,24 @@
 # dependencies
 /node_modules
-/.pnp
-.pnp.*
 
 # next.js
 /.next/
 /out/
-/build
+next-env.d.ts
+*.tsbuildinfo
 
-# env files
+# secrets
 .env
 .env.*
 !.env.example
 
-# logs & os
-npm-debug.log*
-yarn-debug.log*
-pnpm-debug.log*
+# logs and system files
+*.log
 .DS_Store
-*.tsbuildinfo
-next-env.d.ts
 
-# internal verification artifacts
-/.tmp-verify/
+# notes and references that stay on this computer
+/component_ideas/
+/prompt.md
+
+# the film in full size: the smaller one is in git
+/public/launch-video/*-1440p.mp4

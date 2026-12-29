@@ -5,7 +5,7 @@ import { play } from "cuelume";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { ArrowCounterClockwiseIcon, CaretRightIcon, CaretUpDownIcon } from "@phosphor-icons/react";
 
-import { CopyButton } from "@/components/copy-button";
+import { CopyButton } from "@/components/site/copy-button";
 import { MANAGERS, usePackageManager } from "@/components/docs/install-command";
 import { LiveCode, writeOut, type Knobs, type Values } from "@/components/landing/live-code";
 import { PaperSheet } from "@/components/landing/paper-sheet";

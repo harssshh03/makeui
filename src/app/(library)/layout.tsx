@@ -1,6 +1,6 @@
-import { Container, Frame } from "@/components/frame";
+import { Container, Frame } from "@/components/site/frame";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
 
 export default function ComponentsLayout({ children }: { children: React.ReactNode }) {
   return (

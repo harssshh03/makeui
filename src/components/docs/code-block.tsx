@@ -1,4 +1,4 @@
-import { CopyButton } from "@/components/copy-button";
+import { CopyButton } from "@/components/site/copy-button";
 import { cn } from "@/lib/utils";
 
 export function CodeBlock({

@@ -6,12 +6,12 @@ import { HeartIcon } from "@phosphor-icons/react";
 
 import { Navbar, type NavbarLink } from "@/components/site/navbar";
 import { Logo } from "@/components/brand/logo";
-import { SoundToggle } from "@/components/sound-provider";
+import { SoundToggle } from "@/components/site/sound-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PageViews } from "@/components/page-views";
-import { SiteSearch } from "@/components/site-search";
+import { PageViews } from "@/components/site/page-views";
+import { SiteSearch } from "@/components/site/site-search";
 import { ShelfIcon } from "@/components/brand/shelf-icons";
-import { Container } from "@/components/frame";
+import { Container } from "@/components/site/frame";
 import { getComponentMeta, itemsOf, LIBRARY } from "@/lib/components-catalog";
 import { GITHUB_URL, SUPPORT_URL } from "@/lib/site-config";
 

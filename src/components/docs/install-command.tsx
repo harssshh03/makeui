@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { CopyButton } from "@/components/copy-button";
+import { CopyButton } from "@/components/site/copy-button";
 import { cn } from "@/lib/utils";
 
 type PackageManager = "pnpm" | "npm" | "yarn" | "bun";

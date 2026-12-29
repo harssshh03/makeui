@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { Muse } from "@/components/brand/muse";
-import { Photo } from "@/components/photo";
+import { Photo } from "@/components/site/photo";
 import { Button } from "@/components/ui/button";
 
 /** The 404 page. The zero is a window with a better view, and the muse comes along while you look. */

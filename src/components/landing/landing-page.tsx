@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { CodeIcon, MoonStarsIcon, SlidersHorizontalIcon, TerminalWindowIcon } from "@phosphor-icons/react/ssr";
 
-import { Container } from "@/components/frame";
+import { Container } from "@/components/site/frame";
 import { ArrowRoll } from "@/components/landing/arrow-roll";
 import { Flight } from "@/components/landing/flight";
 import { InstallPanel } from "@/components/landing/install-panel";
@@ -37,8 +37,8 @@ const FACTS = [
 ];
 
 const AI: (Tile & { className?: string; at: string })[] = [
-  { slug: "ai-composer", ground: "sky", room: 520, at: "sm:col-span-2 lg:col-span-2" },
-  { slug: "voice-orb", ground: "night", room: 300, at: "" },
+  { slug: "ai-composer", ground: "sky", room: 520, at: "max-sm:h-60 sm:col-span-2" },
+  { slug: "voice-orb", ground: "night", room: 300, at: "max-sm:hidden" },
   { slug: "agent-approvals", room: 400, at: "" },
   { slug: "model-race", ground: "lilac", room: 440, at: "" },
   { slug: "tool-call", ground: "night", room: 420, at: "" },
@@ -132,9 +132,9 @@ export function Landing() {
             </div>
             <All kind="ai" className="sm:self-end" />
           </div>
-          <ul className="m-0 grid list-none auto-rows-[23rem] gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 grid list-none gap-4 p-0 sm:auto-rows-[23rem] sm:grid-cols-2 lg:grid-cols-3">
             {AI.map(({ at, ...tile }) => (
-              <li key={tile.slug} className={cn("arrive min-w-0", at)}>
+              <li key={tile.slug} className={cn("arrive h-92 min-w-0 sm:h-auto", at)}>
                 <LiveTile {...tile} />
               </li>
             ))}

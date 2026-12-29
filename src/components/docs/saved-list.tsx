@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { cardGrid, LibraryCard } from "@/components/docs/component-grid";
 import { getComponentMeta, type ComponentMeta } from "@/lib/components-catalog";
-import { Photo } from "@/components/photo";
+import { Photo } from "@/components/site/photo";
 import { useSaved } from "@/lib/saved";
 
 const STARTERS = ["cover-flow", "date-picker", "voice-orb", "theme-switcher", "data-flow", "agent-run"];

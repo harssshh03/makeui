@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionConfig } from "motion/react";
 
-import { SoundProvider } from "@/components/sound-provider";
+import { SoundProvider } from "@/components/site/sound-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { SITE_TEXT, SITE_TITLE } from "@/lib/seo";
 import { PAGES_URL } from "@/lib/site-config";

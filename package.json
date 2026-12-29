@@ -2,6 +2,7 @@
   "name": "makeui",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "registry": "node scripts/build-library.mjs --install-files",
@@ -26,7 +27,6 @@
     "tailwind-merge": "latest"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "latest",
     "@types/node": "latest",
     "@types/react": "latest",

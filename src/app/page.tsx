@@ -1,6 +1,6 @@
-import { Frame } from "@/components/frame";
-import { Landing } from "@/components/landing-page";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { Frame } from "@/components/site/frame";
+import { Landing } from "@/components/landing/landing-page";
+import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
 import { homeData, JsonLd, pageMeta, SITE_TEXT, SITE_TITLE } from "@/lib/seo";
 
 export const dynamic = "force-static";
