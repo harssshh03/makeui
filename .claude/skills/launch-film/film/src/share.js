@@ -1,41 +1,9 @@
-// The pictures people see when they share a link. The front page is the name, laid out on a table in things.
+// The pictures people see when they share a link. The front page is the name in a model kit.
 // Every shelf has a thing of its own on the right, and room for words on the left.
 import * as THREE from "three";
-import { Font } from "three/addons/loaders/FontLoader.js";
-import { TTFLoader } from "three/addons/loaders/TTFLoader.js";
-import { between, bumps, drawn, glyph, many, mat, mesh, pick, repeat, round, shades, slab } from "/src/worlds.js";
+import { cast } from "/src/cast.js";
+import { bumps, glyph, many, mat, mesh, repeat, round, shades, slab } from "/src/worlds.js";
 
-const font = new Font(await new TTFLoader().loadAsync("/font/geist-semibold.ttf"));
-const SIZE = 2;
-
-/** The shape of a letter, standing on y = 0 with its middle at x = 0, and a test for what lies in it. */
-function letter(c) {
-  const shapes = font.generateShapes(c, SIZE);
-  const parts = shapes.map((s) => s.extractPoints(20));
-  const xs = parts.flatMap(({ shape }) => shape.map((p) => p.x));
-  const shift = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const within = (line, x, y) => {
-    let is = false;
-    for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
-      const [a, b] = [line[i], line[j]];
-      if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) is = !is;
-    }
-    return is;
-  };
-  const one = (x, y) => parts.some(({ shape, holes }) => within(shape, x + shift, y) && !holes.some((hole) => within(hole, x + shift, y)));
-  /** Is the point in the letter, with `room` around it? Less than nothing lets it stand out over the edge. */
-  const inside = (x, y, room = 0) => {
-    const ring = Array.from({ length: 16 }, (_, i) => one(x + Math.cos((i * Math.PI) / 8) * Math.abs(room), y + Math.sin((i * Math.PI) / 8) * Math.abs(room)));
-    return room < 0 ? one(x, y) || ring.some(Boolean) : one(x, y) && ring.every(Boolean);
-  };
-  /** The letter as a block. `fat` makes it wider all round, `edge` is how soft its edge is. The top is at `top`. */
-  const block = (deep, fat, edge, top) => {
-    const g = new THREE.ExtrudeGeometry(shapes, { depth: Math.max(0.01, deep - 2 * edge), bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelOffset: fat - edge, bevelSegments: 10, curveSegments: 24 });
-    g.translate(-shift, 0, top - deep + edge);
-    return round(g);
-  };
-  return { inside, block };
-}
 const group = (scene, x, y = 0, turn = 0) => {
   const g = new THREE.Group();
   // A little into the table, so that no light gets under it.
@@ -44,48 +12,17 @@ const group = (scene, x, y = 0, turn = 0) => {
   scene.add(g);
   return g;
 };
-const tube = (scene, points, r, material, closed) => mesh(scene, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed, "catmullrom", 0.5), points.length * 14, r, 10, closed), material);
 const table = (scene, color) => mesh(scene, new THREE.PlaneGeometry(60, 40), mat(color, { roughness: 0.9, bumpMap: repeat(bumps(512, 90, 0.9), 14), bumpScale: 0.25 }), [0, 0, 0]);
 const shiny = { roughness: 0.32, clearcoat: 0.4, clearcoatRoughness: 0.15, envMapIntensity: 0.7 };
 
 /* ---------- the things ---------- */
 
-function logo(scene, x, y, wide, turn) {
+function logo(scene, x, y, wide, turn, high = 0) {
   const g = group(scene, x, y, turn);
   g.scale.setScalar(wide);
-  g.position.z = 0.34 * wide - 0.04;
+  g.position.z = 0.34 * wide - 0.04 + high;
   mesh(g, slab(1, 1, 0.34, 0.3, 0.06, 12), mat("#ffffff", { map: shades("#a7aafc", "#5c61ec"), roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.05 }));
   glyph(g, mat("#ffffff", { roughness: 0.3, clearcoat: 0.6 }), -0.004, 0.07, 1, 0.018);
-}
-/** Knitted, with the end of the wool still on it. */
-function wool(scene, x, y, turn) {
-  const g = group(scene, x, y, turn);
-  g.scale.setScalar(0.93);
-  const { inside, block } = letter("a");
-  const [px, py] = [0.083, 0.073];
-  const yarn = repeat(drawn(128, 128, (pen) => {
-    pen.fillStyle = "#555";
-    pen.fillRect(0, 0, 128, 128);
-    pen.lineWidth = 9;
-    for (let i = -8; i < 16; i++) {
-      pen.strokeStyle = i % 2 ? "#eee" : "#888";
-      pen.beginPath();
-      pen.moveTo(i * 16, 0);
-      pen.lineTo(i * 16 + 90, 128);
-      pen.stroke();
-    }
-  }, false), 2, 1.4);
-  const soft = (color) => mat(color, { roughness: 0.95, bumpMap: yarn, bumpScale: 3, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color("#8a8a94") });
-  mesh(g, block(0.2, 0.01, 0.08, 0.2), soft("#e9dcc6"));
-  const rows = ["#f3ead9", "#f3ead9", "#f0563a", "#f0563a", "#f3ead9", "#f3ead9", "#f3ead9", "#1d2a5b", "#f3ead9", "#f3ead9", "#f3ead9", "#f0563a", "#f0563a", "#f3ead9", "#f3ead9"];
-  const list = [];
-  for (let j = -2; j < 18; j++) for (let i = -9; i <= 9; i++) {
-    const [u, v] = [i * px, 0.02 + j * py];
-    if (!inside(u, v, -0.026)) continue;
-    for (const side of [-1, 1]) list.push({ at: [u + side * 0.02, v, 0.235 + between(-0.004, 0.004)], turn: [0.16, 0, side * -0.44 + between(-0.05, 0.05)], color: new THREE.Color(rows[(j + 15) % 15]).multiplyScalar(between(0.92, 1.05)) });
-  }
-  many(g, new THREE.CapsuleGeometry(0.028, 0.062, 4, 10), soft("#ffffff"), list);
-  tube(g, [[0.42, 0.1, 0.2], [0.56, -0.02, 0.06], [0.5, -0.3, 0.035], [0.1, -0.42, 0.035], [-0.22, -0.62, 0.035], [0.02, -0.86, 0.05], [0.26, -0.66, 0.09], [0.0, -0.5, 0.035], [-0.5, -0.56, 0.035], [-0.95, -0.86, 0.035]], 0.026, soft("#f3ead9"));
 }
 const brick = (scene, wide, high, color, [x, y, z], turn = 0, P = 0.3) => {
   const g = group(scene, x, y, turn);
@@ -95,35 +32,6 @@ const brick = (scene, wide, high, color, [x, y, z], turn = 0, P = 0.3) => {
   many(g, new THREE.CylinderGeometry(P * 0.3, P * 0.305, P * 0.22, 40), plastic, Array.from({ length: wide * high }, (_, i) => ({ at: [((i % wide) - (wide - 1) / 2) * P, (Math.floor(i / wide) - (high - 1) / 2) * P, P * 1.29], turn: [Math.PI / 2, 0, 0] })));
   return g;
 };
-/** The plastic that hurts when you step on it. */
-function toy(scene, x, y, turn) {
-  const g = group(scene, x, y, turn);
-  const { inside, block } = letter("k");
-  const plastic = mat("#17b183", shiny);
-  mesh(g, block(0.3, 0.035, 0.022, 0.3), plastic);
-  const P = 0.158;
-  const studs = [];
-  for (let j = 0; j < 12; j++) for (let i = -4; i <= 4; i++) {
-    const at = [-0.342 + (i + 0) * P, 0.075 + j * P, 0.32];
-    if (inside(at[0], at[1], 0.032)) studs.push({ at, turn: [Math.PI / 2, 0, 0] });
-  }
-  many(g, new THREE.CylinderGeometry(0.054, 0.055, 0.06, 36), plastic, studs);
-}
-/** Dough, icing and too many sprinkles. */
-function sweet(scene, x, y, turn) {
-  const g = group(scene, x, y, turn);
-  const { inside, block } = letter("e");
-  mesh(g, block(0.3, 0.06, 0.13, 0.3), mat("#d9964f", { roughness: 0.75, bumpMap: repeat(bumps(512, 12, 0.7), 1), bumpScale: 0.7 }));
-  mesh(g, block(0.16, 0.03, 0.07, 0.355), mat("#ff8dbb", { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 }));
-  const colors = ["#ffffff", "#ffd23f", "#6c70f1", "#2fc6a0", "#ff5a3c", "#3fa7f5"];
-  const some = [];
-  for (let i = 0; i < 4000 && some.length < 74; i++) {
-    const [u, v] = [between(-0.7, 0.7), between(-0.1, 1.2)];
-    if (inside(u, v, 0.045) && some.every((s) => Math.hypot(s.at[0] - u, s.at[1] - v) > 0.082)) some.push({ at: [u, v, 0.362], turn: [0, 0, between(0, 3.14)], color: pick(colors) });
-  }
-  const loose = Array.from({ length: 11 }, () => ({ at: [between(-0.7, 0.9), between(-0.95, -0.2), 0.016], turn: [0, 0, between(0, 3.14)], color: pick(colors) }));
-  many(g, new THREE.CapsuleGeometry(0.016, 0.056, 4, 10), mat("#ffffff", { roughness: 0.3, clearcoat: 0.6 }), [...some, ...loose]);
-}
 /** A magnet, and what it has caught. */
 function magnet(scene, x, y, turn, tall = 1.1, paint = "#ee3b2c") {
   const g = group(scene, x, y, turn);
@@ -153,32 +61,234 @@ function magnet(scene, x, y, turn, tall = 1.1, paint = "#ee3b2c") {
   for (const side of [-1, 1]) mesh(g, slab(R - r, tip, 0.32, 0.035, 0.03, 6), steel, [(side * (R + r)) / 2, tall - tip / 2, 0.32]);
   return g;
 }
-function clip(scene, x, y, turn, size = 1, z = 0.02) {
-  const g = group(scene, x, y, turn);
-  g.position.z = z;
-  g.scale.setScalar(size);
-  const path = [[0.055, -0.1], [0.055, 0.12], [0.035, 0.17], [0, 0.185], [-0.035, 0.17], [-0.055, 0.12], [-0.055, -0.14], [-0.03, -0.19], [0.015, -0.205], [0.06, -0.19], [0.085, -0.14], [0.085, 0.16], [0.06, 0.215], [0.015, 0.235], [-0.05, 0.225], [-0.085, 0.16], [-0.085, -0.06]];
-  tube(g, path.map(([a, b]) => [a, b, 0]), 0.0115, mat("#c9ced9", { metalness: 1, roughness: 0.2, envMapIntensity: 1.6 }));
+/* ---------- the model kit ---------- */
+
+await document.fonts.add(await new FontFace("Kit", "url(/font/geist-semibold.ttf)").load());
+/** Letters for the pen, with their middle at 0 and standing on y = low. `fat` makes them wider all round. */
+const type = (text, em, low = 0, fat = 0) => (pen) => {
+  pen.save();
+  pen.scale(em / 100, -em / 100);
+  pen.font = "600 100px Kit";
+  pen.lineJoin = pen.lineCap = "round";
+  const m = pen.measureText(text);
+  const x = (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+  pen.fillText(text, x, (-low / em) * 100);
+  if (fat) {
+    pen.lineWidth = (fat * 200) / em;
+    pen.strokeText(text, x, (-low / em) * 100);
+  }
+  pen.restore();
+};
+/** Small parts, each drawn about 1.2 high. */
+const path = (draw, wide = 0.1) => (pen) => {
+  pen.lineJoin = pen.lineCap = "round";
+  pen.lineWidth = wide;
+  pen.beginPath();
+  draw(pen);
+};
+const PARTS = {
+  arrow: path((p) => {
+    [[-0.36, 0.56], [-0.36, -0.4], [-0.12, -0.2], [0.06, -0.58], [0.24, -0.5], [0.08, -0.13], [0.4, -0.1]].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    p.closePath();
+    p.fill();
+    p.stroke();
+  }, 0.12),
+  heart: path((p) => {
+    p.moveTo(0, -0.5);
+    p.bezierCurveTo(-0.95, 0.1, -0.5, 0.75, 0, 0.3);
+    p.bezierCurveTo(0.5, 0.75, 0.95, 0.1, 0, -0.5);
+    p.fill();
+    p.stroke();
+  }),
+  star: path((p) => {
+    for (let i = 0; i < 10; i++) {
+      const [a, q] = [Math.PI / 2 + (i * Math.PI) / 5, i % 2 ? 0.28 : 0.56];
+      p.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+    }
+    p.closePath();
+    p.fill();
+    p.stroke();
+  }, 0.14),
+  gear: path((p) => {
+    for (let i = 0; i < 8; i++) {
+      p.save();
+      p.rotate((i * Math.PI) / 4);
+      p.fillRect(-0.12, 0.3, 0.24, 0.3);
+      p.restore();
+    }
+    p.arc(0, 0, 0.45, 0, 7);
+    p.fill();
+    p.globalCompositeOperation = "destination-out";
+    p.beginPath();
+    p.arc(0, 0, 0.19, 0, 7);
+    p.fill();
+  }),
+  toggle: path((p) => {
+    p.roundRect(-0.68, -0.38, 1.36, 0.76, 0.38);
+    p.fill();
+    p.globalCompositeOperation = "destination-out";
+    p.beginPath();
+    p.roundRect(-0.5, -0.2, 1, 0.4, 0.2);
+    p.fill();
+    p.globalCompositeOperation = "source-over";
+    p.beginPath();
+    p.arc(0.3, 0, 0.3, 0, 7);
+    p.fill();
+  }),
+  search: path((p) => {
+    p.arc(-0.1, 0.12, 0.34, 0, 7);
+    p.moveTo(0.15, -0.13);
+    p.lineTo(0.42, -0.42);
+    p.stroke();
+  }, 0.22),
+  plus: path((p) => {
+    p.moveTo(-0.38, 0);
+    p.lineTo(0.38, 0);
+    p.moveTo(0, -0.38);
+    p.lineTo(0, 0.38);
+    p.stroke();
+  }, 0.28),
+  tick: path((p) => {
+    p.moveTo(-0.4, 0.02);
+    p.lineTo(-0.1, -0.28);
+    p.lineTo(0.42, 0.32);
+    p.stroke();
+  }, 0.26),
+  bolt: path((p) => {
+    [[0.12, 0.58], [-0.36, -0.08], [-0.04, -0.08], [-0.14, -0.58], [0.36, 0.12], [0.04, 0.12]].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    p.closePath();
+    p.fill();
+    p.stroke();
+  }, 0.12),
+  smile: path((p) => {
+    p.arc(0, 0, 0.56, 0, 7);
+    p.fill();
+    p.globalCompositeOperation = "destination-out";
+    p.beginPath();
+    p.arc(0, -0.09, 0.28, Math.PI, 0);
+    p.closePath();
+    p.fill();
+    for (const x of [-0.18, 0.18]) {
+      p.beginPath();
+      p.ellipse(x, 0.18, 0.06, 0.09, 0, 0, 7);
+      p.fill();
+    }
+  }),
+  bubble: path((p) => {
+    p.roundRect(-0.66, -0.28, 1.32, 0.78, 0.3);
+    p.moveTo(-0.4, -0.2);
+    p.lineTo(-0.44, -0.6);
+    p.lineTo(-0.04, -0.24);
+    p.closePath();
+    p.fill();
+    p.globalCompositeOperation = "destination-out";
+    for (const x of [-0.34, 0, 0.34]) {
+      p.beginPath();
+      p.arc(x, 0.11, 0.075, 0, 7);
+      p.fill();
+    }
+  }),
+  moon: path((p) => {
+    p.arc(0, 0, 0.54, 0, 7);
+    p.fill();
+    p.globalCompositeOperation = "destination-out";
+    p.beginPath();
+    p.arc(0.26, 0.2, 0.42, 0, 7);
+    p.fill();
+  }),
+  bell: path((p) => {
+    p.moveTo(-0.46, -0.3);
+    p.quadraticCurveTo(-0.3, -0.12, -0.3, 0.12);
+    p.arc(0, 0.16, 0.3, Math.PI, 0, true);
+    p.quadraticCurveTo(0.3, -0.12, 0.46, -0.3);
+    p.closePath();
+    p.fill();
+    p.stroke();
+    p.beginPath();
+    p.arc(0, -0.5, 0.13, 0, 7);
+    p.fill();
+  }, 0.12),
+  key: path((p) => {
+    p.arc(-0.34, 0, 0.23, 0, 7);
+    p.moveTo(-0.12, 0);
+    p.lineTo(0.56, 0);
+    p.lineTo(0.56, -0.24);
+    p.moveTo(0.3, 0);
+    p.lineTo(0.3, -0.2);
+    p.stroke();
+  }, 0.2),
+};
+/** Where a drawing reaches highest and lowest: every place there, as [x, y]. */
+function ends(draw, room = 2.6, px = 100) {
+  const n = Math.ceil(room * px);
+  const pen = Object.assign(document.createElement("canvas"), { width: n, height: n }).getContext("2d");
+  pen.setTransform(px, 0, 0, -px, n / 2, n / 2);
+  draw(pen);
+  const { data } = pen.getImageData(0, 0, n, n);
+  const full = (x, y) => data[(y * n + x) * 4 + 3] > 127;
+  const rows = Array.from({ length: n }, (_, y) => y).filter((y) => Array.from({ length: n }, (_, x) => x).some((x) => full(x, y)));
+  return [rows[0], rows.at(-1)].map((edge, low) => {
+    const y = edge + (low ? -7 : 7);
+    const found = [];
+    for (let x = 0, from = -1; x <= n; x++) {
+      if (x < n && full(x, y)) from = from < 0 ? x : from;
+      else if (from >= 0) {
+        found.push([((from + x) / 2 - n / 2) / px, (n / 2 - y) / px]);
+        from = -1;
+      }
+    }
+    return found;
+  });
 }
-/** A pencil with a pin for its dot. */
-function pencil(scene, x, y, turn) {
-  const g = group(scene, x, y, turn);
-  const [R, long] = [0.155, 0.62];
-  const stick = (r1, r2, h, sides, at, material) => {
-    const m = mesh(g, new THREE.CylinderGeometry(r1, r2, h, sides, 1, false, sides === 6 ? Math.PI / 6 : 0), material, [0, at + h / 2, R * 0.9]);
-    return m;
+/** A plastic frame with the name and many small parts in it. The tile has just been taken out. */
+function kit(scene, { plastic, turn = -0.07 }) {
+  const g = new THREE.Group();
+  g.rotation.z = turn;
+  g.position.z = 0.42;
+  scene.add(g);
+  const stuff = mat(plastic, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1 });
+  const lay = (geometry, x1, y1, x2, y2) => {
+    const m = mesh(g, geometry, stuff, [(x1 + x2) / 2, (y1 + y2) / 2, -0.13]);
+    m.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2;
   };
-  const flat = (color, more) => mat(color, { flatShading: true, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.12, ...more });
-  stick(0.045, 0.006, 0.09, 40, 0, mat("#2b2b33", { roughness: 0.45 }));
-  stick(R * 0.94, 0.045, 0.24, 40, 0.09, mat("#ecc794", { roughness: 0.7 }));
-  stick(R, R, long - 0.2, 6, 0.33, flat("#ffbf1f"));
-  stick(R * 0.98, R * 0.98, 0.15, 48, long + 0.13, mat("#dfe2ea", { metalness: 1, roughness: 0.25, envMapIntensity: 1.4 }));
-  for (const k of [0.03, 0.075, 0.12]) mesh(g, new THREE.TorusGeometry(R * 0.985, 0.008, 8, 48), mat("#c4c8d2", { metalness: 1, roughness: 0.25 }), [0, long + 0.13 + k, R * 0.9]).rotation.x = Math.PI / 2;
-  stick(R * 0.86, R * 0.92, 0.16, 48, long + 0.28, mat("#ff8f9d", { roughness: 0.85 }));
-  const pin = mat("#6c70f1", { roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 });
-  const turned = [[0, 0], [0.165, 0], [0.17, 0.015], [0.165, 0.035], [0.1, 0.055], [0.08, 0.09], [0.078, 0.22], [0.1, 0.27], [0.15, 0.29], [0.158, 0.31], [0.15, 0.335], [0, 0.34]].map(([a, b]) => new THREE.Vector2(a, b));
-  const dot = mesh(scene, new THREE.LatheGeometry(new THREE.SplineCurve(turned).getPoints(90), 64), pin, [x + 0.03, y + 1.45, -0.02]);
-  dot.rotation.x = Math.PI / 2;
+  const bar = (...at) => lay(new THREE.CapsuleGeometry(0.085, Math.hypot(at[2] - at[0], at[3] - at[1]), 12, 36), ...at);
+  /** The thin neck between the frame and a part. */
+  const neck = (...at) => lay(new THREE.CylinderGeometry(0.034, 0.066, Math.hypot(at[2] - at[0], at[3] - at[1]), 24), ...at);
+  const [ROW, FAR] = [1.25, 3.4];
+  for (const y of [ROW, -ROW, FAR, -FAR]) bar(-9, y, 9, y);
+  /** Casts a drawing at [x, y] and hangs it between two bars. */
+  const hang = (draw, x, y, top, low, size) => {
+    mesh(g, cast(draw, size), stuff, [x, y, 0]);
+    const [above, below] = ends(draw, size.room);
+    for (const [dx, dy] of above) neck(x + dx, top, x + dx, y + dy);
+    for (const [dx, dy] of below) neck(x + dx, low, x + dx, y + dy);
+  };
+  let number = 0;
+  const tag = (x, y) => {
+    number++;
+    mesh(g, cast((pen) => (pen.roundRect(-0.17, -0.12, 0.34, 0.24, 0.05), pen.fill()), { room: 0.5, tall: 0.1, side: 0.025, up: 0.025, px: 400 }), stuff, [x, y, -0.05]);
+    mesh(g, cast(type(String(number), 0.21, -0.075, 0.006), { room: 0.5, tall: 0.05, side: 0.012, up: 0.012, steps: 5, px: 700 }), stuff, [x, y, -0.018]);
+  };
+
+  // The name. The tile was in the first place, and what is left of its necks is still there.
+  const EM = 2.3;
+  const slot = -3.3;
+  for (const dx of [-0.4, 0.4]) for (const side of [1, -1]) neck(slot + dx, side * ROW, slot + dx, side * 0.98);
+  tag(slot, -ROW + 0.18);
+  let x = -2.08;
+  for (const [c, wide] of [["a", 1.09], ["k", 1.18], ["e", 1.14], ["u", 1.09], ["i", 0.38]]) {
+    hang(type(c, EM, -0.66, 0.035), x + wide / 2, 0, ROW, -ROW, { room: 2.4, tall: 0.32, side: 0.115, up: 0.115 });
+    x += wide + 0.29;
+  }
+  // The parts above and below, with posts between them.
+  const row = (names, side, from) => names.forEach((name, i) => {
+    const at = from + i * 1.6;
+    hang(PARTS[name], at, side * 2.24, side > 0 ? FAR : -ROW, side > 0 ? ROW : -FAR, { room: 1.9, tall: 0.28, side: 0.085, up: 0.085 });
+    bar(at + 0.8, side * ROW, at + 0.8, side * FAR);
+    tag(at + 0.5, side * (ROW + 0.18));
+  });
+  row(["bell", "bubble", "star", "arrow", "toggle", "heart", "smile", "key"], 1, -5.6);
+  row(["plus", "gear", "tick", "bolt", "search", "moon", "bell", "star"], -1, -5.2);
 }
 
 /* ---------- the pictures ---------- */
@@ -187,20 +297,12 @@ const light = { key: 3.1, keyAt: [-6, 6.5, 6.5], keyColor: "#fff3e2", spread: 0.
 const still = (more) => ({ ...light, to: more.from, ...more });
 
 export const PICTURES = {
+  /** The name in a model kit. The tile has just been taken out: take a piece, and it is yours. */
   home(scene) {
-    table(scene, "#c3c6fb");
-    const y = -0.4;
-    logo(scene, -3.42, y + 0.55, 1.24, 0.07);
-    wool(scene, -1.93, y, 0.03);
-    toy(scene, -0.36, y, -0.04);
-    sweet(scene, 1.3, y, 0.05);
-    magnet(scene, 2.73, y - 0.02, -0.06);
-    pencil(scene, 3.74, y - 0.02, -0.04);
-    for (const [a, b, c] of [[2.48, 1.04, 0.5], [3.16, 1.02, -0.35], [3.24, 1.36, 1.2], [2.6, 1.44, -0.7], [2.9, 1.68, 0.2]]) clip(scene, a, b, c);
-    brick(scene, 2, 2, "#ffcf33", [-0.45, -1.42, 0], 0.5, 0.19);
-    brick(scene, 2, 1, "#3f9bf0", [0.2, -1.16, 0], -0.3, 0.19);
-    brick(scene, 1, 1, "#f4533a", [0.12, -1.6, 0], 0.2, 0.19);
-    return still({ from: [0.08, -0.46], blur: 0.05, units: 9.15 });
+    table(scene, "#6a6ef4");
+    kit(scene, { plastic: "#ffffff" });
+    logo(scene, -3.05, 0.42, 1.62, 0.15, 0.95);
+    return still({ from: [0.06, -0.3], blur: 0.045, units: 9.7, env: 0.7, key: 3.5, sky: 1.5, room: ["#6a6c78", "#ffffff", "#ffffff"] });
   },
   /** One piece. */
   component(scene) {

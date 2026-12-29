@@ -6,7 +6,7 @@ import { LIBRARY, type LibraryKind } from "@/lib/components-catalog";
 
 /*
  * The pictures people see when they share a link. They are photographs of 3D scenes, in src/assets/share.
- * The front page is the name, spelled in things. Every other page shows its own name beside the thing of its shelf:
+ * The front page is the name in a model kit. Every other page shows its own name beside the thing of its shelf:
  * one brick for a component, a few that hold together for a block, a screen built stud by stud, a magnet for AI.
  * To change one: `node film.mjs share` in .claude/skills/launch-film/film.
  */

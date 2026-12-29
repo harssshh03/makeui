@@ -75,7 +75,8 @@ If something fails with "Failed to fetch", look at the free space of the drive f
 | `src/worlds.js` | The 12 worlds, and `glyph`, the m of the logo |
 | `solid` in `src/worlds.js` | The shape behind the tile, the letter and every block with a soft edge. It works out the direction of the surface exactly. Do not go back to `ExtrudeGeometry` for things that shine: its edges break the light into scratches |
 | `src/tile.js` | The logo as a thing: gradient, m, light, and its five looks |
-| `src/share.js` | The five scenes for shared links |
+| `src/share.js` | The five scenes for shared links. The front page is a model kit: `PARTS` holds the drawing of each piece in it |
+| `src/cast.js` | Turns a flat drawing (a letter, a heart, a gear) into a plastic piece with soft edges and real holes. No part of a drawing may be thinner than twice its `side` |
 | `src/lens.js` | The camera: light, depth of field, motion blur |
 | `SCENES` in `src/film.tsx` | One line for each scene of the page: the ground, the two words, and what is behind the logo |
 | `ROWS` in `src/film.tsx` | The pieces around the number |
