@@ -1,45 +1,57 @@
-// The one command for the film. Run it inside this folder, after `npm install`:
+// The one command for the film. Run it inside this folder, after `npm install`. In this order for a new film:
 //
+//   node film.mjs worlds all|a,b [quick]    the 3D pictures of the first part   -> out/worlds/
+//   node film.mjs tiles [3.5,8.5]           the logo for every frame of the page -> out/tiles/   (with seconds: only those, side by side)
 //   node film.mjs stage                     puts the film into the site, as the page /film (needs `npm run dev`)
-//   node film.mjs sheet 1.3,5.4,18.4        stills at those seconds             -> out/sheet.png
+//   node film.mjs sheet 1.3,5.4,12.4        stills at those seconds             -> out/sheet.png
 //   node film.mjs sheet all                 the whole film as small stills      -> out/sheet.png
-//   node film.mjs worlds all|a,b [quick]    the 3D pictures of the first half   -> out/worlds/
+//   node film.mjs all                       music, shoot, render, join and look, in that order
+//   node film.mjs share all|home [quick]    the pictures people see when they share a link -> out/share/
+//   node film.mjs strike                    takes the page out of the site again
+//
+// The steps of "all", one by one:
+//
 //   node film.mjs music                     the soundtrack, with measurements   -> out/music.wav
 //   node film.mjs shoot [from] [to]         every frame between those seconds   -> out/frames/
 //   node film.mjs strip 5.8 6.4 0.05 [w]    frames that are already shot, in a row -> out/sheet.png
-//   node film.mjs render                    the frames as video                 -> out/parts/
-//   node film.mjs join [file.mp4]           video + soundtrack                  -> out/makeui-film.mp4
-//   node film.mjs look <file.mp4>           stills and facts from a finished file
-//   node film.mjs all                       music, shoot, render, join and look, in that order
-//   node film.mjs strike                    takes the page out of the site again
+//   node film.mjs render                    the frames as video, in both sizes  -> out/parts/
+//   node film.mjs join                      video + soundtrack                  -> out/makeui-film.mp4 (1440p) and -1080.mp4
+//   node film.mjs preview                   a silent moving picture for a README -> out/makeui-film.webp
+//   node film.mjs look [file.mp4]           stills and facts from a finished file
 import http from "node:http";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chrome, sleep } from "./chrome.mjs";
 import { music } from "./music.mjs";
+import { FPS, LENGTH, WORLDS, WORLDS_AT, WORLD_FRAMES } from "./src/cuts.js";
 
 const HERE = import.meta.dirname;
 const SITE = process.env.SITE ?? "http://localhost:3000";
 const APP = path.join(HERE, "../../../../src/app/film");
 const PART = 480; // frames
-const FILE = "out/makeui-film.mp4";
-const FPS = 60;
-/** The worlds in the order of the film, and how many frames each one is on screen. */
-const WORLD_FRAMES = Object.fromEntries(["bricks", "windows", "chocolate", "notes", "pads", "glaze", "discs", "paints", "chip", "knit", "puzzle", "letters"].map((name) => [name, 15]));
-const WORLDS_AT = 0.5;
+/** The film in both sizes. The names, the H.264 levels and the megabits per second belong together. */
+const SIZES = [
+  { tag: "", file: "out/makeui-film.mp4", w: 2560, h: 1440, level: "33", mbps: 38 },
+  { tag: "-1080", file: "out/makeui-film-1080.mp4", w: 1920, h: 1080, level: "2a", mbps: 16 },
+];
+const FILE = SIZES[0].file;
+/** The page is laid out for 1920 pixels, and every one of them is drawn with 1.33. */
+const SHARP = 2560 / 1920;
 /** The picture of the 3D world at frame n, or nothing when the page itself is the picture. */
 function worldAt(n) {
-  let first = Math.round(WORLDS_AT * FPS);
-  for (const [name, frames] of Object.entries(WORLD_FRAMES)) {
-    if (n >= first && n < first + frames) return `out/worlds/${name}-${String(n - first).padStart(2, "0")}.jpg`;
-    first += frames;
-  }
+  const i = n - Math.round(WORLDS_AT * FPS);
+  const name = i >= 0 && WORLDS[Math.floor(i / WORLD_FRAMES)];
+  if (name) return `out/worlds/${name}-${String(i % WORLD_FRAMES).padStart(2, "0")}.jpg`;
 }
+/** The frames that the page draws. */
+const pageFrames = Array.from({ length: LENGTH * FPS }, (_, n) => n).filter((n) => !worldAt(n));
 const [mode, ...args] = process.argv.slice(2);
-const types = { html: "text/html", js: "text/javascript", mjs: "text/javascript", json: "application/json", jpg: "image/jpeg", png: "image/png", wav: "audio/wav", mp4: "video/mp4", woff2: "font/woff2" };
+const types = { html: "text/html", js: "text/javascript", mjs: "text/javascript", json: "application/json", jpg: "image/jpeg", png: "image/png", wav: "audio/wav", mp4: "video/mp4", webp: "image/webp", woff2: "font/woff2" };
 mkdirSync(path.join(HERE, "out/parts"), { recursive: true });
 mkdirSync(path.join(HERE, "out/frames"), { recursive: true });
 mkdirSync(path.join(HERE, "out/worlds"), { recursive: true });
+mkdirSync(path.join(HERE, "out/tiles"), { recursive: true });
+mkdirSync(path.join(HERE, "out/share"), { recursive: true });
 
 /** Serves this folder to our own Chrome, and saves what the page sends back (only into out/). */
 const inside = (name, root) => {
@@ -61,6 +73,8 @@ const server = http.createServer((request, response) => {
     }
     const name = decodeURIComponent(url.pathname).slice(1);
     const body = readFileSync(name.startsWith("font/") ? path.join(HERE, "../../../../src/app/fonts", path.basename(name)) : inside(name, "."));
+    // The page of the site fetches the pictures of the logo from here.
+    response.setHeader("access-control-allow-origin", "*");
     response.setHeader("content-type", types[url.pathname.split(".").at(-1)] ?? "application/octet-stream");
     response.end(body);
   } catch {
@@ -71,16 +85,21 @@ const server = http.createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
 let page;
-const frame = (n) => `out/frames/${String(n).padStart(5, "0")}.jpg`;
-const still = (at) => `out/frames/still-${at}.jpg`;
+const frame = (n) => `out/frames/${String(n).padStart(5, "0")}.png`;
+/** The finished picture of frame n. */
+const picture = (n) => worldAt(n) ?? frame(n);
+const still = (n) => worldAt(n) ?? `out/frames/still-${n}.png`;
+const sprite = (n) => `out/tiles/${String(n).padStart(5, "0")}.webp`;
 
 /** The site with the film in it, standing still at the first moment. */
 async function set() {
   page = await chrome("1920,1080");
-  await page.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await page.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: SHARP, mobile: false });
   await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }, { name: "prefers-reduced-motion", value: "no-preference" }] });
   await page.send("Emulation.setFocusEmulationEnabled", { enabled: true });
-  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(path.join(HERE, "src/clock.js"), "utf8") });
+  // The site allows pictures from its own address only.
+  await page.send("Page.setBypassCSP", { enabled: true });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.ASSETS = "http://127.0.0.1:${server.address().port}";\n${readFileSync(path.join(HERE, "src/clock.js"), "utf8")}` });
   await page.send("Page.navigate", { url: `${SITE}/film` });
   for (let i = 0; ; i++) {
     if (await page.ev("!!window.film").catch(() => false)) break;
@@ -93,26 +112,20 @@ async function set() {
 }
 async function facts() {
   const all = JSON.parse(await page.ev("JSON.stringify({ events: film.events, LENGTH: film.LENGTH })"));
-  let t = WORLDS_AT;
-  for (const [i, [name, frames]] of Object.entries(WORLD_FRAMES).entries()) {
-    all.events.push({ t, kind: name, i, world: true });
-    t += frames / FPS;
-  }
+  for (const [i, name] of WORLDS.entries()) all.events.push({ t: WORLDS_AT + (i * WORLD_FRAMES) / FPS, kind: name, i, world: true });
   return all;
 }
 
 /** Plays the film from its start and calls `at(n)` on every frame. */
 async function play(last, at) {
   for (let n = 0; n <= last; n++) {
-    const t = n / FPS;
-    await page.ev(`clock.step(${n ? 1000 / FPS : 0}, () => film.draw(${t})).then(() => 1)`);
+    if (!worldAt(n)) await page.ev(`film.ready(${n})`);
+    await page.ev(`clock.step(${n ? 1000 / FPS : 0}, () => film.draw(${n})).then(() => 1)`);
     await at(n);
   }
 }
-async function shot(name, n) {
-  const world = worldAt(n);
-  if (world) return copyFileSync(path.join(HERE, world), path.join(HERE, name));
-  const { data } = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 96, optimizeForSpeed: true });
+async function shot(name) {
+  const { data } = await page.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true });
   writeFileSync(path.join(HERE, name), Buffer.from(data, "base64"));
 }
 
@@ -120,7 +133,7 @@ async function shot(name, n) {
 async function studio() {
   page = await chrome();
   await page.send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/src/index.html` });
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 400; i++) {
     if (await page.ev("!!window.studio").catch(() => false)) return;
     await sleep(100);
   }
@@ -133,10 +146,10 @@ const saved = () => JSON.parse(readFileSync(path.join(HERE, "out/facts.json"), "
 const jobs = {
   /** worlds [name,name|all] [quick]: the 3D pictures of the first half. "quick" makes one rough picture of each, side by side. */
   async worlds(which = "all", quick) {
-    const names = which === "all" ? Object.keys(WORLD_FRAMES) : which.split(",");
+    const names = which === "all" ? WORLDS : which.split(",");
     await studio();
     for (const name of names) {
-      const how = quick ? { at: quick === "quick" ? [0.75] : quick.split("/").map(Number), n: 20, frames: WORLD_FRAMES[name] ?? 15, folder: "out/quick" } : { frames: WORLD_FRAMES[name], n: 32 };
+      const how = quick ? { at: quick === "quick" ? [0.75] : quick.split("/").map(Number), n: 16, frames: WORLD_FRAMES, folder: "out/quick" } : { frames: WORLD_FRAMES, n: 32 };
       console.log(await run(`studio.photograph("${name}", ${JSON.stringify(how)})`, 6));
       for (const line of new Set(page.log.splice(0))) console.log("  ", line.slice(0, 400));
     }
@@ -145,28 +158,43 @@ const jobs = {
     const list = names.flatMap((name) => moments.map((i) => ({ file: `/out/quick/${name}-0${i}.jpg`, name })));
     console.log(await run(`studio.sheet(${JSON.stringify(list)}, 3, 640, "out/sheet.png")`, 1));
   },
+  /** tiles [3.5,3.55,...]: the logo on its own, for every frame of the page or only for those seconds, side by side. */
+  async tiles(which) {
+    await studio();
+    const list = which ? which.split(",").map((t) => Math.round(t * FPS)) : pageFrames;
+    for (let i = 0; i < list.length; i += 60) console.log(await run(`studio.tiles(${JSON.stringify(list.slice(i, i + 60))})`, 4));
+    for (const line of new Set(page.log)) console.log(line.slice(0, 400));
+    if (which) console.log(await run(`studio.sheet(${JSON.stringify(list.map((n) => ({ file: `/${sprite(n)}`, name: (n / FPS).toFixed(2), square: true })))}, 6, 300, "out/sheet.png")`, 1));
+  },
+  /** share home|component|block|screen|ai|all [quick]: the pictures for links. */
+  async share(which = "all", quick) {
+    await studio();
+    const names = which === "all" ? JSON.parse(await run('import("/src/share.js").then((m) => JSON.stringify(Object.keys(m.PICTURES)))', 1)) : which.split(",");
+    for (const name of names) console.log(await run(`studio.share("${name}", ${quick ? 24 : 128})`, 5));
+    for (const line of new Set(page.log)) console.log(line.slice(0, 400));
+  },
   stage() {
     mkdirSync(APP, { recursive: true });
     copyFileSync(path.join(HERE, "src/film.tsx"), path.join(APP, "page.tsx"));
+    copyFileSync(path.join(HERE, "src/cuts.js"), path.join(APP, "cuts.js"));
     console.log(`${SITE}/film`);
   },
   strike() {
-    rmSync(path.join(APP, "page.tsx"), { force: true });
+    for (const file of ["page.tsx", "cuts.js"]) rmSync(path.join(APP, file), { force: true });
     if (existsSync(APP) && !readdirSync(APP).length) rmSync(APP, { recursive: true });
   },
   async sheet(which = "all", tile) {
     await set();
-    const { LENGTH } = await facts();
     const all = which === "all";
     const times = all ? Array.from({ length: 48 }, (_, i) => 0.17 + (i * (LENGTH - 0.2)) / 47.5) : which.split(",").map(Number);
     const wanted = new Map(times.map((t) => [Math.round(t * FPS), t]));
-    await play(Math.max(...wanted.keys()), async (n) => wanted.has(n) && shot(still(n), n));
+    await play(Math.max(...wanted.keys()), async (n) => wanted.has(n) && !worldAt(n) && (await shot(still(n))));
     for (const line of new Set(page.log)) console.log(line.slice(0, 300));
     await page.close();
     await studio();
     const list = JSON.stringify([...wanted.keys()].map((n) => ({ file: `/${still(n)}`, name: `${(n / FPS).toFixed(2)} s, beat ${(n / FPS / 0.5).toFixed(1)}` })));
     console.log(await run(`studio.sheet(${list}, ${all ? 8 : 3}, ${tile ?? (all ? 236 : 620)}, "out/sheet.png")`, 2));
-    for (const n of wanted.keys()) rmSync(path.join(HERE, still(n)));
+    for (const n of wanted.keys()) if (!worldAt(n)) rmSync(path.join(HERE, still(n)));
   },
   async music() {
     await set();
@@ -183,40 +211,47 @@ const jobs = {
     const [first, last] = [Math.round(from * FPS), Math.min(Math.round(all.LENGTH * FPS), Math.round(to * FPS)) - 1];
     const start = Date.now();
     await play(last, async (n) => {
-      if (n >= first) await shot(frame(n), n);
+      if (n >= first && !worldAt(n)) await shot(frame(n));
       if (n % 120 === 0) console.log(`frame ${n} of ${last}, ${Math.round((Date.now() - start) / 1000)} s`);
     });
     for (const line of new Set(page.log)) console.log(line.slice(0, 300));
   },
   async strip(from, to, by = 0.05, tile = 300) {
     const list = [];
-    for (let t = +from; t <= +to + 1e-6; t += +by) list.push({ file: `/${frame(Math.round(t * FPS))}`, name: `${t.toFixed(2)} s, beat ${(t / 0.5).toFixed(1)}` });
+    for (let t = +from; t <= +to + 1e-6; t += +by) list.push({ file: `/${picture(Math.round(t * FPS))}`, name: `${t.toFixed(2)} s, beat ${(t / 0.5).toFixed(1)}` });
     await studio();
     console.log(await run(`studio.sheet(${JSON.stringify(list)}, ${Math.floor(1860 / (+tile + 4))}, ${tile}, "out/sheet.png")`, 2));
   },
   async render() {
     const frames = Math.round(saved().LENGTH * FPS);
     await studio();
-    for (let i = 0; i * PART < frames; i++)
-      console.log(await run(`studio.part("out/parts/${String(i).padStart(2, "0")}.mp4", ${i * PART}, ${Math.min(frames, (i + 1) * PART)})`, 10));
+    for (let i = 0; i * PART < frames; i++) {
+      const list = Array.from({ length: Math.min(PART, frames - i * PART) }, (_, k) => `/${picture(i * PART + k)}`);
+      const sizes = SIZES.map((size) => ({ ...size, name: `out/parts/${String(i).padStart(2, "0")}${size.tag}.mp4` }));
+      console.log(await run(`studio.part(${JSON.stringify(list)}, ${JSON.stringify(sizes)})`, 10));
+    }
   },
-  async join(file) {
-    const { LENGTH } = saved();
-    const parts = Array.from({ length: Math.ceil((LENGTH * FPS) / PART) }, (_, i) => `/out/parts/${String(i).padStart(2, "0")}.mp4`);
+  async join() {
     await studio();
-    console.log(await run(`studio.join(${JSON.stringify(parts)}, "/out/music.wav", "${FILE}", ${LENGTH})`, 4));
-    if (file) copyFileSync(path.join(HERE, FILE), path.resolve(file));
+    for (const { tag, file, level } of SIZES) {
+      const parts = Array.from({ length: Math.ceil((LENGTH * FPS) / PART) }, (_, i) => `/out/parts/${String(i).padStart(2, "0")}${tag}.mp4`);
+      console.log(await run(`studio.join(${JSON.stringify(parts)}, "/out/music.wav", "${file}", ${LENGTH}, "${level}")`, 4));
+    }
+  },
+  async preview(w = 960, fps = 15, quality = 0.62) {
+    await studio();
+    const list = Array.from({ length: LENGTH * fps }, (_, i) => `/${picture(Math.round((i * FPS) / fps))}`);
+    console.log(await run(`studio.moving(${JSON.stringify(list)}, ${w}, ${1000 / fps}, ${quality}, "out/makeui-film.webp")`, 3));
   },
   async look(file = path.join(HERE, FILE)) {
     const own = path.resolve(file) === path.join(HERE, FILE);
     if (!own) copyFileSync(path.resolve(file), path.join(HERE, "out/look.mp4"));
-    const { LENGTH } = saved();
     const times = Array.from({ length: 24 }, (_, i) => 0.5 + (i * (LENGTH - 0.6)) / 24);
     await studio();
     console.log(JSON.parse(await run(`studio.look("/${own ? FILE : "out/look.mp4"}", ${JSON.stringify(times)}, 4, 480, "out/look.png")`, 4)));
   },
   async all() {
-    for (const job of ["music", "shoot", "render", "join", "look"]) {
+    for (const job of ["music", "shoot", "render", "join", "preview", "look"]) {
       console.log(`-- ${job}`);
       await jobs[job]();
       await page.close();

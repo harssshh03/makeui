@@ -1,4 +1,5 @@
-// Runs in the studio page. part(): the pictures [from, to) as one small MP4. join(): parts + soundtrack -> the finished MP4.
+// Runs in the studio page. part(): a list of pictures as one small MP4 in every size. join(): parts + soundtrack -> the finished MP4.
+// moving(): an animated WebP.
 // look(): stills and facts from a finished MP4. sheet(): pictures side by side.
 import {
   Output,
@@ -14,8 +15,6 @@ import {
   CanvasSink,
   AudioBufferSink,
 } from "mediabunny";
-const canvas = document.getElementById("c"),
-  pen = canvas.getContext("2d", { alpha: false });
 const picture = async (file) => createImageBitmap(await fetch(file, { cache: "no-store" }).then((r) => r.blob()));
 const FPS = 60,
   open = async (f) =>
@@ -24,14 +23,14 @@ const FPS = 60,
       formats: ALL_FORMATS,
     }),
   save = (f, b) => fetch("/save?f=" + f, { method: "POST", body: b });
-/** Chrome labels the stream level 4.0; 1080p at 60 frames is level 4.2, so say so. */
-const level = (c) => {
+/** Chrome labels the stream level 4.0 whatever its size, and some players believe it. Says the level it really has. */
+const relabel = (c, level) => {
   const d = new Uint8Array(
     c.description instanceof ArrayBuffer ? c.description.slice(0) : c.description.slice().buffer,
   );
-  d[3] = 0x2a;
-  if ((d[8] & 31) === 7) d[11] = 0x2a;
-  return { ...c, codec: c.codec.slice(0, -2) + "2a", description: d };
+  d[3] = parseInt(level, 16);
+  if ((d[8] & 31) === 7) d[11] = d[3];
+  return { ...c, codec: c.codec.slice(0, -2) + level, description: d };
 };
 export async function support() {
   const v = {};
@@ -58,30 +57,78 @@ export async function support() {
     ).supported ?? false;
   return v;
 }
-export async function part(name, from, to, { mbps = 14, hw = "no-preference" } = {}) {
-  const out = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() }),
-    src = new CanvasSource(canvas, {
-      codec: "avc",
-      fullCodecString: "avc1.64002a",
-      bitrate: mbps * 1e6,
-      keyFrameInterval: 2,
-      latencyMode: "quality",
-      hardwareAcceleration: hw,
-    });
-  out.addVideoTrack(src, { frameRate: FPS });
-  await out.start();
+/** The pictures of `list` as video, in every size at once: { name, w, h, level, mbps }. */
+export async function part(list, sizes) {
   const t0 = performance.now();
-  for (let i = from; i < to; i++) {
-    const shot = await picture(`/out/frames/${String(i).padStart(5, "0")}.jpg`);
-    pen.drawImage(shot, 0, 0);
-    shot.close();
-    await src.add((i - from) / FPS, 1 / FPS);
+  const films = [];
+  for (const { w, h, level, mbps, name } of sizes) {
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const pen = c.getContext("2d", { alpha: false });
+    pen.imageSmoothingQuality = "high";
+    const out = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
+    const src = new CanvasSource(c, { codec: "avc", fullCodecString: "avc1.6400" + level, bitrate: mbps * 1e6, keyFrameInterval: 2, latencyMode: "quality" });
+    out.addVideoTrack(src, { frameRate: FPS });
+    await out.start();
+    films.push({ name, w, h, pen, out, src });
   }
-  await out.finalize();
-  await save(name, out.target.buffer);
-  return `${name}: ${to - from} frames, ${((performance.now() - t0) / 1000).toFixed(1)} s, ${(out.target.buffer.byteLength / 1e6).toFixed(1)} MB`;
+  for (const [i, file] of list.entries()) {
+    const shot = await picture(file);
+    if (shot.width !== 2560 || shot.height !== 1440) throw new Error(`${file} is ${shot.width} × ${shot.height}`);
+    for (const { pen, w, h } of films) pen.drawImage(shot, 0, 0, w, h);
+    shot.close();
+    await Promise.all(films.map(({ src }) => src.add(i / FPS, 1 / FPS)));
+  }
+  const notes = [];
+  for (const { name, out } of films) {
+    await out.finalize();
+    await save(name, out.target.buffer);
+    notes.push(`${name} ${(out.target.buffer.byteLength / 1e6).toFixed(1)} MB`);
+  }
+  return `${list.length} frames, ${((performance.now() - t0) / 1000).toFixed(1)} s: ${notes.join(", ")}`;
 }
-export async function join(parts, wav, name, seconds) {
+/** The pictures as an animated WebP, which GitHub plays inside a README. */
+export async function moving(list, w, ms, quality, name) {
+  const h = Math.round((w * 9) / 16);
+  const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const pen = c.getContext("2d", { alpha: false });
+  pen.imageSmoothingQuality = "high";
+  const chunk = (id, body) => {
+    const b = new Uint8Array(8 + body.length + (body.length % 2));
+    b.set(new TextEncoder().encode(id));
+    new DataView(b.buffer).setUint32(4, body.length, true);
+    b.set(body, 8);
+    return b;
+  };
+  const three = (n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255];
+  const all = [chunk("VP8X", new Uint8Array([2, 0, 0, 0, ...three(w - 1), ...three(h - 1)])), chunk("ANIM", new Uint8Array(6))];
+  let shown = 0;
+  for (const [i, file] of list.entries()) {
+    const shot = await picture(file);
+    pen.drawImage(shot, 0, 0, w, h);
+    shot.close();
+    const one = new Uint8Array(await (await new Promise((r) => c.toBlob(r, "image/webp", quality))).arrayBuffer());
+    // Out of the small file comes only the picture itself.
+    let at = 12;
+    const view = new DataView(one.buffer);
+    while (String.fromCharCode(...one.subarray(at, at + 4)) !== "VP8 ") at += 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) % 2);
+    const data = one.subarray(at, at + 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) % 2));
+    const until = Math.round((i + 1) * ms);
+    const frame = new Uint8Array(16 + data.length);
+    frame.set([0, 0, 0, 0, 0, 0, ...three(w - 1), ...three(h - 1), ...three(until - shown), 2]);
+    frame.set(data, 16);
+    shown = until;
+    all.push(chunk("ANMF", frame));
+  }
+  const size = all.reduce((n, b) => n + b.length, 4);
+  const head = new Uint8Array(12);
+  head.set(new TextEncoder().encode("RIFF"));
+  new DataView(head.buffer).setUint32(4, size, true);
+  head.set(new TextEncoder().encode("WEBP"), 8);
+  const blob = new Blob([head, ...all], { type: "image/webp" });
+  await save(name, blob);
+  return `${name}: ${list.length} pictures, ${w} × ${h}, ${(blob.size / 1e6).toFixed(1)} MB`;
+}
+export async function join(parts, wav, name, seconds, level) {
   const out = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() }),
     vid = new EncodedVideoPacketSource("avc"),
     aud = new AudioBufferSource({ codec: "aac", bitrate: 192e3 });
@@ -105,7 +152,7 @@ export async function join(parts, wav, name, seconds) {
       tr = await inp.getPrimaryVideoTrack(),
       sink = new EncodedPacketSink(tr),
       cfg = await tr.getDecoderConfig();
-    config ??= level(cfg);
+    config ??= relabel(cfg, level);
     const base = frame;
     for await (const k of sink.packets()) {
       const i = base + Math.round(k.timestamp * FPS);
@@ -135,7 +182,8 @@ export async function sheet(list, cols, w, name) {
       Y = Math.floor(i / cols) * (h + 18);
     x.fillStyle = "#fff";
     x.fillText(one.name, X + 3, Y + 12);
-    x.drawImage(shot, X, Y + 16, w, h);
+    if (one.square) x.drawImage(shot, X + (w - h) / 2, Y + 16, h, h);
+    else x.drawImage(shot, X, Y + 16, w, h);
     shot.close();
   }
   await save(name, await new Promise((r) => c.toBlob(r, "image/png")));

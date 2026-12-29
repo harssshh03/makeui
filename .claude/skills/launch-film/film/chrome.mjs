@@ -1,7 +1,6 @@
 // Starts a hidden Chrome of its own (never the one you browse with) and talks to it.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,7 +16,10 @@ const places = [
 export async function chrome(size = "1000,600") {
   const app = places.find((place) => place && existsSync(place));
   if (!app) throw new Error("Chrome was not found. Set CHROME to the path of the program.");
-  const profile = mkdtempSync(path.join(tmpdir(), "makeui-film-"));
+  // Beside the film and not in the temporary folder of the computer: the pictures need room, and that drive may be full.
+  const home = path.join(import.meta.dirname, "out/chrome");
+  mkdirSync(home, { recursive: true });
+  const profile = mkdtempSync(path.join(home, "run-"));
   const child = spawn(app, [
     "--headless=new",
     "--remote-debugging-port=0",
@@ -80,9 +82,9 @@ export async function chrome(size = "1000,600") {
     child.kill();
     await sleep(400);
     try {
-      rmSync(profile, { recursive: true, force: true });
+      rmSync(profile, { recursive: true, force: true, maxRetries: 12, retryDelay: 250 });
     } catch {
-      // Chrome can hold a file for a moment longer; the system clears its temp folder later.
+      // Chrome can hold a file for longer than that. What is left in out/chrome can be deleted at any time.
     }
   };
   return { send, ev, log, close };

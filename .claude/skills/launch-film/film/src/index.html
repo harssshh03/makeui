@@ -13,10 +13,10 @@
   @font-face { font-family: Geist; src: url(/font/geist-sans.woff2); font-weight: 100 900; }
   @font-face { font-family: "Geist Mono"; src: url(/font/geist-mono.woff2); font-weight: 100 900; }
 </style>
-<canvas id="c" width="1920" height="1080"></canvas>
+<canvas id="c" width="2560" height="1440"></canvas>
 <script type="module">
-  import { join, look, part, sheet } from "/src/encode.js";
-  import { photograph } from "/src/worlds-out.js";
+  import { join, look, moving, part, sheet } from "/src/encode.js";
+  import { photograph, share, tiles } from "/src/worlds-out.js";
   await Promise.all([document.fonts.load("700 40px Geist"), document.fonts.load("600 40px 'Geist Mono'")]);
-  window.studio = { join, look, part, sheet, photograph };
+  window.studio = { join, look, moving, part, sheet, photograph, share, tiles };
 </script>

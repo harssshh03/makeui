@@ -1,24 +1,30 @@
 // The worlds of the first half. In each of them the tile is made of what is around it. Units: the tile is 1 wide, its top is at z = 0.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
 export const VIOLET = "#6c70f1";
-const M = [[8.5, 23], [8.5, 15.5], [16, 15.5], [16, 23], [23.5, 15.5], [23.5, 23]];
 
 /* ---------- small helpers ---------- */
 
 let seed = 1;
 const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const between = (a, b) => a + (b - a) * chance();
-const pick = (list) => list[Math.floor(chance() * list.length)];
+export const between = (a, b) => a + (b - a) * chance();
+export const pick = (list) => list[Math.floor(chance() * list.length)];
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 /** Falls into place, goes a little too deep and comes back. */
 const land = (u) => (u >= 1 ? 0 : Math.exp(-7 * u) * Math.cos(11 * u));
 const spring = (u) => (u <= 0 ? 0 : 1 - Math.exp(-7 * u) * Math.cos(11 * u));
 const ease = (u) => (clamp(u) < 0.5 ? 4 * clamp(u) ** 3 : 1 - (-2 * clamp(u) + 2) ** 3 / 2);
 
-const mat = (color, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, ...more });
-const mesh = (scene, geometry, material, [x, y, z] = [0, 0, 0]) => {
+/** The lamp is many small lamps, one for each picture of a frame. A glossy coat would show every one of them as a bright dot,
+ * so the coat only mirrors the windows of the room. */
+const COAT = "clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, material );";
+const calm = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", THREE.ShaderChunk.lights_physical_pars_fragment.replace(COAT, ""));
+};
+export const mat = (color, more = {}) => Object.assign(new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, ...more }), { onBeforeCompile: calm });
+export const mesh = (scene, geometry, material, [x, y, z] = [0, 0, 0]) => {
   const m = new THREE.Mesh(geometry, material);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
@@ -26,7 +32,7 @@ const mesh = (scene, geometry, material, [x, y, z] = [0, 0, 0]) => {
   return m;
 };
 /** Many of the same thing. `list` has { at, turn, size, color }. */
-const many = (scene, geometry, material, list) => {
+export const many = (scene, geometry, material, list) => {
   const m = new THREE.InstancedMesh(geometry, material, list.length);
   const o = new THREE.Object3D();
   o.rotation.order = "ZXY";
@@ -49,54 +55,147 @@ const many = (scene, geometry, material, list) => {
   m.fresh = () => (m.instanceMatrix.needsUpdate = true);
   return m;
 };
-/** A flat block with round corners and a soft edge. Its top is at z = 0. */
-const slab = (w, h, deep, r, edge = 0.04, steps = 5) => {
-  const [a, b] = [w / 2 - edge, h / 2 - edge];
-  const c = Math.max(0.001, r - edge);
-  const s = new THREE.Shape();
-  s.moveTo(-a + c, -b);
-  s.lineTo(a - c, -b).absarc(a - c, -b + c, c, -Math.PI / 2, 0);
-  s.lineTo(a, b - c).absarc(a - c, b - c, c, 0, Math.PI / 2);
-  s.lineTo(-a + c, b).absarc(-a + c, b - c, c, Math.PI / 2, Math.PI);
-  s.lineTo(-a, -b + c).absarc(-a + c, -b + c, c, Math.PI, Math.PI * 1.5);
-  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, deep - 2 * edge), bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelSegments: steps, curveSegments: 14 });
-  g.translate(0, 0, -deep + edge);
+/** Makes the soft edge one round surface instead of a row of flat ones. What is flat stays perfectly flat. */
+export const round = (geometry) => {
+  const g = toCreasedNormals(geometry, 0.75);
+  const [p, n] = [g.attributes.position, g.attributes.normal];
+  const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+  for (let i = 0; i < p.count; i += 3) {
+    [a, b, c].forEach((v, k) => v.fromBufferAttribute(p, i + k));
+    const up = b.sub(a).cross(c.sub(a)).normalize().z;
+    if (Math.abs(up) > 0.9999) for (const k of [0, 1, 2]) n.setXYZ(i + k, 0, 0, Math.sign(up));
+  }
+  return g;
+};
+/** A solid with a soft edge. Every point knows exactly which way its surface looks, so light runs over it without a break.
+ * `line` is the outline against the clock: { x, y, nx, ny }, and n looks outwards. `side` and `up` are how far the edge reaches in and down.
+ * With `dome` the top is a cushion that rises by this much. That needs an outline without hollows. */
+const solid = (line, { top, bottom, side, up, steps, dome, back = true }) => {
+  const [at, normal, index] = [[], [], []];
+  const put = (x, y, z, nx, ny, nz) => {
+    const long = Math.hypot(nx, ny, nz) || 1;
+    at.push(x, y, z);
+    normal.push(nx / long, ny / long, nz / long);
+    return at.length / 3 - 1;
+  };
+  const ring = (row) => line.map((p) => row(p));
+  const rows = [];
+  for (let i = 0; i <= steps; i++) {
+    const f = (Math.PI / 2) * (i / steps);
+    const [s, c] = [Math.sin(f), Math.cos(f)];
+    rows.push(ring(({ x, y, nx, ny }) => put(x - nx * side * (1 - s), y - ny * side * (1 - s), top - up * (1 - c), (nx * s) / side, (ny * s) / side, c / up)));
+  }
+  if (back) for (let i = 0; i <= steps; i++) {
+    const f = (Math.PI / 2) * (i / steps);
+    const [s, c] = [Math.cos(f), Math.sin(f)];
+    rows.push(ring(({ x, y, nx, ny }) => put(x - nx * side * (1 - s), y - ny * side * (1 - s), bottom + up * (1 - c), (nx * s) / side, (ny * s) / side, -c / up)));
+  } else rows.push(ring(({ x, y, nx, ny }) => put(x, y, bottom, nx, ny, 0)));
+  const n = line.length;
+  const join = (a, b) => {
+    for (let i = 0; i < n; i++) {
+      const k = (i + 1) % n;
+      index.push(a[i], b[i], b[k], a[i], b[k], a[k]);
+    }
+  };
+  for (let i = 1; i < rows.length; i++) join(rows[i - 1], rows[i]);
+  const inner = line.map(({ x, y, nx, ny }) => new THREE.Vector2(x - nx * side, y - ny * side));
+  if (dome === undefined) {
+    const flat = inner.map((p) => put(p.x, p.y, top, 0, 0, 1));
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(inner, [])) index.push(flat[a], flat[b], flat[c]);
+  } else {
+    // Rings that get smaller. It rises like a cushion and is level at the edge and in the middle.
+    const RINGS = dome ? 14 : 1;
+    let last = rows[0];
+    for (let i = RINGS - 1; i > 0; i--) {
+      const k = i / RINGS;
+      const now = line.map(({ nx, ny }, j) => {
+        const p = inner[j];
+        const slope = (4 * dome * k * (1 - k * k)) / Math.max(0.001, p.x * nx + p.y * ny);
+        return put(p.x * k, p.y * k, top + dome * (1 - k * k) ** 2, nx * slope, ny * slope, 1);
+      });
+      join(now, last);
+      last = now;
+    }
+    const middle = put(0, 0, top + dome, 0, 0, 1);
+    for (let i = 0; i < n; i++) index.push(middle, last[i], last[(i + 1) % n]);
+  }
+  if (back) {
+    const flat = inner.map((p) => put(p.x, p.y, bottom, 0, 0, -1));
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(inner, [])) index.push(flat[a], flat[c], flat[b]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((at.length / 3) * 2).fill(0), 2));
+  g.setIndex(index);
+  return g;
+};
+/** A block with round corners and a soft edge. Its top is at z = 0. */
+export const slab = (w, h, deep, r, edge = 0.04, steps = 5, dome = 0) => {
+  const line = [];
+  const turn = Math.max(4, steps * 3);
+  // The corner is never sharper than the edge is soft.
+  const c = Math.max(edge + 0.001, r);
+  const corner = (x, y, from) => {
+    for (let i = 0; i <= turn; i++) {
+      const f = from + (Math.PI / 2) * (i / turn);
+      const [nx, ny] = [Math.cos(f), Math.sin(f)];
+      line.push({ x: x + nx * c, y: y + ny * c, nx, ny });
+    }
+  };
+  const [a, b] = [w / 2 - c, h / 2 - c];
+  corner(a, b, 0);
+  corner(-a, b, Math.PI / 2);
+  corner(-a, -b, Math.PI);
+  corner(a, -b, Math.PI * 1.5);
+  const g = solid(line, { top: 0, bottom: -Math.max(deep, edge * 2 + 0.001), side: edge, up: edge, steps, dome });
   // The picture on top covers it once.
   const [p, uv] = [g.attributes.position, g.attributes.uv];
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
   return g;
 };
-/** The letter as a soft raised line. `wide` is 1 for the whole tile. */
-const letter = (scene, material, z = 0, high = 0.5, wide = 1) => {
-  const group = new THREE.Group();
-  const k = (n) => ((n - 16) / 30) * wide;
-  const t = (1.7 / 30) * wide;
-  const line = (points) => {
-    const path = new THREE.CurvePath();
-    const [[x0, y0], [, y1], [x1], [, y2]] = points;
-    const v = (x, y) => new THREE.Vector3(k(x), -k(y) + 0.045 * wide, 0);
-    path.add(new THREE.LineCurve3(v(x0, y0), v(x0, y1)));
-    const r = (x1 - x0) / 2;
-    path.add(new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => v(x0 + r - r * Math.cos((i / 12) * Math.PI), y1 - r * Math.sin((i / 12) * Math.PI)))));
-    path.add(new THREE.LineCurve3(v(x1, y1), v(x1, y2)));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 60, t, 14), material);
-    const ends = [v(x0, y0), v(x1, y2)].map((at) => {
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(t, 18, 14), material);
-      ball.position.copy(at);
-      return ball;
-    });
-    group.add(tube, ...ends);
+/** The colours of the real tile: light at the top, like the logo of the site. */
+export const shades = (top, bottom) => drawn(8, 256, (x) => {
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, top);
+  g.addColorStop(1, bottom);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 8, 256);
+});
+/** The letter of the logo, a plate `tall` thick with soft edges. `wide` is 1 for the whole tile. `soft` is how far the edge reaches in, and down if that is different. */
+export const glyph = (scene, material, z = 0, tall = 0.05, wide = 1, soft = 0.012) => {
+  const k = wide / 30;
+  const [side, up] = Array.isArray(soft) ? soft : [soft, soft];
+  const top = Math.acos(3.75 / 5.45);
+  const line = [];
+  /** Part of a circle. `way` is -1 on the inside of the two arches, where the letter is around the circle. */
+  const arc = (x, y, r, a, b, way = 1) => {
+    const n = Math.max(6, Math.ceil(Math.abs(b - a) * 16));
+    for (let i = 0; i <= n; i++) {
+      const f = a + ((b - a) * i) / n;
+      line.push({ x: (x - 16 + r * Math.cos(f)) * k, y: (17.375 - y + r * Math.sin(f)) * k, nx: way * Math.cos(f), ny: way * Math.sin(f) });
+    }
   };
-  line([M[0], M[1], M[2], M[3]]);
-  line([M[3], M[2], M[4], M[5]]);
-  group.traverse((o) => (o.castShadow = o.receiveShadow = true));
-  group.scale.z = high;
-  group.position.z = z;
+  arc(12.25, 15.5, 5.45, Math.PI, top);
+  // Between the two arches the outline has a corner. The edge goes round it like a fan.
+  const notch = line.at(-1);
+  for (let i = 1; i < 12; i++) {
+    const f = top + ((Math.PI - 2 * top) * i) / 12;
+    line.push({ x: notch.x, y: notch.y, nx: Math.cos(f), ny: Math.sin(f) });
+  }
+  arc(19.75, 15.5, 5.45, Math.PI - top, 0);
+  arc(23.5, 23, 1.7, 0, -Math.PI);
+  arc(19.75, 15.5, 2.05, 0, Math.PI, -1);
+  arc(16, 23, 1.7, 0, -Math.PI);
+  arc(12.25, 15.5, 2.05, 0, Math.PI, -1);
+  arc(8.5, 23, 1.7, 0, -Math.PI);
+  const group = new THREE.Group();
+  mesh(group, solid(line.reverse(), { top: tall, bottom: -up, side, up, steps: 10, back: false }), material, [0, 0, z]);
   scene.add(group);
   return group;
 };
 /** A picture drawn with a pen. */
-const drawn = (w, h, draw, color = true) => {
+export const drawn = (w, h, draw, color = true) => {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -122,7 +221,7 @@ const write = (x, w, ink, wide = 1) => {
   x.restore();
 };
 /** Soft bumps that repeat without a seam. */
-const bumps = (size, cells, rough = 0.5, more = (n) => n) => {
+export const bumps = (size, cells, rough = 0.5, more = (n) => n) => {
   const layer = (n) => {
     const g = Array.from({ length: n * n }, chance);
     const s = (t) => t * t * (3 - 2 * t);
@@ -151,7 +250,7 @@ const bumps = (size, cells, rough = 0.5, more = (n) => n) => {
     x.putImageData(d, 0, 0);
   }, false);
 };
-const repeat = (t, x, y = x) => {
+export const repeat = (t, x, y = x) => {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(x, y);
   return t;
@@ -163,10 +262,10 @@ const around = (w, h, call) => {
   return list.filter(Boolean);
 };
 /** The tile and its letter, which fall in from above. */
-const mark = (scene, { tile = {}, ink = {}, deep = 0.4, r = 0.28, edge = 0.05, high = 0.45, size = 1, drop = 0.9 } = {}) => {
+const mark = (scene, { tile = {}, ink = {}, deep = 0.4, r = 0.3, edge = 0.05, tall = 0.05, soft = 0.014, size = 1, drop = 0.9 } = {}) => {
   const g = new THREE.Group();
-  mesh(g, slab(size, size, deep, r * size, edge), mat(VIOLET, { roughness: 0.3, clearcoat: 0.5, ...tile }));
-  if (ink) letter(g, mat("#ffffff", { roughness: 0.35, ...ink }), 0, high, size);
+  mesh(g, slab(size, size, deep, r * size, edge, 8), mat("#ffffff", { map: shades("#a0a3fb", "#6166ee"), roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.12, ...tile }));
+  if (ink) glyph(g, mat("#ffffff", { roughness: 0.35, ...ink }), -0.004, tall, size, soft);
   scene.add(g);
   return Object.assign(g, { fall: (u) => (g.position.z = Math.max(-0.12, drop * land(Math.max(0, u) * 1.5))) });
 };
@@ -181,7 +280,7 @@ export const WORLDS = {
     const used = new Set();
     const key = (x, y) => `${x},${y}`;
     const paint = ["#ffc928", "#f4533a", "#3f9bf0", "#25b58a", "#ffffff", "#ff8fb8", "#ffc928", "#f4533a", "#3f9bf0"];
-    const plastic = mat("#ffffff", { roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.12 });
+    const plastic = mat("#ffffff", { roughness: 0.32, clearcoat: 0.35, clearcoatRoughness: 0.18, envMapIntensity: 0.7 });
     const studs = [];
     const sizes = [[2, 4], [4, 2], [2, 2], [2, 3], [3, 2], [1, 2], [2, 1], [1, 1]];
     const blocks = {};
@@ -199,11 +298,11 @@ export const WORLDS = {
       }
     for (const [size, list] of Object.entries(blocks)) {
       const [a, b] = size.split(" ").map(Number);
-      many(scene, slab(a * P - 0.015, b * P - 0.015, 0.8, 0.035, 0.022, 3), plastic, list);
+      many(scene, slab(a * P - 0.015, b * P - 0.015, 0.8, 0.035, 0.022, 4), plastic, list);
     }
     many(scene, new THREE.CylinderGeometry(0.15, 0.152, 0.11, 28), plastic, studs);
-    const tile = mark(scene, { tile: { roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.2, envMapIntensity: 0.5 }, r: 0.2, deep: 0.6, high: 0.5 });
-    return { from: [0.42, -0.56], to: [0.32, -0.46], move: tile.fall, blur: 0.09 };
+    const tile = mark(scene, { tile: { roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.15, envMapIntensity: 0.7 }, r: 0.26, deep: 0.6, tall: 0.07 });
+    return { from: [0.42, -0.56], to: [0.32, -0.46], move: tile.fall, blur: 0.09, env: 0.35, spread: 2.2 };
   },
 
   /** A house at night. One room is ours. */
@@ -263,7 +362,7 @@ export const WORLDS = {
       mesh(scene, slab(1.16, 0.1, 0.16, 0.02, 0.015), frame, [at[0], at[1] - 0.53, 0.14]);
     });
     const ours = mesh(scene, slab(1, 1, 0.1, 0.12, 0.02), new THREE.MeshBasicMaterial({ color: new THREE.Color(VIOLET).multiplyScalar(2.1) }), [0, 0, -0.12]);
-    const ink = letter(scene, new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 4, 4.4) }), -0.1, 0.4);
+    const ink = glyph(scene, new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 4, 4.4) }), -0.11, 0.04);
     const lamp = new THREE.PointLight("#8a8dff", 0, 6, 1.6);
     lamp.position.z = 0.8;
     scene.add(lamp);
@@ -281,8 +380,8 @@ export const WORLDS = {
 
   /** A bar of chocolate, with one violet piece in it. */
   chocolate(scene) {
-    const skin = () => ({ roughness: 0.34, roughnessMap: null, clearcoat: 0.35, clearcoatRoughness: 0.35, bumpMap: repeat(bumps(512, 6, 0.55), 1), bumpScale: 0.5, sheen: 0.4, sheenColor: new THREE.Color("#a8643c") });
-    const brown = mat("#4b2210", skin());
+    const skin = () => ({ roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.4, bumpMap: repeat(bumps(512, 4, 0.4), 1), bumpScale: 0.22, envMapIntensity: 0.7, specularIntensity: 0.55 });
+    const brown = mat("#45190a", skin());
     const P = 1.13;
     mesh(scene, slab(22, 14, 0.4, 0.1), brown, [0, 0, -0.34]);
     many(scene, slab(1.08, 1.08, 0.42, 0.16, 0.15, 8), brown, around(6, 4, (x, y) => ({ at: [x * P, y * P, 0] })));
@@ -294,8 +393,8 @@ export const WORLDS = {
       const [x, y] = [between(-5, 5), between(-2.6, 2.6)];
       return { at: [x, y, 0.02 + s * 0.6], turn: [chance() * 6, chance() * 6, 0], size: [s, s * between(0.6, 1.4), s] };
     }).filter(({ at }) => Math.hypot(at[0], at[1]) > 0.8));
-    const tile = mark(scene, { tile: { ...skin(), color: "#6a62ec", roughness: 0.28, clearcoat: 0.6, sheenColor: new THREE.Color("#b9b4ff") }, ink: { color: "#fff6ea", roughness: 0.4, clearcoat: 0.3 }, r: 0.16, edge: 0.14, size: 1.08, high: 0.6 });
-    return { key: 3, keyAt: [-7, 5, 5], spread: 1.2, sky: 1.4, env: 0.55, room: ["#2a1a12", "#fff0dc", "#ffb27a"], from: [0.42, -0.66], to: [0.34, -0.56], move: tile.fall, blur: 0.1, dark: 0.35, light: 1.1 };
+    const tile = mark(scene, { tile: { roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2 }, ink: { color: "#fff8ee", roughness: 0.4, clearcoat: 0.3 }, r: 0.2, edge: 0.12, size: 1.08, tall: 0.07, soft: 0.03 });
+    return { key: 3, keyAt: [-7, 5, 5], spread: 1.6, sky: 1.3, env: 0.38, room: ["#1c100a", "#fff0dc", "#ffb27a"], from: [0.42, -0.66], to: [0.34, -0.56], move: tile.fall, blur: 0.07, dark: 0.35, light: 1.15 };
   },
 
   /** A wall full of ideas. Ours is the violet note. */
@@ -377,7 +476,7 @@ export const WORLDS = {
       m.material.color.set(hue).lerp(new THREE.Color("#2a2a30"), 0.72);
       return { m, x, y, on: chance() > 0.45, at: (Math.abs(x) + Math.abs(y)) * 0.07 };
     });
-    const tile = mark(scene, { tile: { roughness: 0.5, clearcoat: 0, emissive: VIOLET, emissiveMap: shine, emissiveIntensity: 1 }, ink: { emissive: "#ffffff", emissiveIntensity: 2 }, r: 0.17, size: 1, high: 0.3, drop: 0.35 });
+    const tile = mark(scene, { tile: { roughness: 0.5, clearcoat: 0, emissive: VIOLET, emissiveMap: shine, emissiveIntensity: 1 }, ink: { emissive: "#ffffff", emissiveIntensity: 2 }, r: 0.24, size: 1, tall: 0.03, drop: 0.35 });
     const lamp = new THREE.PointLight("#7d80ff", 0, 5, 1.8);
     lamp.position.z = 0.7;
     scene.add(lamp);
@@ -407,8 +506,8 @@ export const WORLDS = {
     const tones = ["#0e7f74", "#0a6e68", "#11907f", "#0c5f61", "#189b86", "#0b746f", "#2aa991"];
     for (let kind = 0; kind < 4; kind++)
       many(scene, slab(between(0.985, 1.005), between(0.985, 1.005), 0.2, 0.035, 0.03, 4), glazed, around(6, 4, (x, y) => ((x * 3 + y * 5 + 80) % 4 === kind ? { at: [x * P, y * P, between(-0.025, 0.02)], turn: [between(-0.035, 0.035), between(-0.035, 0.035), (Math.PI / 2) * Math.floor(chance() * 4) + between(-0.012, 0.012)], color: pick(tones) } : null)));
-    const tile = mark(scene, { tile: { roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, bumpMap: wave, bumpScale: 1.4, envMapIntensity: 1.3 }, ink: { roughness: 0.1, clearcoat: 1 }, r: 0.05, edge: 0.035, deep: 0.25, high: 0.35 });
-    return { key: 2.2, sky: 1.3, env: 0.8, room: ["#3c4a48", "#ffffff", "#ffe7c4"], from: [0.6, -0.5], to: [0.42, -0.42], blur: 0.05, move: tile.fall };
+    const tile = mark(scene, { tile: { roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, bumpMap: wave, bumpScale: 1.4, envMapIntensity: 0.9 }, ink: { roughness: 0.1, clearcoat: 1 }, r: 0.08, edge: 0.035, deep: 0.25, tall: 0.035 });
+    return { key: 2.2, sky: 1.4, env: 0.55, room: ["#3c4a48", "#ffffff", "#ffe7c4"], from: [0.6, -0.5], to: [0.42, -0.42], blur: 0.05, move: tile.fall };
   },
 
   /** A board of small discs that turn over. */
@@ -462,7 +561,7 @@ export const WORLDS = {
     const colors = ["#f0402f", "#ff7a1f", "#ffb400", "#ff5d95", "#d81e5b", "#0fa37f", "#53c26b", "#1573e6", "#3cb4f2", "#0b3f8f", "#7a3b1d", "#f7a98a", "#15151a", "#9adfc4"];
     wet.forEach((g, kind) => many(scene, g, mat("#ffffff", { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05, bumpMap: swirl, bumpScale: 2.6, envMapIntensity: 1.3 }), around(6, 4, (x, y) => ((x + y * 2 + 60) % 3 === kind ? { at: [x * P, y * P, 0.055], turn: [0, 0, (Math.PI / 2) * Math.floor(chance() * 4)], color: colors[(x * 5 + y * 3 + 140) % colors.length] } : null))));
     mesh(scene, slab(1.16, 1.16, 0.3, 0.26, 0.05), mat("#ffffff", { roughness: 0.25, clearcoat: 0.8 }), [0, 0, 0.02]);
-    const tile = mark(scene, { tile: { roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, bumpMap: swirl, bumpScale: 1.1 }, ink: { roughness: 0.2, clearcoat: 1 }, deep: 0.14, r: 0.2, size: 0.98, high: 0.45 });
+    const tile = mark(scene, { tile: { roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, bumpMap: swirl, bumpScale: 0.8 }, ink: { roughness: 0.2, clearcoat: 1 }, deep: 0.14, r: 0.22, size: 0.98, tall: 0.045, soft: 0.02 });
     return { key: 2.4, sky: 1.5, env: 0.55, room: ["#4a4a50", "#ffffff", "#ffe6d0"], from: [-0.5, -0.56], to: [-0.4, -0.46], blur: 0.09, move: (u) => (tile.fall(u), (tile.position.z += 0.07)) };
   },
 
@@ -516,12 +615,12 @@ export const WORLDS = {
     };
     const [tw, th] = [size, Math.round(size * (high / wide))];
     const look = drawn(tw, th, (x) => {
-      x.fillStyle = "#052c26";
+      x.fillStyle = "#07070d";
       x.fillRect(0, 0, tw, th);
-      trace(x, "#125a48", 15);
-      trace(x, "#23906f", 8);
-      dots(x, "#e7b65a", 12);
-      dots(x, "#0a3b30", 5);
+      trace(x, "#3a2a10", 15);
+      trace(x, "#d29b45", 8);
+      dots(x, "#f0c46c", 12);
+      dots(x, "#07070d", 5);
       x.fillStyle = "rgb(235 245 240 / .8)";
       x.font = "600 22px Geist Mono, monospace";
       for (let i = 0; i < 70; i++) x.fillText(`${pick(["R", "C", "U", "L"])}${Math.floor(between(1, 99))}`, chance() * tw, chance() * th);
@@ -537,7 +636,7 @@ export const WORLDS = {
     pulseCanvas.height = Math.round(th / 2);
     const pulse = new THREE.CanvasTexture(pulseCanvas);
     pulse.colorSpace = THREE.SRGBColorSpace;
-    const board = mesh(scene, new THREE.PlaneGeometry(wide, high), mat("#ffffff", { map: look, bumpMap: relief, bumpScale: 2, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.6, emissive: "#ffffff", emissiveMap: pulse, emissiveIntensity: 3 }), [0, 0, -0.24]);
+    const board = mesh(scene, new THREE.PlaneGeometry(wide, high), mat("#ffffff", { map: look, bumpMap: relief, bumpScale: 2, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.35, envMapIntensity: 0.35, specularIntensity: 0.5, emissive: "#ffffff", emissiveMap: pulse, emissiveIntensity: 3 }), [0, 0, -0.24]);
     board.castShadow = false;
     const gold = mat("#f2c066", { metalness: 1, roughness: 0.25, envMapIntensity: 1.6 });
     const pins = [];
@@ -557,13 +656,13 @@ export const WORLDS = {
     lie(spots.filter((_, i) => i % 5 < 2), slab(0.3, 0.15, 0.1, 0.02, 0.015), mat("#c9a27a", { roughness: 0.5 }), -0.13);
     lie(spots.filter((_, i) => i % 5 < 2), slab(0.38, 0.13, 0.07, 0.02, 0.015), mat("#dfe3ea", { metalness: 1, roughness: 0.3 }), -0.16);
     lie(spots.filter((_, i) => i % 5 === 2), slab(0.5, 0.4, 0.14, 0.03, 0.02), mat("#141416", { roughness: 0.45 }), -0.1);
-    lie(spots.filter((_, i) => i % 5 === 3), new THREE.CylinderGeometry(0.17, 0.17, 0.34, 30).rotateX(Math.PI / 2), mat("#cfd5de", { metalness: 1, roughness: 0.22 }), -0.07);
+    lie(spots.filter((_, i) => i % 5 === 3), new THREE.CylinderGeometry(0.17, 0.17, 0.34, 30).rotateX(Math.PI / 2), mat("#aeb4c4", { metalness: 1, roughness: 0.42, envMapIntensity: 0.6 }), -0.07);
     lie(spots.filter((_, i) => i % 5 === 4), slab(0.24, 0.24, 0.12, 0.03, 0.02), mat("#e8e4da", { roughness: 0.4 }), -0.12);
-    const tile = mark(scene, { tile: { roughness: 0.4, clearcoat: 0.4 }, deep: 0.22, r: 0.12, edge: 0.025, high: 0.18, drop: 0.7 });
+    const tile = mark(scene, { tile: { roughness: 0.35, clearcoat: 0.5 }, deep: 0.22, r: 0.16, edge: 0.03, tall: 0.03, drop: 0.7 });
     const pen = pulseCanvas.getContext("2d");
     let old = -1;
     return {
-      key: 2.4, sky: 1.2, env: 0.55, room: ["#1d2b2a", "#eafff6", "#9fb4ff"], bloom: 0.22, dark: 0.4, blur: 0.12, from: [0.46, -0.6], to: [0.34, -0.5],
+      key: 2.4, sky: 1.2, env: 0.55, room: ["#1a1b26", "#f4f2ff", "#9fb4ff"], bloom: 0.2, dark: 0.35, blur: 0.085, from: [0.46, -0.6], to: [0.34, -0.5],
       move(u) {
         tile.fall(u);
         // Drawn once for every sixth of a frame is enough.
@@ -667,8 +766,8 @@ export const WORLDS = {
       rows.push({ row, y, way: y % 2 ? 1 : -1, at: 0.04 + Math.abs(y) * 0.1 });
     }
     const g = new THREE.Group();
-    mesh(g, slab(0.88, 0.88, 0.03, 0.17, 0.012, 3), mat(VIOLET, { roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }), [0, 0, 0.012]);
-    letter(g, mat("#ffffff", { roughness: 0.2 }), 0.012, 0.25, 0.92);
+    mesh(g, slab(0.88, 0.88, 0.03, 0.19, 0.012, 3), mat("#ffffff", { map: shades("#a0a3fb", "#6166ee"), roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }), [0, 0, 0.012]);
+    glyph(g, mat("#ffffff", { roughness: 0.2 }), 0.008, 0.022, 0.92, 0.008);
     scene.add(g);
     return { key: 2.5, sky: 1.4, env: 0.6, room: ["#2c2c34", "#ffffff", "#c9d2ff"], from: [0.44, -0.5], to: [0.32, -0.4], blur: 0.1, dark: 0.3, move: (u) => {
       for (const { row, y, way, at } of rows) if (y) row.rotation.x = way * (Math.PI / 2) * spring((u - at) / 0.75);
@@ -721,7 +820,7 @@ export const WORLDS = {
       const m = mesh(scene, cut, mat("#ffffff", { map: wood(c), roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.4 }), [x * P + between(-0.012, 0.012), y * P + between(-0.012, 0.012), 0]);
       m.rotation.z = between(-0.025, 0.025);
     }
-    const tile = mark(scene, { tile: { roughness: 0.25, clearcoat: 0.8 }, deep: 0.24, r: 0.12, edge: 0.035, high: 0.12 });
+    const tile = mark(scene, { tile: { roughness: 0.25, clearcoat: 0.8 }, deep: 0.24, r: 0.16, edge: 0.04, tall: 0.03 });
     return { key: 2.7, keyAt: [-6, 6, 7], spread: 1.3, sky: 1.35, env: 0.35, room: ["#2b2a30", "#fff3df", "#c9d6ff"], from: [-0.46, -0.62], to: [-0.36, -0.52], blur: 0.1, move: tile.fall };
   },
 };
