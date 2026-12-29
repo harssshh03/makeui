@@ -27,20 +27,22 @@ export interface Tile {
   ground?: keyof typeof GROUND;
   /** The width the piece is drawn at. It shrinks until it fits the tile. */
   room?: number;
-  /** On the first screen: it is already in the page when that arrives. */
-  first?: boolean;
+  /** On the first screen: it is already in the page when that arrives. The number is how high the piece is, so it fits before any code runs. */
+  first?: number;
   className?: string;
 }
 
 /** One running piece with its name under it. You can use it right here, open it, or copy its command. */
-export function LiveTile({ slug, ground = "plain", room = 340, first = false, className }: Tile) {
+export function LiveTile({ slug, ground = "plain", room = 340, first, className }: Tile) {
   const box = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const piece = React.useRef<HTMLDivElement>(null);
-  const near = useInView(box, { margin: "300px 0px", initial: first });
-  const [fit, setFit] = React.useState(1);
+  const near = useInView(box, { margin: "300px 0px", initial: !!first });
+  const [fit, setFit] = React.useState<number>();
   const [manager] = usePackageManager();
   const name = getComponentMeta(slug)?.name ?? slug;
+  // The same sum as below, in CSS: tan(atan2(a, b)) is a / b for two lengths.
+  const guess = `min(1, tan(atan2(100cqw - 32px, ${room}px)), tan(atan2(100cqh - 16px, ${first ?? 1}px)))`;
   React.useEffect(() => {
     if (!near || !stage.current || !piece.current) return;
     const watch = new ResizeObserver(() => {
@@ -54,9 +56,9 @@ export function LiveTile({ slug, ground = "plain", room = 340, first = false, cl
   }, [near, room]);
   return (
     <div ref={box} className={cn("group/tile relative isolate flex h-full flex-col overflow-hidden rounded-3xl text-fg", GROUND[ground], className)}>
-      <div ref={stage} className="mt-4 flex min-h-0 flex-1 items-center justify-center">
+      <div ref={stage} className="mt-4 flex min-h-0 flex-1 items-center justify-center [container-type:size]">
         {near ? (
-          <div ref={piece} style={{ width: room, scale: fit }} className="flex shrink-0 justify-center">
+          <div ref={piece} style={{ width: room, scale: fit ?? guess }} className="flex shrink-0 justify-center">
             <ComponentPreview slug={slug} />
           </div>
         ) : null}

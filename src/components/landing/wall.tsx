@@ -10,24 +10,24 @@ import { cn } from "@/lib/utils";
 /** The columns of the wall. They are equally high: `span` is a height in steps of 8 pixels, and every column adds up to 162. */
 const COLUMNS: (Tile & { span: string; phone?: boolean })[][] = [
   [
-    { slug: "voice-orb", ground: "night", room: 300, span: "row-span-46", phone: true },
+    { slug: "voice-orb", ground: "night", room: 300, first: 319, span: "row-span-46", phone: true },
     { slug: "race-bar-chart", span: "row-span-44" },
     { slug: "tool-call", ground: "night", room: 360, span: "row-span-40" },
     { slug: "activity-heatmap", span: "row-span-32" },
   ],
   [
-    { slug: "metric-card", room: 400, span: "row-span-32", phone: true },
+    { slug: "metric-card", room: 400, first: 179, span: "row-span-32", phone: true },
     { slug: "wallet-stack", ground: "sky", span: "row-span-50", phone: true },
     { slug: "liquid-tab-bar", ground: "night", span: "row-span-26" },
     { slug: "agent-plan", room: 360, span: "row-span-54", phone: true },
   ],
   [
-    { slug: "calendar", ground: "peach", room: 300, span: "row-span-56", phone: true },
+    { slug: "calendar", ground: "peach", room: 300, first: 352, span: "row-span-56", phone: true },
     { slug: "time-dial", room: 320, span: "row-span-50" },
     { slug: "color-picker", ground: "lilac", room: 300, span: "row-span-56" },
   ],
   [
-    { slug: "activity-rings", room: 370, span: "row-span-42" },
+    { slug: "activity-rings", room: 370, first: 272, span: "row-span-42" },
     { slug: "slide-to-confirm", ground: "mint", span: "row-span-28", phone: true },
     { slug: "toast-stack", ground: "sand", span: "row-span-44" },
     { slug: "orbit-logos", room: 320, span: "row-span-48" },
@@ -44,7 +44,7 @@ export function Wall() {
         {COLUMNS.map((tiles, c) =>
           tiles.map(({ span, phone, ...tile }, i) => (
             <li key={tile.slug} style={{ "--i": 2 + c + i * 2 } as React.CSSProperties} className={cn("rise min-w-0 pb-4", span, PLACE[c], !phone && "max-sm:hidden")}>
-              <LiveTile {...tile} first={!i} />
+              <LiveTile {...tile} />
             </li>
           )),
         )}
