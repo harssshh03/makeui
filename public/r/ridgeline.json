@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ridgeline",
+  "type": "registry:ui",
+  "title": "Ridgeline",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/chart-kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/ridgeline.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { useWidth, curve } from \"@/components/ui/chart-kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface RidgelineProps {\n  /** One hill per row. All have the same number of values. */\n  rows: { label: string; values: number[] }[];\n  /** Words along the bottom, spread evenly. */\n  marks: string[];\n  title: string;\n  /** How much a hill may reach into the row above, from 0 to 1. */\n  overlap?: number;\n  className?: string;\n}\n\n/** Hills share one scale, so a taller hill is really more. The one you point at comes forward. */\nexport function Ridgeline({ rows, marks, title, overlap = 0.7, className }: RidgelineProps) {\n  const reduced = useReducedMotion();\n  const [ref, width] = useWidth();\n  const [over, setOver] = React.useState<number | null>(null);\n  const label = 80;\n  const gap = 34;\n  const tall = gap * (1 + overlap);\n  const top = Math.max(...rows.flatMap((r) => r.values), 1);\n  const height = rows.length * gap + tall - gap;\n  const plot = width - label;\n  return (\n    <figure aria-label={title} data-slot=\"ridgeline\" className={cn(\"m-0 w-full text-xs\", className)}>\n      <div ref={ref} onPointerLeave={() => setOver(null)}>\n        <svg width={width} height={height + 24} role=\"img\" aria-label={`${title}. ${rows.map((r) => `${r.label} highest at ${marks[Math.round((r.values.indexOf(Math.max(...r.values)) / r.values.length) * (marks.length - 1))]}`).join(\", \")}`} className=\"block max-w-full overflow-visible\">\n          {rows.map((row, i) => {\n            const base = tall + i * gap;\n            const line = curve(row.values.map((v, n) => [label + (n / (row.values.length - 1)) * plot, base - (v / top) * tall] as const));\n            const dim = over !== null && over !== i;\n            return (\n              <motion.g\n                key={row.label}\n                onPointerEnter={() => setOver(i)}\n                initial={reduced ? false : { opacity: 0, y: 12 }}\n                animate={{ opacity: dim ? 0.35 : 1, y: 0 }}\n                transition={{ duration: 0.35, delay: over === null ? i * 0.05 : 0, ease: [0.2, 0, 0, 1] }}\n              >\n                <rect x=\"0\" y={base - gap} width={width} height={gap} fill=\"transparent\" />\n                <path d={`${line}L${width} ${base}L${label} ${base}Z`} fill=\"var(--bg)\" />\n                <path d={`${line}L${width} ${base}L${label} ${base}Z`} fill=\"var(--chart-1)\" fillOpacity={over === i ? 0.5 : 0.24} className=\"transition-[fill-opacity] duration-150\" />\n                <path d={line} fill=\"none\" stroke=\"var(--chart-1)\" strokeWidth=\"1.800\" />\n                <text x=\"0\" y={base - 3} className={cn(\"transition-colors\", over === i ? \"fill-fg font-medium\" : \"fill-body\")}>\n                  {row.label}\n                </text>\n              </motion.g>\n            );\n          })}\n          {marks.map((m, i) => (\n            <text key={m} x={label + (i / (marks.length - 1)) * plot} y={height + 18} textAnchor={i === 0 ? \"start\" : i === marks.length - 1 ? \"end\" : \"middle\"} className=\"fill-muted-foreground tabular-nums\">\n              {m}\n            </text>\n          ))}\n        </svg>\n      </div>\n    </figure>\n  );\n}\n"
+    }
+  ]
+}

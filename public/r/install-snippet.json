@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "install-snippet",
+  "type": "registry:ui",
+  "title": "Install snippet",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "simple-icons"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/install-snippet.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, CopyIcon } from \"@phosphor-icons/react\";\nimport { siBun, siNpm, siPnpm, siYarn } from \"simple-icons\";\n\nimport { Choice, Swap, useCopy } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface InstallSnippetProps {\n  /** Name of the package. */\n  name: string;\n  /** Add it to a project, or run it once. */\n  kind?: \"add\" | \"run\";\n  className?: string;\n}\n\nconst TOOLS = {\n  pnpm: { icon: siPnpm, add: \"pnpm add\", run: \"pnpm dlx\" },\n  npm: { icon: siNpm, add: \"npm install\", run: \"npx\" },\n  yarn: { icon: siYarn, add: \"yarn add\", run: \"yarn dlx\" },\n  bun: { icon: siBun, add: \"bun add\", run: \"bunx\" },\n} as const;\ntype Tool = keyof typeof TOOLS;\n\n/** The command stays the same length on screen, so nothing jumps when you switch. */\nexport function InstallSnippet({ name, kind = \"add\", className }: InstallSnippetProps) {\n  const [tool, setTool] = React.useState<Tool>(\"pnpm\");\n  const { copied, copy } = useCopy();\n  const command = `${TOOLS[tool][kind]} ${name}`;\n  return (\n    <div data-slot=\"install-snippet\" className={cn(\"w-full max-w-md rounded-2xl bg-bg p-1.5 text-sm text-fg shadow-[var(--shadow-tactile-surface)]\", className)}>\n      <Choice\n        label=\"Package manager\"\n        value={tool}\n        onValueChange={setTool}\n        className=\"bg-transparent p-0\"\n        options={(Object.keys(TOOLS) as Tool[]).map((t) => ({\n          value: t,\n          label: (\n            <span className=\"flex items-center gap-1.5\">\n              <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\" className=\"size-3.5\">\n                <path d={TOOLS[t].icon.path} />\n              </svg>\n              {t}\n            </span>\n          ),\n        }))}\n      />\n      <button\n        type=\"button\"\n        aria-label={copied ? \"Copied\" : `Copy ${command}`}\n        onClick={() => copy(command)}\n        className=\"mt-1.5 flex h-12 w-full cursor-pointer items-center gap-3 rounded-[10px] border-0 bg-accent pr-3.5 pl-4 text-left font-mono text-[13px] text-fg outline-none transition-[background-color,scale] duration-150 hover:bg-line-strong focus-visible:bg-brand/14 active:scale-[0.99]\"\n      >\n        <span aria-hidden=\"true\" className=\"text-muted-foreground\">\n          $\n        </span>\n        <span className=\"flex min-w-0 flex-1 gap-[1ch] overflow-hidden whitespace-nowrap\">\n          <Swap id={tool}>{TOOLS[tool][kind]}</Swap>\n          <span className=\"truncate text-brand-text\">{name}</span>\n        </span>\n        <Swap id={copied ? \"yes\" : \"no\"}>{copied ? <CheckIcon weight=\"bold\" className=\"size-4 text-success\" /> : <CopyIcon className=\"size-4 text-muted-foreground\" />}</Swap>\n      </button>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

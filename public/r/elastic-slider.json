@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "elastic-slider",
+  "type": "registry:ui",
+  "title": "Elastic slider",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/elastic-slider.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotion, useTransform } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ElasticSliderProps {\n  value: number;\n  onValueChange: (value: number) => void;\n  label: string;\n  min?: number;\n  max?: number;\n  step?: number;\n  /** Icons at the two ends. The one you pull toward leans out. */\n  icons?: [React.ReactNode, React.ReactNode];\n  className?: string;\n}\n\n/** Pull past the end and the bar stretches with you, less and less, then snaps back. */\nexport function ElasticSlider({ value, onValueChange, label, min = 0, max = 100, step = 1, icons, className }: ElasticSliderProps) {\n  const reduced = useReducedMotion();\n  const bar = React.useRef<HTMLDivElement>(null);\n  const [held, setHeld] = React.useState(false);\n  const pull = useMotionValue(0);\n  const width = useMotionValue(1);\n  const scaleX = useTransform([pull, width], ([p, w]: number[]) => 1 + Math.abs(p!) / w!);\n  const scaleY = useTransform(pull, (p) => 1 - Math.min(0.3, Math.abs(p) / 160));\n  const originX = useTransform(pull, (p) => (p < 0 ? 1 : 0));\n  const left = useTransform(pull, (p) => Math.min(0, p));\n  const right = useTransform(pull, (p) => Math.max(0, p));\n  const share = (value - min) / (max - min);\n\n  const set = (next: number) => onValueChange(Math.min(max, Math.max(min, Math.round(next / step) * step)));\n  const follow = (x: number) => {\n    const box = bar.current?.parentElement?.getBoundingClientRect();\n    if (!box) return;\n    width.set(box.width);\n    set(min + ((x - box.left) / box.width) * (max - min));\n    const past = x < box.left ? x - box.left : x > box.right ? x - box.right : 0;\n    if (!reduced) pull.set(Math.sign(past) * 34 * (1 - Math.exp(-Math.abs(past) / 90)));\n  };\n  const drop = () => {\n    setHeld(false);\n    animate(pull, 0, { type: \"spring\", duration: 0.5, bounce: 0.45 });\n  };\n\n  return (\n    <div data-slot=\"elastic-slider\" className={cn(\"flex w-full items-center gap-3.5 text-muted-foreground\", className)}>\n      <motion.span style={{ x: left }}>{icons?.[0]}</motion.span>\n      <div\n        role=\"slider\"\n        tabIndex={0}\n        aria-label={label}\n        aria-valuemin={min}\n        aria-valuemax={max}\n        aria-valuenow={value}\n        onPointerDown={(e) => {\n          e.currentTarget.setPointerCapture(e.pointerId);\n          setHeld(true);\n          follow(e.clientX);\n        }}\n        onPointerMove={(e) => held && follow(e.clientX)}\n        onPointerUp={drop}\n        onPointerCancel={drop}\n        onKeyDown={(e) => {\n          const by = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key];\n          if (by) set(value + by);\n          else if (e.key === \"Home\") set(min);\n          else if (e.key === \"End\") set(max);\n          else return;\n          e.preventDefault();\n        }}\n        className=\"group relative flex h-10 flex-1 cursor-grab touch-none items-center outline-none active:cursor-grabbing\"\n      >\n        <motion.div\n          ref={bar}\n          style={{ scaleX, scaleY, originX }}\n          className={cn(\n            \"h-2.5 w-full overflow-hidden rounded-full bg-line-strong transition-[height] duration-200 ease-out group-hover:h-4 group-focus-visible:shadow-[var(--focus-ring)]\",\n            held && \"h-4\",\n          )}\n        >\n          <div className=\"h-full bg-fg\" style={{ width: `${share * 100}%` }} />\n        </motion.div>\n      </div>\n      <motion.span style={{ x: right }}>{icons?.[1]}</motion.span>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

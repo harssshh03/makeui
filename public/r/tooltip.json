@@ -2,9 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tooltip",
   "type": "registry:ui",
-  "title": "Gliding Tooltip",
+  "title": "Tooltip",
   "dependencies": [
     "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
   ],
   "files": [
     {

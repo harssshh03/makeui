@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-card",
+  "type": "registry:ui",
+  "title": "Model card",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/model-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Panel, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ModelCardProps {\n  name: string;\n  /** Who made it. */\n  by: string;\n  /** What it is good at, in one sentence. */\n  text: string;\n  /** Fills the top of the card. */\n  picture?: React.ReactNode;\n  /** From 1 to 5. */\n  clever: number;\n  /** From 1 to 5. */\n  fast: number;\n  /** Short facts: how much it remembers, what it costs. */\n  facts: { label: string; value: string }[];\n  /** Called by the button. Leave it out for no button. */\n  onPick?: () => void;\n  /** It is the one in use. */\n  picked?: boolean;\n  className?: string;\n}\n\nfunction Dots({ label, value }: { label: string; value: number }) {\n  return (\n    <div role=\"img\" aria-label={`${label}, ${value} of 5`} className=\"flex-1\">\n      <span className=\"text-[13px] text-muted-foreground\">{label}</span>\n      <span className=\"mt-1.5 flex gap-1\">\n        {[1, 2, 3, 4, 5].map((n) => (\n          <span key={n} className={cn(\"h-1.5 flex-1 rounded-full\", n <= value ? \"bg-brand\" : \"bg-accent\")} />\n        ))}\n      </span>\n    </div>\n  );\n}\n\n/** Everything you compare at the same height, so two cards next to each other read like a table. */\nexport function ModelCard({ name, by, text, picture, clever, fast, facts, onPick, picked = false, className }: ModelCardProps) {\n  return (\n    <Panel data-slot=\"model-card\" className={cn(\"flex max-w-xs flex-col p-2.5\", className)}>\n      {picture ? <div className=\"relative h-32 overflow-hidden rounded-2xl bg-accent\">{picture}</div> : null}\n      <div className=\"flex flex-1 flex-col px-2.5 pt-4 pb-1.5\">\n        <h3 className=\"m-0 flex items-baseline gap-2 text-xl leading-tight font-semibold tracking-[-0.03em]\">\n          {name}\n          <span className=\"text-[13px] font-normal tracking-normal text-muted-foreground\">{by}</span>\n        </h3>\n        <p className=\"m-0 mt-1.5 min-h-10 leading-snug text-body\">{text}</p>\n        <div className=\"mt-4 flex gap-5\">\n          <Dots label=\"Clever\" value={clever} />\n          <Dots label=\"Fast\" value={fast} />\n        </div>\n        <dl className=\"m-0 mt-4 flex flex-col gap-1.5\">\n          {facts.map((f) => (\n            <div key={f.label} className=\"flex justify-between gap-3\">\n              <dt className=\"text-muted-foreground\">{f.label}</dt>\n              <dd className=\"m-0 font-medium tabular-nums\">{f.value}</dd>\n            </div>\n          ))}\n        </dl>\n        {onPick ? (\n          <Btn tone={picked ? \"soft\" : \"solid\"} aria-pressed={picked} onClick={onPick} className=\"mt-5 h-10 w-full\">\n            <Swap id={picked ? \"yes\" : \"no\"}>\n              {picked ? <CheckIcon weight=\"bold\" className=\"size-3.5\" /> : null}\n              {picked ? \"You use this one\" : `Use ${name}`}\n            </Swap>\n          </Btn>\n        ) : null}\n      </div>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

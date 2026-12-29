@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rating",
+  "type": "registry:ui",
+  "title": "Rating",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/rating.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst STAR =\n  \"M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45 6.2 20.5l1.1-6.47L2.6 9.45l6.5-.95L12 2.6z\";\n\nexport interface RatingProps {\n  value: number;\n  onValueChange?: (value: number) => void;\n  max?: number;\n  /** Accessible name for the group. */\n  label?: string;\n  size?: number;\n  /** Show a score, fractions included, without letting people change it. */\n  readOnly?: boolean;\n  className?: string;\n}\n\n/** Star rating. Stars fill in a quick wave up to the one you point at. */\nexport function Rating({\n  value,\n  onValueChange,\n  max = 5,\n  label = \"Rating\",\n  size = 22,\n  readOnly = false,\n  className,\n}: RatingProps) {\n  const reduced = useReducedMotion();\n  const name = React.useId();\n  const [hover, setHover] = React.useState<number | null>(null);\n  const shown = hover ?? value;\n  const stars = Array.from({ length: max }, (_, i) => i + 1);\n\n  const star = (n: number) => {\n    const fill = Math.max(0, Math.min(1, shown - (n - 1)));\n    return (\n      <motion.svg\n        viewBox=\"0 0 24 24\"\n        width={size}\n        height={size}\n        aria-hidden=\"true\"\n        initial={false}\n        animate={{ scale: hover === n ? 1.18 : 1 }}\n        whileTap={reduced || readOnly ? undefined : { scale: 0.85 }}\n        transition={{ type: \"spring\", stiffness: 520, damping: 18 }}\n        className=\"block overflow-visible\"\n      >\n        <path d={STAR} className=\"fill-line-strong\" />\n        <path\n          d={STAR}\n          className=\"fill-amber-400 transition-[clip-path] duration-200 motion-reduce:transition-none\"\n          style={{\n            clipPath: `inset(-10% ${100 - fill * 100}% -10% 0)`,\n            transitionDelay: readOnly ? \"0ms\" : `${(n - 1) * 25}ms`,\n          }}\n        />\n      </motion.svg>\n    );\n  };\n\n  if (readOnly) {\n    return (\n      <span\n        role=\"img\"\n        aria-label={`${label}: ${value} out of ${max}`}\n        className={cn(\"inline-flex gap-0.5\", className)}\n      >\n        {stars.map((n) => (\n          <span key={n}>{star(n)}</span>\n        ))}\n      </span>\n    );\n  }\n\n  return (\n    <fieldset\n      data-slot=\"rating\"\n      onPointerLeave={() => setHover(null)}\n      className={cn(\"m-0 inline-flex min-w-0 border-0 p-0\", className)}\n    >\n      <legend className=\"sr-only\">{label}</legend>\n      {stars.map((n) => (\n        <label\n          key={n}\n          onPointerEnter={(e) => {\n            if (e.pointerType === \"mouse\") setHover(n);\n          }}\n          className=\"cursor-pointer rounded-md p-1 has-[:focus-visible]:shadow-[var(--focus-ring)]\"\n        >\n          <input\n            type=\"radio\"\n            name={name}\n            value={n}\n            checked={value === n}\n            onChange={() => onValueChange?.(n)}\n            className=\"sr-only\"\n          />\n          <span className=\"sr-only\">\n            {n} {n === 1 ? \"star\" : \"stars\"}\n          </span>\n          {star(n)}\n        </label>\n      ))}\n    </fieldset>\n  );\n}\n"
+    }
+  ]
+}

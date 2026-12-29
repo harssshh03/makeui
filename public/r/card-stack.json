@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card-stack",
+  "type": "registry:ui",
+  "title": "Card stack",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/card-stack.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CardStackProps {\n  items: { id: string; content: React.ReactNode }[];\n  /** Called with the card that is on top now. */\n  onTop?: (id: string) => void;\n  className?: string;\n}\n\n/** Throw the top card in any direction. It flies off and slips in again at the back. */\nexport function CardStack({ items, onTop, className }: CardStackProps) {\n  const reduced = useReducedMotion();\n  const [order, setOrder] = React.useState(() => items.map((i) => i.id));\n  const [gone, setGone] = React.useState<{ id: string; x: number; y: number } | null>(null);\n  const toss = (x: number, y: number) => {\n    if (gone || order.length < 2) return;\n    const id = order[0]!;\n    setGone({ id, x, y });\n    setTimeout(\n      () => {\n        setOrder((o) => [...o.slice(1), o[0]!]);\n        setGone(null);\n        onTop?.(order[1]!);\n      },\n      reduced ? 0 : 190,\n    );\n  };\n  return (\n    <div\n      data-slot=\"card-stack\"\n      role=\"group\"\n      tabIndex={0}\n      aria-roledescription=\"Pile of cards\"\n      aria-label={`${items.length} cards. Arrow keys throw the top one.`}\n      onKeyDown={(e) => {\n        const way = { ArrowRight: [320, -20], ArrowLeft: [-320, -20], ArrowUp: [0, -320], ArrowDown: [0, 320] }[e.key];\n        if (!way) return;\n        e.preventDefault();\n        toss(way[0]!, way[1]!);\n      }}\n      className={cn(\"group relative aspect-[4/5] w-64 outline-none\", className)}\n    >\n      {order.map((id, i) => {\n        const item = items.find((x) => x.id === id);\n        const flying = gone?.id === id;\n        // While one flies, everything below already moves up.\n        const k = gone && !flying ? i - 1 : i;\n        const top = i === 0;\n        const lean = [0, 4, -5, 3][Math.min(k, 3)]!;\n        return (\n          <motion.div\n            key={id}\n            aria-hidden={!top}\n            drag={top && !gone && !reduced}\n            dragSnapToOrigin\n            dragElastic={0.9}\n            dragTransition={{ bounceStiffness: 420, bounceDamping: 26 }}\n            onDragEnd={(_, info) => {\n              const far = Math.hypot(info.offset.x, info.offset.y);\n              const fast = Math.hypot(info.velocity.x, info.velocity.y);\n              if (far > 96 || fast > 520) {\n                const scale = 380 / Math.max(1, far);\n                toss(info.offset.x * scale, info.offset.y * scale);\n              }\n            }}\n            onClick={() => reduced && toss(1, 0)}\n            whileTap={top && !reduced ? { scale: 1.02, cursor: \"grabbing\" } : undefined}\n            initial={false}\n            animate={flying ? { x: gone.x, y: gone.y, rotate: gone.x / 18, scale: 1, opacity: 0.9 } : { x: 0, y: k * 9, rotate: lean, scale: 1 - k * 0.045, opacity: k > 3 ? 0 : 1 }}\n            transition={flying ? { duration: 0.19, ease: \"easeOut\" } : { type: \"spring\", duration: 0.5, bounce: 0.22 }}\n            style={{ zIndex: items.length - i }}\n            className={cn(\"absolute inset-0 overflow-hidden rounded-[28px] bg-bg shadow-[var(--shadow-tactile-raised)] select-none\", top && \"cursor-grab touch-none group-focus-visible:brightness-106\")}\n          >\n            {item?.content}\n          </motion.div>\n        );\n      })}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

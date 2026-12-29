@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "Pagination",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/pagination.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { CaretDoubleLeftIcon, CaretDoubleRightIcon, CaretLeftIcon, CaretRightIcon, DotsThreeIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Swap, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PaginationProps {\n  /** Page you are on, from 1. */\n  page: number;\n  /** How many pages there are. */\n  total: number;\n  onPageChange: (page: number) => void;\n  className?: string;\n}\n\n/** Seven slots that never change width, so the arrows stay under your finger. */\nexport function Pagination({ page, total, onPageChange, className }: PaginationProps) {\n  const id = React.useId();\n  const spring = useSettle();\n  const go = (to: number) => onPageChange(Math.min(total, Math.max(1, to)));\n  const slots: (number | string)[] =\n    total <= 7\n      ? Array.from({ length: total }, (_, i) => i + 1)\n      : page < 5\n        ? [1, 2, 3, 4, 5, \"after\", total]\n        : page > total - 4\n          ? [1, \"before\", total - 4, total - 3, total - 2, total - 1, total]\n          : [1, \"before\", page - 1, page, page + 1, \"after\", total];\n  return (\n    <nav aria-label=\"Pages\" data-slot=\"pagination\" className={cn(\"flex items-center gap-0.5 text-sm text-fg tabular-nums\", className)}>\n      <Btn size=\"icon\" tone=\"quiet\" aria-label=\"Page before\" disabled={page <= 1} onClick={() => go(page - 1)} className=\"size-9\">\n        <CaretLeftIcon weight=\"bold\" className=\"size-4\" />\n      </Btn>\n      {slots.map((slot, i) =>\n        typeof slot === \"string\" ? (\n          <button\n            key={slot}\n            type=\"button\"\n            aria-label={slot === \"after\" ? \"Five pages on\" : \"Five pages back\"}\n            onClick={() => go(page + (slot === \"after\" ? 5 : -5))}\n            className=\"group grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent p-0 text-muted-foreground outline-none hover:text-fg focus-visible:shadow-[var(--focus-ring)]\"\n          >\n            <DotsThreeIcon weight=\"bold\" className=\"size-5 group-hover:hidden\" />\n            {slot === \"after\" ? <CaretDoubleRightIcon weight=\"bold\" className=\"hidden size-3.5 group-hover:block\" /> : <CaretDoubleLeftIcon weight=\"bold\" className=\"hidden size-3.5 group-hover:block\" />}\n          </button>\n        ) : (\n          <button\n            key={i}\n            type=\"button\"\n            aria-label={`Page ${slot}`}\n            aria-current={slot === page ? \"page\" : undefined}\n            onClick={() => go(slot)}\n            className={cn(\n              \"relative isolate grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent p-0 font-medium outline-none transition-colors duration-150 focus-visible:shadow-[var(--focus-ring)]\",\n              slot === page ? \"text-bg\" : \"text-body hover:text-fg\",\n            )}\n          >\n            {slot === page ? <motion.span layoutId={`${id}-on`} transition={spring} className=\"absolute inset-0 -z-10 rounded-xl bg-fg\" /> : null}\n            <Swap id={slot}>{slot}</Swap>\n          </button>\n        ),\n      )}\n      <Btn size=\"icon\" tone=\"quiet\" aria-label=\"Page after\" disabled={page >= total} onClick={() => go(page + 1)} className=\"size-9\">\n        <CaretRightIcon weight=\"bold\" className=\"size-4\" />\n      </Btn>\n    </nav>\n  );\n}\n"
+    }
+  ]
+}

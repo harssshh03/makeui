@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-demo",
+  "type": "registry:block",
+  "title": "Code demo",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/code-kit.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/code-demo.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { CheckIcon, CopyIcon } from \"@phosphor-icons/react\";\n\nimport { Line, tint } from \"@/components/ui/code-kit\";\nimport { Btn, Choice, Swap, useCopy } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface CodeDemoProps {\n  title: string;\n  text: string;\n  /** Each tab has a file and what it makes. */\n  tabs: { name: string; code: string; result: React.ReactNode }[];\n  className?: string;\n}\n\n/** The code on the left is what runs on the right. Change the tab and both change together. */\nexport function CodeDemo({ title, text, tabs, className }: CodeDemoProps) {\n  const { copied, copy } = useCopy();\n  const reduced = useReducedMotion();\n  const [on, setOn] = React.useState(tabs[0]?.name ?? \"\");\n  const tab = tabs.find((t) => t.name === on) ?? tabs[0]!;\n  const rows = Math.max(...tabs.map((t) => t.code.split(\"\\n\").length));\n  return (\n    <section data-slot=\"code-demo\" className={cn(\"@container w-full rounded-4xl bg-bg p-3 text-sm text-fg\", className)}>\n      <header className=\"flex flex-wrap items-end justify-between gap-6 px-5 pt-7 pb-8 @3xl:px-7 @3xl:pt-10\">\n        <div>\n          <h2 className=\"m-0 max-w-[16ch] text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:text-4xl\">{title}</h2>\n          <p className=\"mt-4 mb-0 max-w-md text-base leading-relaxed text-body\">{text}</p>\n        </div>\n        <Choice label=\"Example\" value={on} onValueChange={setOn} options={tabs.map((t) => ({ value: t.name, label: t.name }))} />\n      </header>\n      <div className=\"grid gap-3 @xl:grid-cols-[1.5fr_1fr]\">\n        <div className=\"relative min-w-0 rounded-[22px] bg-accent p-5 pb-14\">\n          <Btn size=\"icon\" tone=\"quiet\" aria-label={copied ? \"Copied\" : \"Copy code\"} onClick={() => copy(tab.code)} className=\"absolute right-3 bottom-3\">\n            <Swap id={copied ? \"yes\" : \"no\"}>{copied ? <CheckIcon weight=\"bold\" className=\"size-4 text-success\" /> : <CopyIcon className=\"size-4\" />}</Swap>\n          </Btn>\n          <pre className=\"m-0 overflow-x-auto bg-transparent p-0 font-mono text-[13px] leading-6 [scrollbar-width:none]\" style={{ minHeight: rows * 24 }}>\n            <motion.code key={tab.name} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} className=\"block\">\n              {tint(tab.code).map((bits, i) => (\n                <span key={i} className=\"block min-h-6\">\n                  <Line bits={bits} />\n                </span>\n              ))}\n            </motion.code>\n          </pre>\n        </div>\n        <div className=\"grid min-h-52 place-items-center overflow-hidden rounded-[22px] bg-brand/10 p-5\">\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.div key={tab.name} initial={{ opacity: 0, scale: reduced ? 1 : 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ type: \"spring\", duration: 0.4, bounce: 0.2 }} className=\"grid w-full place-items-center\">\n              {tab.result}\n            </motion.div>\n          </AnimatePresence>\n        </div>\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ]
+}

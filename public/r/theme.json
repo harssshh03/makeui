@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme",
+  "type": "registry:theme",
+  "title": "MakeUI Theme",
+  "cssVars": {
+    "theme": {
+      "color-bg": "var(--bg)",
+      "color-surface": "var(--surface)",
+      "color-fg": "var(--fg)",
+      "color-body": "var(--body)",
+      "color-line": "var(--line)",
+      "color-line-strong": "var(--line-strong)",
+      "color-success": "var(--success)",
+      "color-brand": "var(--brand)",
+      "color-brand-text": "var(--brand-text)",
+      "color-chart-1": "var(--chart-1)",
+      "color-chart-2": "var(--chart-2)",
+      "color-chart-3": "var(--chart-3)"
+    },
+    "light": {
+      "bg": "#ffffff",
+      "surface": "#f6f6f8",
+      "fg": "#1b1b1f",
+      "body": "#55555e",
+      "line": "rgb(24 24 32 / 0.07)",
+      "line-strong": "rgb(24 24 32 / 0.14)",
+      "success": "#1a7f4b",
+      "brand": "#6c70f1",
+      "brand-text": "#4f52d9",
+      "chart-1": "#6c70f1",
+      "chart-2": "#e8720c",
+      "chart-3": "#00a884",
+      "shadow-tactile-primary": "0 1px 2px 0 rgb(24 24 32 / 0.16)",
+      "shadow-tactile-primary-active": "0 0 0 0 rgb(24 24 32 / 0)",
+      "shadow-tactile-surface": "0 1px 2px 0 rgb(24 24 32 / 0.05), 0 8px 20px -10px rgb(24 24 32 / 0.12)",
+      "shadow-tactile-raised": "0 2px 6px -1px rgb(24 24 32 / 0.06), 0 20px 48px -14px rgb(24 24 32 / 0.22)"
+    },
+    "dark": {
+      "bg": "#1e1e22",
+      "surface": "#27272c",
+      "fg": "#ededf0",
+      "body": "#b0b0b9",
+      "line": "rgb(255 255 255 / 0.08)",
+      "line-strong": "rgb(255 255 255 / 0.16)",
+      "success": "#57c98a",
+      "brand": "#7c80f5",
+      "brand-text": "#abaefb",
+      "chart-1": "#7c80f5",
+      "chart-2": "#e76624",
+      "chart-3": "#00a888",
+      "shadow-tactile-primary": "0 1px 2px 0 rgb(0 0 0 / 0.3)",
+      "shadow-tactile-surface": "0 1px 2px 0 rgb(0 0 0 / 0.24)",
+      "shadow-tactile-raised": "0 2px 6px -1px rgb(0 0 0 / 0.35), 0 24px 56px -14px rgb(0 0 0 / 0.65)"
+    }
+  }
+}

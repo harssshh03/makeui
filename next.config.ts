@@ -11,6 +11,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
+  "media-src 'self' blob:",
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -34,6 +35,26 @@ const securityHeaders = [
   },
 ];
 
+/* Pieces that got a new name. Old links keep working. */
+const RENAMED = {
+  "command-k": "ai-command",
+  "commit-graph": "branch-graph",
+  "contribution-graph": "activity-heatmap",
+  "data-pipeline": "data-flow",
+  dock: "liquid-tab-bar",
+  "emoji-reaction": "reactions",
+  "file-upload": "file-dropzone",
+  folder: "folder-stack",
+  "folding-accordion": "accordion",
+  "live-visitor-map": "live-visitors",
+  navbar: "header",
+  "password-input": "password-field",
+  "progress-bar": "progress",
+  "prompt-box": "ai-composer",
+  "pull-cord-theme-toggle": "theme-switcher",
+  "shopping-cart-grid": "product-listing",
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -41,6 +62,18 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Before the general rule below, so nobody is sent on twice.
+      ...Object.entries(RENAMED).map(([from, to]) => ({
+        source: `/:shelf(docs|components)/${from}`,
+        destination: `/components/${to}`,
+        permanent: true,
+      })),
+      // These two have no successor.
+      {
+        source: "/:shelf(docs|components)/:gone(otp-input|side-nav)",
+        destination: "/components",
+        permanent: false,
+      },
       {
         source: "/docs",
         destination: "/components",

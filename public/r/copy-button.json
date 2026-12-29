@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button",
+  "type": "registry:ui",
+  "title": "Copy button",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/copy-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\n\nimport { Swap, useCopy, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface CopyButtonProps extends Omit<React.ComponentProps<\"button\">, \"value\" | \"children\"> {\n  /** The text that is copied. */\n  value: string;\n  /** Words beside the icon. Leave it out for an icon alone. */\n  label?: string;\n}\n\n/** Two sheets of paper that slide together and turn into a tick. */\nexport function CopyButton({ value, label, className, ...props }: CopyButtonProps) {\n  const { copied, copy } = useCopy();\n  const spring = useSettle();\n  const on = copied === value;\n  const sheet = { fill: \"none\", stroke: \"currentColor\", strokeWidth: 1.8, strokeLinecap: \"round\", strokeLinejoin: \"round\" } as const;\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"copy-button\"\n      aria-label={label ? undefined : on ? \"Copied\" : \"Copy\"}\n      onClick={() => void copy(value)}\n      className={cn(\n        \"inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-accent text-sm font-medium text-fg outline-none transition-[background-color,scale] duration-150 hover:bg-line-strong active:scale-[0.96] motion-reduce:active:scale-100 focus-visible:shadow-[var(--focus-ring)]\",\n        label && \"px-4\",\n        className,\n      )}\n      {...props}\n    >\n      <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\" className=\"size-4.5 overflow-visible\">\n        <motion.path {...sheet} d=\"M12.5 6V4.5A1.5 1.5 0 0 0 11 3H4.5A1.5 1.5 0 0 0 3 4.5V11a1.5 1.5 0 0 0 1.5 1.5H6\" initial={false} animate={on ? { x: 3, y: 3, opacity: 0 } : { x: 0, y: 0, opacity: 1 }} transition={spring} />\n        <motion.rect {...sheet} x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"1.5\" initial={false} animate={on ? { x: -2, y: -2, opacity: 0, scale: 0.8 } : { x: 0, y: 0, opacity: 1, scale: 1 }} transition={spring} />\n        <motion.path {...sheet} strokeWidth={2.2} d=\"m4.5 10.5 3.7 3.7 7.3-8\" initial={false} animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={on ? { duration: 0.28, delay: 0.08, ease: [0.2, 0, 0, 1] } : { duration: 0.1 }} />\n      </svg>\n      {label ? <Swap id={on ? \"yes\" : \"no\"}>{on ? \"Copied\" : label}</Swap> : null}\n      <span role=\"status\" className=\"sr-only\">{on ? \"Copied\" : \"\"}</span>\n    </button>\n  );\n}\n"
+    }
+  ]
+}

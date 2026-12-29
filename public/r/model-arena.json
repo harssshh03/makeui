@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-arena",
+  "type": "registry:ui",
+  "title": "Model arena",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/model-arena.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { motion } from \"motion/react\";\nimport { CheckCircleIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Panel, Swap, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ArenaAnswer {\n  /** Stays hidden until somebody votes. */\n  model: string;\n  text: string;\n}\n\nexport interface ModelArenaProps {\n  /** What both were asked. */\n  question: string;\n  /** Two answers, in random order. */\n  answers: [ArenaAnswer, ArenaAnswer];\n  /** The table, any order. */\n  scores: { model: string; score: number }[];\n  /** Index of the winner, \"same\", or null before the vote. */\n  vote: 0 | 1 | \"same\" | null;\n  /** Called with the vote. */\n  onVote: (vote: 0 | 1 | \"same\") => void;\n  /** Called for the next pair. */\n  onNext?: () => void;\n  className?: string;\n}\n\n/** No names until you have voted. Then they show, and the table moves. */\nexport function ModelArena({ question, answers, scores, vote, onVote, onNext, className }: ModelArenaProps) {\n  const spring = useSettle();\n  const voted = vote !== null;\n  const table = [...scores].sort((a, b) => b.score - a.score);\n  return (\n    <Panel data-slot=\"model-arena\" className={cn(\"@container max-w-lg p-2.5\", className)}>\n      <h3 className=\"m-0 px-2.5 pt-1.5 pb-3 text-[15px] leading-snug font-semibold tracking-[-0.01em]\">{question}</h3>\n      <div className=\"grid gap-2 @sm:grid-cols-2\">\n        {answers.map((a, i) => {\n          const won = vote === i;\n          return (\n            <button\n              key={i}\n              type=\"button\"\n              disabled={voted}\n              aria-label={`${i ? \"Second\" : \"First\"} answer is better: ${a.text}`}\n              onClick={() => onVote(i as 0 | 1)}\n              className={cn(\n                \"flex cursor-pointer flex-col rounded-2xl border-0 p-3.5 text-left text-sm text-fg outline-none transition-[background-color,opacity] duration-200 focus-visible:bg-brand/14 disabled:cursor-default\",\n                won ? \"bg-brand/16\" : \"bg-surface enabled:hover:bg-accent\",\n                voted && !won && vote !== \"same\" && \"opacity-55\",\n              )}\n            >\n              <span className=\"flex-1 leading-relaxed text-body\">{a.text}</span>\n              <span className=\"mt-3 flex h-6 items-center gap-2 font-medium\">\n                <Swap id={voted ? \"name\" : \"vote\"}>{voted ? a.model : \"This one\"}</Swap>\n                {won ? <CheckCircleIcon weight=\"fill\" className=\"size-4.5 text-brand\" /> : null}\n              </span>\n            </button>\n          );\n        })}\n      </div>\n      <div className=\"mt-1 flex justify-center\">\n        <Btn tone=\"quiet\" onClick={() => (voted ? onNext?.() : onVote(\"same\"))}>\n          <Swap id={voted ? \"next\" : \"same\"}>{voted ? \"Next pair\" : \"Both the same\"}</Swap>\n        </Btn>\n      </div>\n      <ol className=\"m-0 mt-1 list-none p-0 px-2.5 pb-1.5\">\n        {table.map((s, n) => (\n          <motion.li key={s.model} layout=\"position\" transition={spring} className=\"flex h-9 items-center gap-3\">\n            <span className=\"w-4 text-muted-foreground tabular-nums\">{n + 1}</span>\n            <span className=\"flex-1 font-medium\">{s.model}</span>\n            <span className=\"text-body tabular-nums\">\n              <Swap id={s.score}>{s.score}</Swap>\n            </span>\n          </motion.li>\n        ))}\n      </ol>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

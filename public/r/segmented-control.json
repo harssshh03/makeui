@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control",
+  "type": "registry:ui",
+  "title": "Segmented control",
+  "dependencies": [
+    "@base-ui/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/segmented-control.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Radio } from \"@base-ui/react/radio\";\nimport { RadioGroup } from \"@base-ui/react/radio-group\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SegmentedOption<T extends string = string> {\n  value: T;\n  label: React.ReactNode;\n  icon?: React.ReactNode;\n  disabled?: boolean;\n}\n\nexport interface SegmentedControlProps<T extends string = string> {\n  options: SegmentedOption<T>[];\n  value: T;\n  onValueChange: (value: T) => void;\n  /** Accessible name for the group. */\n  label: string;\n  size?: \"sm\" | \"default\";\n  /** Stretch segments to fill the available width. */\n  stretch?: boolean;\n  className?: string;\n}\n\n/** Pick one of a few options. One tile springs between the segments. */\nexport function SegmentedControl<T extends string = string>({\n  options,\n  value,\n  onValueChange,\n  label,\n  size = \"default\",\n  stretch = false,\n  className,\n}: SegmentedControlProps<T>) {\n  const reduced = useReducedMotion();\n  const id = React.useId();\n\n  return (\n    <RadioGroup\n      aria-label={label}\n      value={value}\n      onValueChange={(next) => onValueChange(next as T)}\n      data-slot=\"segmented-control\"\n      className={cn(\n        \"relative isolate max-w-full rounded-[10px] bg-accent p-[3px]\",\n        stretch ? \"flex w-full\" : \"inline-flex\",\n        className,\n      )}\n    >\n      {options.map((option) => {\n        const active = option.value === value;\n        return (\n          <Radio.Root\n            key={option.value}\n            value={option.value}\n            disabled={option.disabled}\n            className={cn(\n              \"relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] font-medium whitespace-nowrap outline-none transition-colors select-none\",\n              \"focus-visible:shadow-[var(--focus-ring)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45 [&_svg]:size-3.5\",\n              size === \"sm\" ? \"h-7 px-2.5 text-xs\" : \"h-8 px-3 text-[13px]\",\n              stretch && \"min-w-0 flex-1\",\n              active ? \"text-fg\" : \"text-muted-foreground hover:text-fg\",\n            )}\n          >\n            {active ? (\n              <motion.span\n                layoutId={`${id}-tile`}\n                transition={\n                  reduced ? { duration: 0 } : { type: \"spring\", stiffness: 480, damping: 34 }\n                }\n                className=\"absolute inset-0 -z-10 rounded-[7px] bg-bg shadow-[var(--shadow-tactile-surface)] dark:bg-line-strong\"\n              />\n            ) : null}\n            {option.icon}\n            {option.label}\n          </Radio.Root>\n        );\n      })}\n    </RadioGroup>\n  );\n}\n"
+    }
+  ]
+}

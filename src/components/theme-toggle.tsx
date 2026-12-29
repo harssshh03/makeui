@@ -53,7 +53,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Dark mode"
       data-cuelume-toggle=""
       className={cn(
-        "inline-flex size-9 min-w-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[17px] text-body transition-colors hover:bg-surface hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/35 data-[pressed]:bg-transparent data-[pressed]:text-body",
+        "inline-flex size-9 min-w-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-[17px] text-body transition-colors hover:bg-surface hover:text-fg focus-visible:shadow-[var(--focus-ring)] data-[pressed]:bg-transparent data-[pressed]:text-body",
         className,
       )}
     >
@@ -93,7 +93,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
         }
       }}
       className={cn(
-        "relative isolate inline-grid w-fit grid-cols-2 gap-0 rounded-md bg-surface p-[3px] ring-1 ring-inset ring-line",
+        "relative isolate inline-grid w-fit grid-cols-2 gap-0 rounded-[10px] bg-accent p-[3px]",
         className,
       )}
     >
@@ -107,14 +107,14 @@ export function ThemeSwitch({ className }: { className?: string }) {
             key={o.v}
             value={o.v}
             data-cuelume-toggle=""
-            className="relative flex h-7 min-w-[5rem] cursor-pointer items-center justify-center rounded-[5px] border-0 bg-transparent px-3 text-[13px] font-medium text-muted outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/35 data-[pressed]:text-fg"
+            className="relative flex h-7 min-w-[5rem] cursor-pointer items-center justify-center rounded-[7px] border-0 bg-transparent px-3 text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:text-fg focus-visible:shadow-[var(--focus-ring)] data-[pressed]:text-fg"
           >
             {active ? (
               <motion.span
                 layoutId="makeui-theme-switch-thumb"
                 data-theme-switch=""
                 transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                className="absolute inset-0 -z-10 rounded-[5px] bg-bg shadow-[0_1px_2px_rgb(0_0_0/0.12),0_0_0_1px_var(--line)]"
+                className="absolute inset-0 -z-10 rounded-[7px] bg-bg shadow-[var(--shadow-tactile-surface)] dark:bg-line-strong"
               />
             ) : null}
             <span className="relative z-10">{o.label}</span>

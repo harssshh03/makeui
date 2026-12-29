@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cookie-consent",
+  "type": "registry:ui",
+  "title": "Cookie consent",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/cookie-consent.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CookieIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Fold, Panel, Swap, Toggle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface CookieKind {\n  id: string;\n  name: string;\n  note: string;\n}\n\nexport interface CookieConsentProps {\n  /** Kinds that can be refused. The ones the site needs are not a choice, so they are not listed. */\n  kinds: CookieKind[];\n  /** Runs with the ids they agreed to. An empty list is a no. */\n  onChoose: (allowed: string[]) => void;\n  /** Where to read more. */\n  href?: string;\n  className?: string;\n}\n\n/** Yes and no have the same size and the same weight. Nothing is ticked beforehand. */\nexport function CookieConsent({ kinds, onChoose, href = \"#cookies\", className }: CookieConsentProps) {\n  const id = React.useId();\n  const [open, setOpen] = React.useState(false);\n  const [on, setOn] = React.useState<string[]>([]);\n  return (\n    <Panel aria-label=\"Cookies\" data-slot=\"cookie-consent\" className={cn(\"max-w-88 shadow-[var(--shadow-tactile-raised)]\", className)}>\n      <div className=\"flex items-start gap-3.5\">\n        <CookieIcon weight=\"fill\" className=\"mt-0.5 size-7 shrink-0 text-[#c98a4b]\" />\n        <p className=\"m-0 leading-snug text-body\">\n          <span className=\"block text-[15px] font-semibold text-fg\">May we count visits?</span>\n          It tells us which pages help. We never sell it.{\" \"}\n          <a href={href} className=\"text-fg underline decoration-line-strong underline-offset-3\">\n            Read more\n          </a>\n        </p>\n      </div>\n      <Fold open={open} id={id} className=\"pt-4\">\n        <ul className=\"m-0 flex list-none flex-col gap-3 p-0\">\n          {kinds.map((kind) => (\n            <li key={kind.id} className=\"flex items-center gap-4\">\n              <span className=\"flex flex-1 flex-col\">\n                <span className=\"font-medium\">{kind.name}</span>\n                <span className=\"text-[13px] leading-snug text-muted-foreground\">{kind.note}</span>\n              </span>\n              <Toggle label={kind.name} on={on.includes(kind.id)} onChange={(yes) => setOn(yes ? [...on, kind.id] : on.filter((k) => k !== kind.id))} />\n            </li>\n          ))}\n        </ul>\n      </Fold>\n      <div className=\"mt-4 grid grid-cols-2 gap-2\">\n        <Btn className=\"h-10\" onClick={() => onChoose([])}>\n          No\n        </Btn>\n        <Btn className=\"h-10\" onClick={() => onChoose(open ? on : kinds.map((k) => k.id))}>\n          <Swap id={open ? \"these\" : \"yes\"}>{open ? \"Save this\" : \"Yes\"}</Swap>\n        </Btn>\n      </div>\n      <button\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={id}\n        onClick={() => setOpen(!open)}\n        className=\"mx-auto mt-3 block cursor-pointer rounded-md border-0 bg-transparent px-2 py-0.5 text-[13px] text-muted-foreground outline-none transition-colors hover:text-fg focus-visible:shadow-[var(--focus-ring)]\"\n      >\n        {open ? \"Never mind\" : \"Let me choose\"}\n      </button>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

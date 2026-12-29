@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "investors",
+  "type": "registry:block",
+  "title": "Investors",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/investors.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { Face } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface Investor {\n  name: string;\n  firm: string;\n  mark?: React.ReactNode;\n  quote?: string;\n}\n\nexport interface InvestorsProps {\n  title: string;\n  /** The round in a line, such as “$12M, led by Northline”. */\n  round: string;\n  /** Those with a quote are shown big. */\n  investors: Investor[];\n  className?: string;\n}\n\n/** Those who said something get a card. The others get a line. */\nexport function Investors({ title, round, investors, className }: InvestorsProps) {\n  const loud = investors.filter((i) => i.quote);\n  const quiet = investors.filter((i) => !i.quote);\n  return (\n    <section data-slot=\"investors\" className={cn(\"@container w-full rounded-4xl bg-bg p-3 text-sm text-fg\", className)}>\n      <header className=\"px-5 pt-7 pb-8 @3xl:px-7 @3xl:pt-10\">\n        <p className=\"m-0 mb-3 text-muted-foreground\">{round}</p>\n        <h2 className=\"m-0 max-w-[18ch] text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:text-4xl\">{title}</h2>\n      </header>\n      <ul className=\"m-0 grid list-none gap-3 p-0 @xl:grid-cols-2\">\n        {loud.map((i) => (\n          <li key={i.name} className=\"flex flex-col justify-between gap-10 rounded-[22px] bg-accent p-6\">\n            <p className=\"m-0 text-lg leading-snug font-medium tracking-[-0.02em] text-pretty\">“{i.quote}”</p>\n            <div className=\"flex items-center gap-3\">\n              <Face name={i.name} className=\"size-10 text-sm\" />\n              <span className=\"min-w-0 flex-1\">\n                <b className=\"block font-medium\">{i.name}</b>\n                <span className=\"block text-muted-foreground\">{i.firm}</span>\n              </span>\n              <span aria-hidden=\"true\" className=\"text-muted-foreground [&>svg]:size-6\">\n                {i.mark}\n              </span>\n            </div>\n          </li>\n        ))}\n      </ul>\n      <ul className=\"m-0 grid list-none gap-x-3 p-0 px-5 pt-6 pb-5 @md:grid-cols-2 @3xl:px-7\">\n        {quiet.map((i) => (\n          <li key={i.name} className=\"flex items-baseline gap-2 py-1.5\">\n            <span className=\"font-medium\">{i.name}</span>\n            <span className=\"text-muted-foreground\">{i.firm}</span>\n          </li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lead-scoring",
+  "type": "registry:ui",
+  "title": "Lead scoring",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/slider.json",
+    "https://makeui.xyz/r/chart-kit.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/lead-scoring.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\n\nimport { Slider } from \"@/components/ui/slider\";\nimport { hue } from \"@/components/ui/chart-kit\";\nimport { Face, Panel, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface Lead {\n  id: string;\n  name: string;\n  /** Who they are, in a few words. */\n  note: string;\n  /** How well they do on each factor, 0 to 1, by factor id. */\n  facts: Record<string, number>;\n}\n\nexport interface LeadScoringProps {\n  /** Up to three things that can matter. */\n  factors: { id: string; label: string }[];\n  leads: Lead[];\n  /** How much each factor matters, 0 to 10, by factor id. */\n  weights: Record<string, number>;\n  /** Called while a slider moves. */\n  onWeightsChange: (weights: Record<string, number>) => void;\n  className?: string;\n}\n\n/** The bar of each lead is made of its reasons, so you see why it stands where it stands. */\nexport function LeadScoring({ factors, leads, weights, onWeightsChange, className }: LeadScoringProps) {\n  const spring = useSettle();\n  const total = factors.reduce((sum, f) => sum + (weights[f.id] ?? 0), 0) || 1;\n  const part = (l: Lead, id: string) => ((l.facts[id] ?? 0) * (weights[id] ?? 0) * 100) / total;\n  const score = (l: Lead) => factors.reduce((sum, f) => sum + part(l, f.id), 0);\n  const sorted = [...leads].sort((a, b) => score(b) - score(a));\n  return (\n    <Panel data-slot=\"lead-scoring\" className={className}>\n      <div className=\"grid gap-x-5 sm:grid-cols-3\">\n        {factors.map((f, i) => (\n          <div key={f.id} style={{ \"--brand\": hue(i) } as React.CSSProperties}>\n            <Slider label={f.label} value={weights[f.id] ?? 0} min={0} max={10} onValueChange={(v) => onWeightsChange({ ...weights, [f.id]: v })} />\n          </div>\n        ))}\n      </div>\n      <ol className=\"m-0 mt-3 list-none p-0\">\n        {sorted.map((l, n) => (\n          <motion.li key={l.id} layout=\"position\" transition={spring} className=\"flex h-15 items-center gap-3\">\n            <Face name={l.name} className=\"size-9\" />\n            <span className=\"min-w-0 flex-1\">\n              <span className=\"flex items-baseline justify-between gap-3\">\n                <span className=\"truncate\">\n                  <span className=\"font-medium\">{l.name}</span> <span className=\"text-[13px] text-muted-foreground\">{l.note}</span>\n                </span>\n                <span className={cn(\"font-medium tabular-nums\", n > 0 && \"text-body\")}>{Math.round(score(l))}</span>\n              </span>\n              <span aria-hidden=\"true\" className=\"mt-1.5 flex h-2 gap-0.5 overflow-hidden rounded-full bg-accent\">\n                {factors.map((f, i) => (\n                  <motion.span key={f.id} initial={false} animate={{ width: `${part(l, f.id)}%` }} transition={spring} style={{ background: hue(i) }} className=\"block h-full\" />\n                ))}\n              </span>\n            </span>\n          </motion.li>\n        ))}\n      </ol>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

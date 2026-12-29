@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "dependencies": [
+    "@base-ui/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/tabs.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tabs as BaseTabs } from \"@base-ui/react/tabs\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { settle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TabItem {\n  value: string;\n  label: string;\n  /** Small number next to the name. */\n  count?: number;\n  content: React.ReactNode;\n}\n\nexport interface TabsProps {\n  tabs: TabItem[];\n  value: string;\n  onValueChange: (value: string) => void;\n  label: string;\n  className?: string;\n}\n\n/** The marker measures the tab under it, and the views slide the way you went. */\nexport function Tabs({ tabs, value, onValueChange, label, className }: TabsProps) {\n  const reduced = useReducedMotion();\n  const at = tabs.findIndex((t) => t.value === value);\n  const [go, setGo] = React.useState({ at, way: 1 });\n  if (go.at !== at) setGo({ at, way: at > go.at ? 1 : -1 });\n  return (\n    <BaseTabs.Root data-slot=\"tabs\" value={value} onValueChange={(next) => onValueChange(String(next))} className={cn(\"w-full text-left text-sm text-fg\", className)}>\n      <BaseTabs.List aria-label={label} className=\"relative flex gap-1 overflow-x-auto [scrollbar-width:none]\">\n        {tabs.map((tab) => (\n          <BaseTabs.Tab\n            key={tab.value}\n            value={tab.value}\n            className=\"relative z-10 flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-transparent px-3.5 font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-150 hover:text-fg focus-visible:bg-brand/14 data-active:text-fg\"\n          >\n            {tab.label}\n            {tab.count === undefined ? null : <span className=\"text-xs font-normal text-muted-foreground tabular-nums\">{tab.count}</span>}\n          </BaseTabs.Tab>\n        ))}\n        <BaseTabs.Indicator className=\"absolute left-0 z-0 h-10 w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] rounded-xl bg-accent transition-[translate,width] duration-250 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none\" />\n      </BaseTabs.List>\n      <div className=\"relative mt-3 overflow-hidden\">\n        {tabs.map((tab) => (\n          <BaseTabs.Panel key={tab.value} value={tab.value} className=\"outline-none focus-visible:bg-brand/14\">\n            <motion.div initial={reduced ? false : { opacity: 0, x: go.way * 14 }} animate={{ opacity: 1, x: 0 }} transition={settle}>\n              {tab.content}\n            </motion.div>\n          </BaseTabs.Panel>\n        ))}\n      </div>\n    </BaseTabs.Root>\n  );\n}\n"
+    }
+  ]
+}

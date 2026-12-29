@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hover-card",
+  "type": "registry:ui",
+  "title": "Hover card",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/hover-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { PreviewCard as BasePreviewCard } from \"@base-ui/react/preview-card\";\n\nimport { popup } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface HoverCardProps {\n  /** The link or name to point at. */\n  children: React.ReactElement;\n  /** What shows in the card. */\n  content: React.ReactNode;\n  /** Wait before it opens, in milliseconds. */\n  delay?: number;\n  side?: \"top\" | \"bottom\";\n  className?: string;\n}\n\n/** Waits a moment, so it does not jump at people who are only passing through. */\nexport function HoverCard({ children, content, delay = 350, side = \"bottom\", className }: HoverCardProps) {\n  return (\n    <BasePreviewCard.Root>\n      <BasePreviewCard.Trigger delay={delay} closeDelay={180} render={children} />\n      <BasePreviewCard.Portal>\n        <BasePreviewCard.Positioner side={side} sideOffset={8} className=\"z-50\">\n          <BasePreviewCard.Popup data-slot=\"hover-card\" className={cn(popup, \"w-72 p-4 text-left\", className)}>\n            {content}\n          </BasePreviewCard.Popup>\n        </BasePreviewCard.Positioner>\n      </BasePreviewCard.Portal>\n    </BasePreviewCard.Root>\n  );\n}\n"
+    }
+  ]
+}

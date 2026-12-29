@@ -1,40 +1,37 @@
 import type { Metadata } from "next";
-import { Caveat, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { MotionConfig } from "motion/react";
 
 import { SoundProvider } from "@/components/sound-provider";
-import { SantaSnow } from "@/components/christmas/santa-snow";
-import { SITE_URL, XMAS_WINDOW } from "@/lib/site-config";
+import { ToastProvider } from "@/components/ui/toast";
+import { SITE_URL } from "@/lib/site-config";
 import "./globals.css";
 
-const geistSans = Geist({
+/* Fonts are self-hosted, so builds never depend on Google Fonts. */
+const sans = localFont({
+  src: "./fonts/geist-sans.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const mono = localFont({
+  src: "./fonts/geist-mono.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const caveat = Caveat({
-  variable: "--font-hand",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-});
-
-const themeScript = `(function(){try{var s=localStorage.getItem("theme");var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
-
-const xmasScript = `(function(){try{var q=new URLSearchParams(location.search).get("xmas");if(q==="1"){document.documentElement.classList.add("xmas");return;}if(q==="0"){document.documentElement.classList.remove("xmas");return;}var n=new Date(),m=n.getMonth(),d=n.getDate();var on=(m===${XMAS_WINDOW.startMonth}&&d>=${XMAS_WINDOW.startDay})||(m===${XMAS_WINDOW.endMonth}&&d<=${XMAS_WINDOW.endDay});document.documentElement.classList.toggle("xmas",on);}catch(e){}})();`;
+const themeScript = `(function(){try{var s=localStorage.getItem("theme");var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);if(localStorage.getItem("makeui-sidebar")==="closed")document.documentElement.dataset.sidebar="closed";}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MakeUI — Tactile, animated React components",
-    template: "%s — MakeUI",
+    default: "MakeUI: React components with weight and spring",
+    template: "%s | MakeUI",
   },
   description:
-    "Crisp, tactile React components built with Tailwind CSS v4, Motion, and Base UI primitives. Layered shadows, spring physics, sharp details.",
+    "React components with weight and spring. Copy the source into your project with the shadcn CLI. Built on Tailwind CSS v4, Motion and Base UI.",
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -46,19 +43,19 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: xmasScript }} />
       </head>
-      <body className="min-h-dvh bg-bg text-fg antialiased">
+      <body className="min-h-dvh bg-ground text-fg antialiased">
         <MotionConfig reducedMotion="user">
           <SoundProvider>
-            {children}
-            <SantaSnow />
+            <ToastProvider>{children}</ToastProvider>
           </SoundProvider>
         </MotionConfig>
+        {/* The script only exists on Vercel. Anywhere else it would be a 404. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

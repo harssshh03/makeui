@@ -1,169 +1,132 @@
-"use client";
-
 import * as React from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 
-import { FrameSection } from "@/components/frame";
-
-import { EmojiReaction } from "@/components/ui/emoji-reaction";
-import { OtpInput } from "@/components/ui/otp-input";
-import { REGISTRY_BASE_URL } from "@/lib/site-config";
+import { ShelfIcon } from "@/components/brand/shelf-icons";
+import { Container } from "@/components/frame";
+import { AiShowcase } from "@/components/landing/ai-showcase";
+import { Flight } from "@/components/landing/flight";
+import { Headline } from "@/components/landing/headline";
+import { InstallPanel } from "@/components/landing/install-panel";
+import { PageBuilder } from "@/components/landing/page-builder";
+import { PartsWall } from "@/components/landing/parts-wall";
+import { ScreenStage } from "@/components/landing/screen-stage";
+import { Button } from "@/components/ui/button";
+import { COMPONENTS_CATALOG, itemsOf, LIBRARY, type LibraryKind } from "@/lib/components-catalog";
 import { cn } from "@/lib/utils";
 
-function pick(mod: object, name: string): React.ComponentType {
-  const all = mod as Record<string, React.ComponentType>;
-  return all[name] ?? all.default ?? Object.entries(all).find(([k]) => /^[A-Z][a-z]/.test(k))?.[1] ?? (() => null);
-}
+const order = (i: number) => ({ "--i": i }) as React.CSSProperties;
+const count = (kind: LibraryKind) => itemsOf(kind).length;
 
-const Loading = () => <div className="h-32 w-full animate-pulse rounded-xl bg-surface" />;
-
-const VisitorMap = dynamic(() => import("@/components/ui/live-visitor-map").then((m) => pick(m, "LiveVisitorMap")), { ssr: false, loading: Loading });
-const CommitGraph = dynamic(() => import("@/components/ui/commit-graph").then((m) => pick(m, "CommitGraph")), { ssr: false, loading: Loading });
-const Pipeline = dynamic(() => import("@/components/ui/data-pipeline").then((m) => pick(m, "DataPipeline")), { ssr: false, loading: Loading });
-const Cart = dynamic(() => import("@/components/ui/shopping-cart-grid").then((m) => pick(m, "ShoppingCartGrid")), { ssr: false, loading: Loading });
-const Expandable = dynamic(() => import("@/components/ui/expandable-card").then((m) => pick(m, "ExpandableCard")), { ssr: false, loading: Loading });
-const Folder = dynamic(() => import("@/components/ui/folder").then((m) => m.Folder), { ssr: false, loading: Loading });
-const PromptBox = dynamic(() => import("@/components/ui/prompt-box").then((m) => m.PromptBox), { ssr: false, loading: Loading });
-const PullCord = dynamic(() => import("@/components/ui/pull-cord-theme-toggle").then((m) => m.PullCordThemeToggle), { ssr: false, loading: Loading });
-
-class Safe extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <p className="text-xs text-muted">Preview unavailable</p> : this.props.children;
-  }
-}
-
-const primary = "inline-flex min-h-[44px] items-center rounded-full bg-fg px-5 text-sm font-medium text-bg no-underline hover:opacity-85";
-const secondary = "inline-flex min-h-[44px] items-center rounded-full border border-line bg-bg px-5 text-sm font-medium text-fg no-underline hover:bg-surface";
-
-function CopyLine() {
-  const [copied, setCopied] = React.useState(false);
-  const command = `npx shadcn@latest add ${REGISTRY_BASE_URL}/button.json`;
-
-  const copy = () =>
-    navigator.clipboard.writeText(command).then(
-      () => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1600);
-      },
-      () => setCopied(false),
-    );
-
+function All({ kind, className }: { kind: LibraryKind; className?: string }) {
+  const shelf = LIBRARY.find((s) => s.kind === kind)!;
   return (
-    <div className="flex w-full max-w-xl items-center gap-2 rounded-xl border border-line bg-surface p-1.5 pl-4 text-left">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap bg-transparent p-0 font-mono text-xs text-fg">
-        {command}
-      </code>
-      <button
-        type="button"
-        onClick={() => void copy()}
-        className="min-h-[36px] w-20 shrink-0 cursor-pointer rounded-lg border border-line bg-bg text-xs font-medium text-fg hover:bg-surface"
-      >
-        {copied ? "Copied" : "Copy"}
-      </button>
-    </div>
+    <Button
+      variant="muted"
+      className={cn("group h-11 self-start rounded-full px-5 text-[15px]", className)}
+      render={<Link href={shelf.href} className="no-underline" />}
+    >
+      All {count(kind)} {kind === "ai" ? "AI pieces" : shelf.label.toLowerCase()}
+      <ArrowRightIcon weight="bold" className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+    </Button>
   );
 }
 
-function OtpDemo() {
-  const [value, setValue] = React.useState("");
+const title = "display m-0 text-[2.5rem] text-fg sm:text-6xl";
+const text = "mt-4 mb-0 max-w-md text-balance text-base leading-relaxed text-body sm:text-lg";
+const gap = "pb-32 sm:pb-52";
+
+export function Landing() {
   return (
-    <div className="p-2">
-      <OtpInput value={value} onChange={setValue} />
-    </div>
-  );
-}
+    <div className="relative isolate">
+      <Flight />
 
-function PromptDemo() {
-  const [busy, setBusy] = React.useState(false);
-  return (
-    <div className="w-full max-w-md">
-      <PromptBox generating={busy} onSend={() => setBusy(true)} onStop={() => setBusy(false)} />
-    </div>
-  );
-}
-
-const XRay = React.createContext(false);
-
-/** One component inside a scene. In "parts" mode it gets a name tag. */
-function Part({ name, slug, className, scroll, children }: { name: string; slug: string; className?: string; scroll?: boolean; children: React.ReactNode }) {
-  const show = React.useContext(XRay);
-  return (
-    <div className={cn("relative flex min-h-[180px] min-w-0 items-center justify-center rounded-xl border bg-bg p-4 pt-9", show ? "border-dashed border-fg" : "border-line", className)}>
-      {show ? (
-        <Link href={`/components/${slug}`} className="absolute left-2 top-2 z-10 rounded-md bg-fg px-2 py-1 text-xs font-medium text-bg no-underline">
-          {name}
-        </Link>
-      ) : null}
-      <div className={cn("flex w-full min-w-0 justify-center", scroll && "overflow-x-auto py-6")}>
-        <Safe>{children}</Safe>
-      </div>
-    </div>
-  );
-}
-
-function Scene({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
-  return (
-    <FrameSection className="px-3 py-12 sm:px-8 sm:py-16">
-      <h2 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{title}</h2>
-      <p className="mt-1 text-sm text-body">{text}</p>
-      <div className="mt-6 grid gap-3 rounded-3xl border border-line bg-surface p-3 md:grid-cols-6">{children}</div>
-    </FrameSection>
-  );
-}
-
-export function Landing({ count }: { count: number }) {
-  const [show, setShow] = React.useState(false);
-
-  return (
-    <XRay.Provider value={show}>
-      <FrameSection className="px-5 py-14 sm:px-8 sm:py-20">
-        <div className="space-y-5">
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-fg sm:text-6xl">
-            Small parts. Whole products.
-          </h1>
-          <p className="max-w-lg text-base text-body">
-            Everything below is built with {count} copy-and-paste React components. Use it, then look inside.
+      <Container className="pt-14 pb-24 sm:pt-20 sm:pb-36">
+        <Headline />
+        <div className="rise mt-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-7 sm:mt-12" style={order(3)}>
+          <p className="m-0 max-w-lg text-lg leading-relaxed text-body sm:text-xl">
+            {COMPONENTS_CATALOG.length} React pieces, from a button to a whole screen. Copy the ones you like. The
+            source is yours, so change anything.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/components" className={primary}>Explore components</Link>
-            <button type="button" aria-pressed={show} onClick={() => setShow((v) => !v)} className={cn(secondary, "cursor-pointer")}>
-              {show ? "Hide the parts" : "Show the parts"}
-            </button>
+          <div className="flex flex-wrap gap-2.5">
+            <Button className="group h-12 rounded-full px-6 text-base" render={<Link href="/components" className="no-underline" />}>
+              Look around
+              <ArrowRightIcon weight="bold" className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </Button>
+            <Button variant="muted" className="h-12 rounded-full px-6 text-base" render={<a href="#install" className="no-underline" />}>
+              Install one
+            </Button>
           </div>
         </div>
-      </FrameSection>
+        <ul className="rise m-0 -mx-4 mt-14 grid list-none grid-cols-2 gap-1 p-0 sm:mt-20 lg:grid-cols-4" style={order(4)}>
+          {LIBRARY.map((shelf) => (
+            <li key={shelf.kind}>
+              <Link
+                href={shelf.href}
+                className="group/shelf block h-full rounded-3xl p-4 no-underline outline-none transition-colors duration-200 hover:bg-tray focus-visible:shadow-[var(--focus-ring)]"
+              >
+                <ShelfIcon kind={shelf.kind} className="size-6 text-brand" />
+                <span className="mt-3 flex items-baseline gap-2 text-lg font-medium tracking-[-0.015em] text-fg">
+                  {shelf.label}
+                  <span className="text-[15px] font-normal text-muted tabular-nums">{count(shelf.kind)}</span>
+                </span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-body max-sm:hidden">{shelf.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Container>
 
-      <Scene title="A dashboard" text="See who is visiting and what shipped.">
-        <Part name="Live visitor map" slug="live-visitor-map" scroll className="md:col-span-6"><VisitorMap /></Part>
-        <Part name="Commit graph" slug="commit-graph" scroll className="md:col-span-6"><CommitGraph /></Part>
-        <Part name="Data pipeline" slug="data-pipeline" scroll className="md:col-span-6"><Pipeline /></Part>
-      </Scene>
-
-      <Scene title="A shop" text="Pick something, then verify it’s you.">
-        <Part name="Shopping cart" slug="shopping-cart-grid" scroll className="md:col-span-6"><Cart /></Part>
-        <Part name="Expandable card" slug="expandable-card" className="md:col-span-3"><Expandable /></Part>
-        <Part name="OTP input" slug="otp-input" className="md:col-span-3"><OtpDemo /></Part>
-      </Scene>
-
-      <Scene title="An assistant" text="Ask, file it away and react.">
-        <Part name="Prompt box" slug="prompt-box" className="md:col-span-6"><PromptDemo /></Part>
-        <Part name="Folder" slug="folder" className="md:col-span-3"><Folder label="Saved chats" count={4} tone="graphite" /></Part>
-        <Part name="Emoji reaction" slug="emoji-reaction" className="md:col-span-3"><EmojiReaction /></Part>
-      </Scene>
-
-      <FrameSection className="px-5 py-16 text-center sm:px-8 sm:py-24">
-        <div className="flex flex-col items-center gap-5">
-          <h2 className="text-3xl font-semibold tracking-tight text-fg sm:text-5xl">Now build yours</h2>
-          <PullCord cordLength={90} />
-          <CopyLine />
-          <Link href="/components" className={primary}>Explore components</Link>
+      <Container id="components" className={cn("scroll-mt-12", gap)}>
+        <div data-stop="">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div>
+              <h2 className={title}>Go on, touch them</h2>
+              <p className={text}>These are not pictures. It is the same code you copy, running right here.</p>
+            </div>
+            <All kind="component" />
+          </div>
+          <PartsWall />
         </div>
-      </FrameSection>
-    </XRay.Provider>
+      </Container>
+
+      <Container id="blocks" className={cn("scroll-mt-12", gap)}>
+        <div data-stop="">
+          <PageBuilder>
+            <h2 className={title}>Stack a page</h2>
+            <p className={text}>Every block fits on top of every other one. Add a few and see.</p>
+            <All kind="block" className="mt-6" />
+          </PageBuilder>
+        </div>
+      </Container>
+
+      <Container id="screens" className={cn("scroll-mt-12", gap)}>
+        <div data-stop="">
+          <div className="mb-8 flex flex-col items-center text-center">
+            <h2 className={title}>Or take the whole screen</h2>
+            <p className={cn(text, "mb-6")}>Answer a mail, drag a meeting, buy some timber. All of it works.</p>
+            <All kind="screen" className="self-center" />
+          </div>
+          <ScreenStage />
+        </div>
+      </Container>
+
+      <Container id="ai" className={cn("scroll-mt-12", gap)}>
+        <div data-stop="">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div>
+              <h2 className={title}>Everything around the model</h2>
+              <p className={text}>Asking, waiting, checking, and saying no when it matters.</p>
+            </div>
+            <All kind="ai" />
+          </div>
+          <AiShowcase />
+        </div>
+      </Container>
+
+      <Container id="install" className="scroll-mt-16 pb-28 sm:pb-40">
+        <InstallPanel />
+      </Container>
+    </div>
   );
 }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dot-matrix-loader",
+  "type": "registry:ui",
+  "title": "Dot matrix loader",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/dot-matrix-loader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface DotMatrixLoaderProps {\n  /** How the light moves over the dots. */\n  pattern?: \"wave\" | \"spiral\" | \"rain\" | \"ring\" | \"blink\";\n  /** Dots on each side. */\n  dots?: number;\n  /** Size of a dot in pixels. */\n  size?: number;\n  /** Read out to screen readers. */\n  label?: string;\n  className?: string;\n}\n\nfunction order(pattern: NonNullable<DotMatrixLoaderProps[\"pattern\"]>, x: number, y: number, n: number) {\n  const mid = (n - 1) / 2;\n  if (pattern === \"wave\") return (x + y) / (2 * n - 2);\n  if (pattern === \"ring\") return Math.hypot(x - mid, y - mid) / Math.hypot(mid, mid);\n  if (pattern === \"rain\") return (((y / n + ((x * 7) % 5) / 5) % 1) + 1) % 1;\n  if (pattern === \"blink\") return ((x * 13 + y * 7 + x * y * 3) % 11) / 11;\n  // Walk around the edge first, then inward.\n  const r = Math.min(x, y, n - 1 - x, n - 1 - y);\n  const side = n - 1 - 2 * r;\n  const before = Array.from({ length: r }, (_, i) => Math.max(1, 4 * (n - 1 - 2 * i))).reduce((a, b) => a + b, 0);\n  const along = y === r ? x - r : x === n - 1 - r ? side + y - r : y === n - 1 - r ? 2 * side + (n - 1 - r - x) : 3 * side + (n - 1 - r - y);\n  return (before + along) / (n * n);\n}\n\n/** Only opacity and size move, so it stays smooth on a busy page. */\nexport function DotMatrixLoader({ pattern = \"wave\", dots = 5, size = 5, label = \"Loading\", className }: DotMatrixLoaderProps) {\n  return (\n    <span role=\"status\" data-slot=\"dot-matrix-loader\" className={cn(\"inline-grid text-fg\", className)} style={{ gridTemplateColumns: `repeat(${dots}, ${size}px)`, gap: Math.max(2, size * 0.7) }}>\n      <style href=\"dot-matrix\" precedence=\"low\">\n        {\"@keyframes dot-matrix{0%,55%,100%{opacity:.14;scale:.8}20%{opacity:1;scale:1.08}}\"}\n      </style>\n      <span className=\"sr-only\">{label}</span>\n      {Array.from({ length: dots * dots }, (_, i) => (\n        <span\n          key={i}\n          aria-hidden=\"true\"\n          className=\"animate-[dot-matrix_1.5s_ease-in-out_infinite] rounded-full bg-current motion-reduce:animate-pulse\"\n          style={{ width: size, height: size, opacity: 0.14, animationDelay: `${(order(pattern, i % dots, Math.floor(i / dots), dots) * 1.5 - 1.5).toFixed(2)}s` }}\n        />\n      ))}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

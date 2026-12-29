@@ -1,24 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <style>
-    .tile { fill: #f7f7f5; stroke: rgba(17,17,19,0.12); }
-    .ll { fill: #2c3038; }
-    .rl { fill: #17191f; }
-    .ld { fill: #1b1e24; }
-    .rd { fill: #4d535f; }
-    .cf { fill: #2e323b; }
-    @media (prefers-color-scheme: dark) {
-      .tile { fill: #111217; stroke: rgba(255,255,255,0.1); }
-      .ll { fill: #e6eaf0; }
-      .rl { fill: #b2bac7; }
-      .ld { fill: #9aa4b4; }
-      .rd { fill: #ffffff; }
-      .cf { fill: #dfe5ed; }
-    }
-  </style>
-  <rect class="tile" x="2" y="2" width="124" height="124" rx="28" stroke-width="2.5"/>
-  <path class="ld" d="M41 29 L64 57 L56 80 L41 55 Z"/>
-  <path class="rd" d="M87 29 L64 57 L72 80 L87 55 Z"/>
-  <path class="cf" d="M64 57 L72 80 L56 80 Z"/>
-  <path class="ll" d="M22 41 L41 29 L41 87 L22 99 Z"/>
-  <path class="rl" d="M106 41 L87 29 L87 87 L106 99 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A9DF8"/><stop offset="1" stop-color="#6C70F1"/></linearGradient>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#b)"/>
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#s)"/>
+  <g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.5 23V15.5a3.75 3.75 0 0 1 7.5 0V23M16 15.5a3.75 3.75 0 0 1 7.5 0V23" stroke="#1E1B6B" stroke-opacity=".35" transform="translate(0 .9)"/>
+    <path d="M8.5 23V15.5a3.75 3.75 0 0 1 7.5 0V23M16 15.5a3.75 3.75 0 0 1 7.5 0V23" stroke="#fff"/>
+  </g>
 </svg>

@@ -1,25 +1,27 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 
-import { CommandK, type CommandKGroup } from "@/components/ui/command-k";
+import { CommandK, type CommandKGroup } from "@/components/site/command-k";
 import { useTheme } from "@/components/theme-toggle";
-import { COMPONENTS_CATALOG } from "@/lib/components-catalog";
+import { COMPONENTS_CATALOG, itemsOf, kindOf, LIBRARY } from "@/lib/components-catalog";
 import { SUPPORT_URL } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 export function SiteSearch({ className }: { className?: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { dark, set } = useTheme();
 
   const groups = React.useMemo<CommandKGroup[]>(() => {
     const byCategory = new Map<string, typeof COMPONENTS_CATALOG>();
     for (const item of COMPONENTS_CATALOG) {
-      const list = byCategory.get(item.category) ?? [];
-      list.push(item);
-      byCategory.set(item.category, list);
+      const kind = kindOf(item);
+      const heading =
+        kind === "component" ? item.category : LIBRARY.find((s) => s.kind === kind)!.label;
+      byCategory.set(heading, [...(byCategory.get(heading) ?? []), item]);
     }
 
     const componentGroups: CommandKGroup[] = Array.from(byCategory.entries()).map(
@@ -29,7 +31,7 @@ export function SiteSearch({ className }: { className?: string }) {
           id: `comp-${c.slug}`,
           label: c.name,
           description: c.summary,
-          keywords: [c.slug, c.category, ...c.dependencies],
+          keywords: [c.slug, c.category],
           onSelect: () => router.push(`/components/${c.slug}`),
         })),
       }),
@@ -43,15 +45,19 @@ export function SiteSearch({ className }: { className?: string }) {
             id: "page-home",
             label: "Home",
             description: "Back to the MakeUI landing page",
-            shortcut: ["G", "H"],
             onSelect: () => router.push("/"),
           },
+          ...LIBRARY.map((shelf) => ({
+            id: `page-${shelf.kind}`,
+            label: shelf.label,
+            description: `${itemsOf(shelf.kind).length} pieces. ${shelf.text}`,
+            onSelect: () => router.push(shelf.href),
+          })),
           {
-            id: "page-components",
-            label: "All components",
-            description: `Browse all ${COMPONENTS_CATALOG.length} components`,
-            shortcut: ["G", "C"],
-            onSelect: () => router.push("/components"),
+            id: "page-saved",
+            label: "Saved",
+            description: "The pieces you kept in this browser",
+            onSelect: () => router.push("/saved"),
           },
           {
             id: "page-registry",
@@ -61,8 +67,8 @@ export function SiteSearch({ className }: { className?: string }) {
           },
           {
             id: "page-support",
-            label: "Buy me a coffee",
-            description: "Support MakeUI development",
+            label: "Support MakeUI",
+            description: "Chip in through Dodo Payments",
             onSelect: () => window.open(SUPPORT_URL, "_blank", "noopener,noreferrer"),
           },
         ],
@@ -87,20 +93,22 @@ export function SiteSearch({ className }: { className?: string }) {
     <CommandK
       groups={groups}
       hotkey="/"
-      placeholder="Search components, pages, or actions..."
+      // That page has its own palette on the same keys.
+      disableHotkeys={pathname === "/components/command-k"}
+      placeholder="Search components and pages"
       title="Search MakeUI"
       trigger={
         <button
           type="button"
-          aria-label="Search site"
+          aria-label="Search MakeUI"
           className={cn(
-            "inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface/70 px-2.5 text-xs text-muted shadow-[var(--shadow-tactile-surface)] outline-none transition-colors hover:bg-surface hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/35",
+            "inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent px-2.5 text-[13px] text-body outline-none transition-colors hover:bg-accent hover:text-fg focus-visible:shadow-[var(--focus-ring)]",
             className,
           )}
         >
-          <Search className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">Search...</span>
-          <kbd className="hidden rounded-sm bg-bg px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted ring-1 ring-line sm:inline-flex">
+          <MagnifyingGlassIcon weight="bold" className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">Search</span>
+          <kbd className="hidden rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted sm:inline-flex">
             /
           </kbd>
         </button>

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/empty-state.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface EmptyStateProps {\n  /** What is missing. */\n  title: string;\n  /** Why, and what will appear here. */\n  children?: React.ReactNode;\n  /** The way out: usually one button. */\n  action?: React.ReactNode;\n  /** Icon on the front card. */\n  icon?: React.ReactNode;\n  className?: string;\n}\n\n/** Three blank cards that fan out a little when you come near. */\nexport function EmptyState({ title, children, action, icon, className }: EmptyStateProps) {\n  const reduced = useReducedMotion();\n  return (\n    <motion.div data-slot=\"empty-state\" initial=\"rest\" whileHover={reduced ? undefined : \"near\"} className={cn(\"flex w-full max-w-80 flex-col items-center text-center text-sm text-fg\", className)}>\n      <div aria-hidden=\"true\" className=\"relative mb-5 h-26 w-44\">\n        {[-1, 1, 0].map((side) => (\n          <motion.span\n            key={side}\n            variants={{ rest: { rotate: side * 7, x: side * 26, y: Math.abs(side) * 5 }, near: { rotate: side * 13, x: side * 42, y: Math.abs(side) * 7 - (side ? 0 : 4) } }}\n            transition={{ type: \"spring\", duration: 0.5, bounce: 0.3 }}\n            className={cn(\"absolute top-1 left-1/2 -ml-9 flex h-23 w-18 flex-col rounded-2xl bg-bg p-2.5 shadow-[var(--shadow-tactile-surface)]\", side && \"opacity-75\")}\n          >\n            {side === 0 && icon ? (\n              <span className=\"m-auto text-muted-foreground [&>svg]:size-7\">{icon}</span>\n            ) : (\n              <>\n                <span className=\"h-9 rounded-lg bg-accent\" />\n                <span className=\"mt-2 h-1.5 w-4/5 rounded-full bg-accent\" />\n                <span className=\"mt-1.5 h-1.5 w-1/2 rounded-full bg-accent\" />\n              </>\n            )}\n          </motion.span>\n        ))}\n      </div>\n      <h3 className=\"m-0 text-base font-semibold tracking-tight\">{title}</h3>\n      {children ? <p className=\"m-0 mt-1 leading-relaxed text-balance text-muted-foreground\">{children}</p> : null}\n      {action ? <div className=\"mt-5 flex gap-2\">{action}</div> : null}\n    </motion.div>\n  );\n}\n"
+    }
+  ]
+}

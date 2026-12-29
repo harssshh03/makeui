@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/alert.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckCircleIcon, InfoIcon, WarningIcon, WarningOctagonIcon, XIcon } from \"@phosphor-icons/react\";\n\nimport { Btn } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface AlertProps {\n  /** What kind of message it is. */\n  tone?: \"note\" | \"good\" | \"careful\" | \"bad\";\n  title: string;\n  children?: React.ReactNode;\n  /** A button or two under the text. */\n  action?: React.ReactNode;\n  /** Shows a cross and runs when it is pressed. */\n  onDismiss?: () => void;\n  className?: string;\n}\n\nconst TONES = {\n  note: { box: \"bg-brand/11\", ink: \"text-brand-text\", icon: InfoIcon },\n  good: { box: \"bg-success/12\", ink: \"text-success\", icon: CheckCircleIcon },\n  careful: { box: \"bg-[#e8a20c]/16\", ink: \"text-[#8a5a00] dark:text-[#f3c14b]\", icon: WarningIcon },\n  bad: { box: \"bg-destructive/11\", ink: \"text-destructive\", icon: WarningOctagonIcon },\n} as const;\n\n/** The colour, the shape of the icon and the words all say the same thing. */\nexport function Alert({ tone = \"note\", title, children, action, onDismiss, className }: AlertProps) {\n  const { box, ink, icon: Icon } = TONES[tone];\n  return (\n    <div role={tone === \"bad\" ? \"alert\" : \"status\"} data-slot=\"alert\" className={cn(\"flex w-full gap-3 rounded-[20px] p-4 text-left text-sm text-fg\", box, className)}>\n      <Icon weight=\"fill\" aria-hidden=\"true\" className={cn(\"mt-px size-5 shrink-0\", ink)} />\n      <div className=\"min-w-0 flex-1\">\n        <p className=\"m-0 leading-snug font-semibold\">{title}</p>\n        {children ? <div className=\"mt-0.5 leading-snug text-body\">{children}</div> : null}\n        {action ? <div className=\"mt-3 flex gap-2\">{action}</div> : null}\n      </div>\n      {onDismiss ? (\n        <Btn size=\"icon\" tone=\"quiet\" aria-label=\"Dismiss\" onClick={onDismiss} className=\"-mt-1.5 -mr-1.5\">\n          <XIcon weight=\"bold\" className=\"size-3.5\" />\n        </Btn>\n      ) : null}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

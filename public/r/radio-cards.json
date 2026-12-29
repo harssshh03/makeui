@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-cards",
+  "type": "registry:ui",
+  "title": "Radio cards",
+  "dependencies": [
+    "@base-ui/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/radio-cards.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { RadioGroup as BaseRadioGroup } from \"@base-ui/react/radio-group\";\nimport { Radio as BaseRadio } from \"@base-ui/react/radio\";\nimport { motion } from \"motion/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface RadioCard {\n  value: string;\n  title: string;\n  /** What it means to pick this one. */\n  note: string;\n  /** Short words on the right, such as a price. */\n  side?: string;\n  icon?: React.ReactNode;\n}\n\nexport interface RadioCardsProps {\n  cards: RadioCard[];\n  value: string;\n  onValueChange: (value: string) => void;\n  label: string;\n  className?: string;\n}\n\n/** Whole cards to press. The mark travels to the one you pick. */\nexport function RadioCards({ cards, value, onValueChange, label, className }: RadioCardsProps) {\n  const id = React.useId();\n  const spring = useSettle();\n  return (\n    <BaseRadioGroup data-slot=\"radio-cards\" aria-label={label} value={value} onValueChange={(next) => onValueChange(String(next))} className={cn(\"flex w-full flex-col gap-2 text-sm text-fg\", className)}>\n      {cards.map((card) => {\n        const on = card.value === value;\n        return (\n          <BaseRadio.Root\n            key={card.value}\n            value={card.value}\n            className={cn(\n              \"relative flex cursor-pointer items-center gap-3.5 rounded-[20px] border-0 bg-bg p-4 text-left shadow-[var(--shadow-tactile-surface)] outline-none transition-[background-color,scale] duration-150 active:scale-[0.985] motion-reduce:active:scale-100\",\n              \"focus-visible:shadow-[var(--focus-ring)]\",\n            )}\n          >\n            {on ? <motion.span layoutId={`${id}-ring`} transition={spring} className=\"absolute inset-0 rounded-[20px] bg-brand/13\" /> : null}\n            {card.icon ? <span className={cn(\"relative transition-colors\", on ? \"text-brand-text\" : \"text-muted-foreground\")}>{card.icon}</span> : null}\n            <span className=\"relative flex min-w-0 flex-1 flex-col\">\n              <span className=\"font-medium\">{card.title}</span>\n              <span className=\"text-[13px] leading-snug text-muted-foreground\">{card.note}</span>\n            </span>\n            {card.side ? <span className=\"relative font-medium tabular-nums\">{card.side}</span> : null}\n          </BaseRadio.Root>\n        );\n      })}\n    </BaseRadioGroup>\n  );\n}\n"
+    }
+  ]
+}

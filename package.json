@@ -4,29 +4,26 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "registry": "node scripts/build-library.mjs --install-files",
+    "build": "node scripts/build-library.mjs --install-files && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "latest",
     "clsx": "latest",
-    "cuelume": "latest",
-    "emojibase-data": "^18.0.0",
-    "frimousse": "^0.4.0",
-    "input-otp": "^1.5.0",
-    "lucide-react": "latest",
+    "cuelume": "^0.2.10",
     "motion": "latest",
     "next": "latest",
     "react": "latest",
-    "react-activity-calendar": "^3.2.7",
     "react-dom": "latest",
-    "shiki": "^4.6.1",
-    "simple-icons": "^16.41.0",
-    "tailwind-merge": "latest",
-    "zod": "^4.6.7"
+    "shiki": "^4.8.2",
+    "simple-icons": "^16.42.0",
+    "tailwind-merge": "latest"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.21.2",
@@ -37,6 +34,6 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "latest",
     "tailwindcss": "latest",
-    "typescript": "^5.9.3"
+    "typescript": "6.0.3"
   }
 }

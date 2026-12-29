@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "type": "registry:ui",
+  "title": "Popover",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/popover.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Popover as BasePopover } from \"@base-ui/react/popover\";\n\nimport { popup } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PopoverProps {\n  /** The button that opens it. */\n  children: React.ReactElement;\n  /** What is inside. */\n  content: React.ReactNode;\n  /** Short title, read out when it opens. */\n  title?: string;\n  side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n  align?: \"start\" | \"center\" | \"end\";\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  className?: string;\n}\n\n/** Grows out of its button and gives focus back when it closes. */\nexport function Popover({ children, content, title, side = \"bottom\", align = \"center\", open, onOpenChange, className }: PopoverProps) {\n  return (\n    <BasePopover.Root open={open} onOpenChange={onOpenChange}>\n      <BasePopover.Trigger render={children} />\n      <BasePopover.Portal>\n        <BasePopover.Positioner side={side} align={align} sideOffset={10} collisionPadding={12} className=\"z-50\">\n          <BasePopover.Popup data-slot=\"popover\" className={cn(popup, \"w-72 p-4 text-left\", className)}>\n            {title ? <BasePopover.Title className=\"m-0 mb-3 text-[15px] font-semibold\">{title}</BasePopover.Title> : null}\n            {content}\n          </BasePopover.Popup>\n        </BasePopover.Positioner>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  );\n}\n"
+    }
+  ]
+}

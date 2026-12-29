@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Check, Copy } from "lucide-react";
+import { CopyButton } from "@/components/copy-button";
 import { cn } from "@/lib/utils";
 
 type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
@@ -45,9 +45,9 @@ export function InstallCommand({
   url: string;
   className?: string;
 }) {
+  const id = React.useId();
   const prefersReducedMotion = useReducedMotion();
   const pm = React.useSyncExternalStore(subscribePm, getPmSnapshot, () => "pnpm");
-  const [copied, setCopied] = React.useState(false);
 
   const selectPm = (next: PackageManager) => {
     try {
@@ -61,25 +61,14 @@ export function InstallCommand({
   const current = MANAGERS.find((m) => m.id === pm) ?? MANAGERS[0]!;
   const command = `${current.prefix} ${url}`;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  };
-
   return (
     <div
       className={cn(
-        "max-w-full overflow-hidden rounded-xl border border-line bg-bg shadow-[var(--shadow-tactile-surface)]",
+        "max-w-full overflow-hidden rounded-2xl bg-tray",
         className,
       )}
     >
-      {/* Tabs bar — clean underline active indicator, no hover effect on tabs */}
-      <div className="flex items-center gap-1 border-b border-line px-3">
+      <div className="flex items-center gap-1 px-2 pt-1">
         <div role="tablist" aria-label="Package manager" className="flex items-center gap-1">
           {MANAGERS.map((m) => {
             const active = m.id === pm;
@@ -91,20 +80,20 @@ export function InstallCommand({
                 aria-selected={active}
                 onClick={() => selectPm(m.id)}
                 className={cn(
-                  "relative min-h-[44px] cursor-pointer border-0 bg-transparent px-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/35 sm:min-h-[38px]",
-                  active ? "text-fg" : "text-muted",
+                  "relative min-h-[44px] cursor-pointer border-0 bg-transparent px-3 text-xs font-medium outline-none focus-visible:shadow-[var(--focus-ring)] sm:min-h-[38px]",
+                  active ? "text-fg" : "text-muted transition-colors hover:text-fg",
                 )}
               >
                 <span className="relative z-10">{m.label}</span>
                 {active ? (
                   <motion.span
-                    layoutId="makeui-pm-underline"
+                    layoutId={`${id}-underline`}
                     transition={
                       prefersReducedMotion
                         ? { duration: 0.08 }
                         : { type: "spring", stiffness: 460, damping: 36 }
                     }
-                    className="absolute inset-x-1 bottom-0 h-[2px] rounded-full bg-blue-600 dark:bg-blue-500"
+                    className="absolute inset-x-0 inset-y-1.5 rounded-lg bg-bg shadow-[var(--shadow-tactile-surface)]"
                   />
                 ) : null}
               </button>
@@ -114,25 +103,14 @@ export function InstallCommand({
       </div>
 
       {/* Command row */}
-      <div className="flex items-center justify-between gap-2 px-3.5 py-3">
-        <pre className="min-w-0 flex-1 overflow-x-auto bg-transparent p-0 font-mono text-xs leading-relaxed text-fg">
+      <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
+        <pre className="min-w-0 flex-1 overflow-x-auto bg-transparent p-0 font-mono text-[13px] leading-relaxed text-fg">
           <code className="bg-transparent p-0 whitespace-pre font-mono text-fg">
             {command}
           </code>
         </pre>
 
-        <button
-          type="button"
-          onClick={() => void copy()}
-          aria-label={copied ? "Copied install command" : "Copy install command"}
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted outline-none hover:bg-surface hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/35 sm:size-8"
-        >
-          {copied ? (
-            <Check className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          ) : (
-            <Copy className="size-4" aria-hidden="true" />
-          )}
-        </button>
+        <CopyButton text={command} label="Copy install command" className="max-sm:size-11" />
       </div>
     </div>
   );

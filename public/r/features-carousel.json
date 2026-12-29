@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "features-carousel",
+  "type": "registry:block",
+  "title": "Features carousel",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/features-carousel.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowLeftIcon, ArrowRightIcon } from \"@phosphor-icons/react\";\n\nimport { Btn } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface CarouselFeature {\n  title: string;\n  text: string;\n  image: string;\n}\n\nexport interface FeaturesCarouselProps {\n  title: string;\n  features: CarouselFeature[];\n  className?: string;\n}\n\n/** Plain scrolling underneath, so fingers, wheels, keys and buttons all work. */\nexport function FeaturesCarousel({ title, features, className }: FeaturesCarouselProps) {\n  const row = React.useRef<HTMLUListElement>(null);\n  const [at, setAt] = React.useState(0);\n  const [end, setEnd] = React.useState(false);\n  const go = (i: number) => {\n    const el = row.current;\n    const card = el?.children[Math.min(features.length - 1, Math.max(0, i))] as HTMLElement | undefined;\n    el?.scrollTo({ left: (card?.offsetLeft ?? 0) - (el.children[0] as HTMLElement).offsetLeft, behavior: matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"instant\" : \"smooth\" });\n  };\n  return (\n    <section data-slot=\"features-carousel\" className={cn(\"@container w-full overflow-hidden rounded-4xl bg-bg py-3 text-sm text-fg\", className)}>\n      <header className=\"flex items-end justify-between gap-6 px-8 pt-7 pb-7 @3xl:px-10 @3xl:pt-10\">\n        <h2 className=\"m-0 max-w-[14ch] text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:text-4xl\">{title}</h2>\n        <div className=\"flex gap-1.5\">\n          <Btn aria-label=\"Back\" disabled={at === 0} onClick={() => go(at - 1)} className=\"size-10 rounded-2xl p-0\">\n            <ArrowLeftIcon weight=\"bold\" className=\"size-4\" />\n          </Btn>\n          <Btn aria-label=\"Next\" disabled={end} onClick={() => go(at + 1)} className=\"size-10 rounded-2xl p-0\">\n            <ArrowRightIcon weight=\"bold\" className=\"size-4\" />\n          </Btn>\n        </div>\n      </header>\n      <ul\n        ref={row}\n        tabIndex={0}\n        aria-label={title}\n        onScroll={(e) => {\n          const el = e.currentTarget;\n          const step = (el.children[1] as HTMLElement | undefined)?.offsetLeft ?? 1;\n          setAt(Math.round(el.scrollLeft / Math.max(1, step - (el.children[0] as HTMLElement).offsetLeft)));\n          setEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);\n        }}\n        className=\"relative m-0 flex snap-x snap-mandatory list-none scroll-px-3 gap-3 overflow-x-auto px-3 pb-3 outline-none [scrollbar-width:none]\"\n      >\n        {features.map((f, i) => (\n          <li key={f.title} className=\"w-[min(20rem,72cqw)] shrink-0 snap-start\">\n            <div className={cn(\"aspect-[4/5] overflow-hidden rounded-[22px] bg-accent transition-opacity duration-300\", i < at && \"opacity-50\")}>\n              {/* eslint-disable-next-line @next/next/no-img-element */}\n              <img src={f.image} alt=\"\" className=\"size-full object-cover\" draggable={false} />\n            </div>\n            <div className=\"px-3 pt-4\">\n              <h3 className=\"m-0 text-base font-semibold tracking-[-0.01em]\">{f.title}</h3>\n              <p className=\"mt-1 mb-0 leading-relaxed text-pretty text-body\">{f.text}</p>\n            </div>\n          </li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n"
+    }
+  ]
+}

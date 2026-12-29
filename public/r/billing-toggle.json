@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "billing-toggle",
+  "type": "registry:ui",
+  "title": "Billing toggle",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/animated-counter.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/billing-toggle.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { AnimatedCounter } from \"@/components/ui/animated-counter\";\nimport { Choice, Panel, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface BillingToggleProps {\n  /** Price for one month. */\n  monthly: number;\n  /** Months you do not pay for when you pay for a year. */\n  free?: number;\n  value: \"month\" | \"year\";\n  onValueChange: (value: \"month\" | \"year\") => void;\n  /** Such as “USD”. */\n  currency?: string;\n  className?: string;\n}\n\n/** Twelve months in a row. Pay for the year and the last ones turn into a gift. */\nexport function BillingToggle({ monthly, free = 2, value, onValueChange, currency = \"USD\", className }: BillingToggleProps) {\n  const reduced = useReducedMotion();\n  const year = value === \"year\";\n  const money = { style: \"currency\", currency, maximumFractionDigits: 0 } as const;\n  const saved = (monthly * free).toLocaleString(\"en-US\", money);\n  return (\n    <Panel data-slot=\"billing-toggle\" className={cn(\"max-w-88 p-6\", className)}>\n      <Choice\n        label=\"How you pay\"\n        value={value}\n        onValueChange={onValueChange}\n        className=\"flex\"\n        options={[\n          { value: \"month\", label: \"Every month\" },\n          { value: \"year\", label: \"Once a year\" },\n        ]}\n      />\n      <p className=\"mt-7 mb-0 flex items-end gap-2\">\n        <AnimatedCounter value={year ? monthly * (12 - free) : monthly} format={money} className=\"text-5xl font-semibold tracking-[-0.045em]\" />\n        <span className=\"pb-0.5 text-muted-foreground\">\n          <Swap id={value}>{year ? \"a year\" : \"a month\"}</Swap>\n        </span>\n      </p>\n      <div aria-hidden=\"true\" className=\"mt-7 grid grid-cols-12 gap-1\">\n        {Array.from({ length: 12 }, (_, i) => {\n          const gift = year && i >= 12 - free;\n          return (\n            <motion.span\n              key={i}\n              initial={false}\n              animate={gift && !reduced ? { y: [0, -9, 0] } : { y: 0 }}\n              transition={{ duration: 0.42, delay: gift ? 0.08 + (i - (12 - free)) * 0.09 : 0, ease: [0.2, 0, 0, 1] }}\n              className={cn(\"h-8 rounded-md transition-colors duration-300\", gift ? \"bg-success\" : year || i === 0 ? \"bg-brand\" : \"bg-accent\")}\n              style={{ transitionDelay: year && !gift ? `${i * 18}ms` : \"0ms\" }}\n            />\n          );\n        })}\n      </div>\n      <p aria-live=\"polite\" className=\"mt-3 mb-0 text-[13px] text-body\">\n        <Swap id={value}>\n          {year ? (\n            <>\n              <b className=\"font-medium text-success\">{free} months are free.</b> You keep {saved}.\n            </>\n          ) : (\n            `Pay for a year and ${free} months are free.`\n          )}\n        </Swap>\n      </p>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

@@ -109,7 +109,7 @@ export function DrawerContent({
                   }
                 }}
                 className={cn(
-                  "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-t-2xl border border-b-0 border-line bg-bg text-fg shadow-[var(--shadow-tactile-raised)] outline-none",
+                  "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-t-3xl bg-bg text-fg shadow-[var(--shadow-tactile-raised)] outline-none",
                   className,
                 )}
               />
@@ -162,7 +162,7 @@ export function DrawerDescription({
 }: React.ComponentProps<typeof BaseDialog.Description>) {
   return (
     <BaseDialog.Description
-      className={cn("text-sm text-muted", className)}
+      className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
   );

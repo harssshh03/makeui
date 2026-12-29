@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "donut-chart",
+  "type": "registry:ui",
+  "title": "Donut chart",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/chart-kit.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/donut-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\n\nimport { hue, Numbers } from \"@/components/ui/chart-kit\";\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface DonutChartProps {\n  /** Up to four parts. Put the rest together in the last one. */\n  parts: { label: string; value: number }[];\n  title: string;\n  format?: (value: number) => string;\n  /** Diameter in pixels. */\n  size?: number;\n  className?: string;\n}\n\n/** The hole in the middle is where the number goes. Point at a part, or at its name. */\nexport function DonutChart({ parts, title, format = String, size = 184, className }: DonutChartProps) {\n  const spring = useSettle();\n  const [over, setOver] = React.useState<number | null>(null);\n  const total = parts.reduce((n, p) => n + p.value, 0) || 1;\n  const seen = over === null ? undefined : parts[over];\n  const arcs = parts.map((p, i) => ({ ...p, share: p.value / total, start: parts.slice(0, i).reduce((n, q) => n + q.value, 0) / total }));\n  return (\n    <figure data-slot=\"donut-chart\" className={cn(\"m-0 flex w-full flex-wrap items-center justify-center gap-x-8 gap-y-5 text-sm text-fg\", className)}>\n      <div className=\"relative\" style={{ width: size, height: size }} onPointerLeave={() => setOver(null)}>\n        <svg viewBox=\"-50 -50 100 100\" aria-hidden=\"true\" className=\"size-full -rotate-90 overflow-visible\">\n          {arcs.map((a, i) => (\n            <motion.circle\n              key={a.label}\n              r=\"41\"\n              fill=\"none\"\n              stroke={hue(i)}\n              pathLength={1}\n              strokeDasharray={`${Math.max(0, a.share - 0.008)} 1`}\n              onPointerEnter={() => setOver(i)}\n              initial={{ strokeDashoffset: 0.2 - a.start, opacity: 0 }}\n              animate={{ strokeDashoffset: -a.start - 0.004, strokeWidth: over === i ? 17 : 13, opacity: over === null || over === i ? 1 : 0.35 }}\n              transition={spring}\n            />\n          ))}\n        </svg>\n        <div className=\"pointer-events-none absolute inset-0 grid place-items-center text-center\">\n          <span>\n            <span className=\"block text-2xl font-semibold tracking-tight tabular-nums\">{format(seen?.value ?? total)}</span>\n            <span className=\"block text-[13px] text-muted-foreground\">{seen ? `${Math.round((seen.value / total) * 100)}% ${seen.label.toLowerCase()}` : title}</span>\n          </span>\n        </div>\n      </div>\n      <ul className=\"m-0 flex min-w-36 list-none flex-col p-0\">\n        {arcs.map((a, i) => (\n          <li key={a.label}>\n            <button\n              type=\"button\"\n              onPointerEnter={() => setOver(i)}\n              onPointerLeave={() => setOver(null)}\n              onFocus={() => setOver(i)}\n              onBlur={() => setOver(null)}\n              className=\"flex h-9 w-full cursor-default items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-fg outline-none transition-colors hover:bg-accent focus-visible:bg-accent\"\n            >\n              <span className=\"size-2.5 rounded-[3px]\" style={{ background: hue(i) }} />\n              <span className=\"flex-1\">{a.label}</span>\n              <span className=\"pl-4 text-muted-foreground tabular-nums\">{Math.round(a.share * 100)}%</span>\n            </button>\n          </li>\n        ))}\n      </ul>\n      <Numbers caption={title} head={[\"\", title]} rows={parts.map((p) => [p.label, format(p.value)])} />\n    </figure>\n  );\n}\n"
+    }
+  ]
+}

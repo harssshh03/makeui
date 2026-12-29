@@ -3,108 +3,99 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * MakeUI unified design tokens
+ * MakeUI design tokens
  * Single source of truth: the .dark class on <html>.
+ * Depth comes from tone and soft shadow. Cards and controls are never outlined.
+ * --line is only for dividers and table rows.
  */
 :root {
   color-scheme: light;
 
-  --bg: #fafafa;
-  --surface: #f1f1f3;
-  --fg: #111113;
-  --body: #3a3a40;
-  --muted: #5c5c66;
-  --line: rgb(17 17 19 / 0.11);
-  --line-strong: rgb(17 17 19 / 0.22);
-  --dot: rgb(17 17 19 / 0.14);
+  /* ground: the page. tray: a quiet area on the page. bg: a card. surface: a fill inside a card. */
+  --ground: #fdfdfe;
+  --tray: #f4f4f6;
+  --bg: #ffffff;
+  --surface: #f6f6f8;
+  --fg: #1b1b1f;
+  --body: #55555e;
+  --muted: #686872;
+  --line: rgb(24 24 32 / 0.07);
+  --line-strong: rgb(24 24 32 / 0.14);
+  /* The logo colour. Only for things that are on, filled or focused. */
+  --brand: #6c70f1;
+  --brand-text: #4f52d9;
 
   --background: var(--bg);
   --foreground: var(--fg);
-  --accent: #e8e8ec;
+  --accent: rgb(24 24 32 / 0.055);
   --accent-foreground: var(--fg);
-  --ring: #2563eb;
+  --ring: #6c70f1;
   --border: var(--line);
-  --destructive: #dc2626;
-  --success: #16a34a;
+  --destructive: #d13438;
+  --success: #1a7f4b;
 
-  /* Single soft focus ring for keyboard users only */
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--ring) 32%, transparent);
+  --scroll-thumb: rgb(24 24 32 / 0.14);
+  --scroll-thumb-hover: rgb(24 24 32 / 0.32);
 
-  /* Tactile layered shadow tokens */
-  --shadow-tactile-primary:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.38),
-    inset 0 -2px 0 0 rgb(0 0 0 / 0.28),
-    0 1px 2px 0 rgb(30 58 138 / 0.4);
-  --shadow-tactile-primary-active:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.2),
-    inset 0 -1px 0 0 rgb(0 0 0 / 0.28);
+  /* Charts, in this order. Checked for colour-blind separation on both card colours. */
+  --chart-1: #6c70f1;
+  --chart-2: #e8720c;
+  --chart-3: #00a884;
 
-  --shadow-tactile-muted:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.7),
-    inset 0 -2px 0 0 rgb(0 0 0 / 0.1),
-    0 1px 2px 0 rgb(0 0 0 / 0.12);
-  --shadow-tactile-muted-active:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.45),
-    inset 0 -1px 0 0 rgb(0 0 0 / 0.12);
+  /* No ring and no glow. The thing in focus gets a quiet fill, a little of its own text colour. */
+  --focus-ring: inset 0 0 0 100vmax color-mix(in srgb, currentColor 13%, transparent);
 
-  --shadow-tactile-surface:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.85),
-    inset 0 -1px 0 0 rgb(0 0 0 / 0.06),
-    0 2px 6px -1px rgb(0 0 0 / 0.08),
-    0 1px 2px 0 rgb(0 0 0 / 0.05);
-
-  --shadow-tactile-raised:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.9),
-    inset 0 -2px 0 0 rgb(0 0 0 / 0.06),
-    0 10px 24px -8px rgb(0 0 0 / 0.14),
-    0 2px 4px 0 rgb(0 0 0 / 0.06);
+  /* primary and muted: buttons. surface: resting cards. raised: anything that floats. */
+  --shadow-tactile-primary: 0 1px 2px 0 rgb(24 24 32 / 0.16);
+  --shadow-tactile-primary-active: 0 0 0 0 rgb(24 24 32 / 0);
+  --shadow-tactile-muted: 0 0 0 0 rgb(24 24 32 / 0);
+  --shadow-tactile-muted-active: 0 0 0 0 rgb(24 24 32 / 0);
+  --shadow-tactile-surface: 0 1px 2px 0 rgb(24 24 32 / 0.05), 0 8px 20px -10px rgb(24 24 32 / 0.12);
+  --shadow-tactile-raised: 0 2px 6px -1px rgb(24 24 32 / 0.06), 0 20px 48px -14px rgb(24 24 32 / 0.22);
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg: #0c0c0e;
-  --surface: #17171b;
-  --fg: #f4f4f6;
-  --body: #c9c9d1;
-  --muted: #9898a6;
-  --line: rgb(255 255 255 / 0.12);
-  --line-strong: rgb(255 255 255 / 0.24);
-  --dot: rgb(255 255 255 / 0.14);
+  --ground: #0f0f11;
+  --tray: #161619;
+  --bg: #1e1e22;
+  --surface: #27272c;
+  --fg: #ededf0;
+  --body: #b0b0b9;
+  --muted: #92929d;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --brand: #7c80f5;
+  --brand-text: #abaefb;
 
   --background: var(--bg);
   --foreground: var(--fg);
-  --accent: #222228;
+  --accent: rgb(255 255 255 / 0.07);
   --accent-foreground: var(--fg);
-  --ring: #60a5fa;
+  --ring: #8d91f8;
   --border: var(--line);
-  --destructive: #ef4444;
-  --success: #22c55e;
+  --destructive: #f2777a;
+  --success: #57c98a;
 
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--ring) 38%, transparent);
+  --scroll-thumb: rgb(255 255 255 / 0.13);
+  --scroll-thumb-hover: rgb(255 255 255 / 0.3);
 
-  --shadow-tactile-muted:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.12),
-    inset 0 -2px 0 0 rgb(0 0 0 / 0.4),
-    0 1px 2px 0 rgb(0 0 0 / 0.4);
-  --shadow-tactile-muted-active:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.08),
-    inset 0 -1px 0 0 rgb(0 0 0 / 0.4);
+  --chart-1: #7c80f5;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
 
-  --shadow-tactile-surface:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.09),
-    inset 0 -1px 0 0 rgb(0 0 0 / 0.45),
-    0 2px 6px -1px rgb(0 0 0 / 0.45),
-    0 1px 2px 0 rgb(0 0 0 / 0.35);
 
-  --shadow-tactile-raised:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.11),
-    inset 0 -2px 0 0 rgb(0 0 0 / 0.5),
-    0 14px 32px -8px rgb(0 0 0 / 0.65),
-    0 2px 6px 0 rgb(0 0 0 / 0.4);
+  --shadow-tactile-primary: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-tactile-surface: 0 1px 2px 0 rgb(0 0 0 / 0.24);
+  --shadow-tactile-raised: 0 2px 6px -1px rgb(0 0 0 / 0.35), 0 24px 56px -14px rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
+  --color-ground: var(--ground);
+  --color-tray: var(--tray);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-fg: var(--fg);
@@ -122,10 +113,12 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-hand: var(--font-hand), "Caveat", cursive;
 
   --shadow-tactile-primary: var(--shadow-tactile-primary);
   --shadow-tactile-primary-active: var(--shadow-tactile-primary-active);
@@ -138,7 +131,11 @@
 @layer base {
   html {
     overflow-x: clip;
-    background-color: var(--bg);
+    /* Anchors and focused fields stop below the sticky header. */
+    scroll-padding-top: 5rem;
+    /* Pages with and without a scrollbar line up. */
+    scrollbar-gutter: stable;
+    background-color: var(--ground);
     color: var(--fg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -146,7 +143,7 @@
 
   body {
     overflow-x: clip;
-    background-color: var(--bg);
+    background-color: var(--ground);
     color: var(--fg);
     font-family: var(--font-sans);
   }
@@ -155,21 +152,64 @@
     border-color: var(--line);
   }
 
+  /*
+   * Scrollbars: a thin rounded thumb and nothing else. It darkens when you reach for it.
+   * Firefox has no ::-webkit-scrollbar, so it gets the standard properties.
+   */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-color: var(--scroll-thumb);
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 3px;
+    background-color: var(--scroll-thumb-hover);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
   a {
     text-decoration: none;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Selected text: a yellow highlighter, like the marker cloud. */
   ::selection {
-    background-color: rgb(37 99 235 / 0.2);
-    color: var(--fg);
+    background-color: #ffe98a;
+    color: #18181b;
   }
 
   .dark ::selection {
-    background-color: rgb(96 165 250 / 0.28);
-    color: #ffffff;
+    background-color: #6b5a14;
+    color: #fff8dc;
   }
 
-  /* Soft focus ring for keyboard users only — never harsh browser black outlines */
   :focus {
     outline: none;
   }
@@ -177,6 +217,12 @@
   :focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
+  }
+
+  /* Text fields show the cursor and a tinted fill instead. */
+  input:focus-visible,
+  textarea:focus-visible {
+    box-shadow: none;
   }
 }
 
@@ -193,19 +239,182 @@
   background-color: transparent !important;
 }
 
-/* Christmas seasonal visibility (controlled by .xmas class on <html>) */
-html:not(.xmas) .xmas-only {
-  display: none !important;
+/* Headlines: Geist at a medium weight, set tight. */
+@utility display {
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
-/* Decorative dotted band for the architectural page frame. */
-.dot-pattern {
-  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 10px 10px;
+@utility heading {
+  font-weight: 550;
+  letter-spacing: -0.022em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* A scroll area with no bar. The fade at an edge shows only while there is more past it. */
+@property --fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-edges {
+  0% {
+    --fade-top: 0px;
+    --fade-bottom: 3rem;
+  }
+  10%,
+  90% {
+    --fade-top: 3rem;
+    --fade-bottom: 3rem;
+  }
+  100% {
+    --fade-top: 3rem;
+    --fade-bottom: 0px;
+  }
+}
+
+@utility scroll-fade {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent
+  );
+  animation: fade-edges linear both;
+  animation-timeline: scroll(self);
+}
+
+/* The window from the logo: a round top on straight sides. */
+@utility arch {
+  border-radius: 999px 999px 1.5rem 1.5rem;
+}
+
+/* The logo waves when its link is hovered: left arch, right arch, then a glint. */
+.logo-hump {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .logo-hump {
+    animation: logo-hump 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .group:hover .logo-hump-r {
+    animation-delay: 90ms;
+  }
+
+  .group:hover .logo-glint {
+    animation: logo-glint 620ms cubic-bezier(0.77, 0, 0.175, 1) 120ms;
+  }
+}
+
+@keyframes logo-hump {
+  35% {
+    transform: scaleY(1.16);
+  }
+  70% {
+    transform: scaleY(0.95);
+  }
+}
+
+@keyframes logo-glint {
+  to {
+    transform: translateX(60px);
+  }
 }
 
 @keyframes makeui-shimmer {
   100% {
     transform: translateX(200%);
+  }
+}
+
+/* Landing headline and actions settle in once, in order. */
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: makeui-rise 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+
+@keyframes makeui-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Docs sidebar. The state sits on <html>, set before first paint, so it never flashes. */
+.docs-sidebar {
+  width: 14.5rem;
+  transition: width 360ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.docs-sidebar [data-wide] {
+  transition:
+    opacity 200ms ease,
+    visibility 200ms;
+}
+
+html[data-sidebar="closed"] .docs-sidebar {
+  width: 2.5rem;
+}
+
+html[data-sidebar="closed"] .docs-sidebar [data-wide] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-sidebar,
+  .docs-sidebar [data-wide] {
+    transition: none;
+  }
+}
+
+/* Windows open from the sill up, once, one after the other. */
+@utility window-open {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: window-open 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(180ms + var(--i, 0) * 90ms);
+  }
+}
+
+@keyframes window-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes arcade-voice {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes arcade-swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(4px);
   }
 }

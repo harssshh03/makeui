@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-race",
+  "type": "registry:ui",
+  "title": "Model race",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/model-race.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Btn, Panel, PanelHead, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface Racer {\n  id: string;\n  name: string;\n  /** What it has written so far. */\n  text: string;\n  /** How far it is, 0 to 1. */\n  share: number;\n  /** Time on the clock, in milliseconds. */\n  ms: number;\n}\n\nexport interface ModelRaceProps {\n  /** What all of them were asked. */\n  question: string;\n  racers: Racer[];\n  /** Somebody is still running. */\n  running: boolean;\n  /** Called by the button. */\n  onStart: () => void;\n  className?: string;\n}\n\nconst PLACES = [\"First\", \"Second\", \"Third\", \"Fourth\"];\n\n/** Same question, same start. Each lane fills while its model writes, and the first one home wins. */\nexport function ModelRace({ question, racers, running, onStart, className }: ModelRaceProps) {\n  const home = racers.filter((r) => r.share >= 1).sort((a, b) => a.ms - b.ms);\n  return (\n    <Panel data-slot=\"model-race\" className={className}>\n      <PanelHead title={question} note={running ? \"They are off\" : home.length ? `${home[0]!.name} was first` : \"Ready\"}>\n        <Btn onClick={onStart} disabled={running}>\n          {home.length && !running ? \"Again\" : \"Start\"}\n        </Btn>\n      </PanelHead>\n      <ul className=\"m-0 mt-4 flex list-none flex-col gap-4 p-0\">\n        {racers.map((r) => {\n          const place = home.indexOf(r);\n          return (\n            <li key={r.id}>\n              <span className=\"flex items-baseline justify-between\">\n                <span className=\"font-medium\">\n                  {r.name}{\" \"}\n                  <span className={cn(\"text-[13px] font-normal\", place === 0 ? \"text-brand-text\" : \"text-muted-foreground\")}>\n                    <Swap id={place}>{PLACES[place] ?? \"\"}</Swap>\n                  </span>\n                </span>\n                <span className=\"text-[13px] text-body tabular-nums\">{(r.ms / 1000).toFixed(1)} s</span>\n              </span>\n              <span role=\"progressbar\" aria-label={r.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.share * 100)} className=\"mt-2 block h-2.5 overflow-hidden rounded-full bg-accent\">\n                <span style={{ width: `${Math.min(1, r.share) * 100}%` }} className={cn(\"block h-full rounded-full transition-[width,background-color] duration-150 ease-linear\", place > 0 ? \"bg-[color-mix(in_srgb,var(--brand)_45%,var(--bg))]\" : \"bg-brand\")} />\n              </span>\n              <span className=\"mt-2 line-clamp-2 min-h-10 text-[13px] leading-5 text-body\">{r.text}</span>\n            </li>\n          );\n        })}\n      </ul>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

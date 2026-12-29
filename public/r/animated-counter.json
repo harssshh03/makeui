@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "animated-counter",
+  "type": "registry:ui",
+  "title": "Animated counter",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/animated-counter.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];\nconst SPRING = { type: \"spring\", stiffness: 260, damping: 28, mass: 0.8 } as const;\n\nexport interface AnimatedCounterProps {\n  value: number;\n  /** Any Intl.NumberFormat options: currency, percent, decimals. */\n  format?: Intl.NumberFormatOptions;\n  locale?: string;\n  className?: string;\n}\n\nfunction Digit({ digit, reduced }: { digit: number; reduced: boolean | null }) {\n  return (\n    <span className=\"relative block h-[1em] w-[1ch] overflow-hidden\">\n      <motion.span\n        initial={false}\n        animate={{ y: `${-digit * 10}%` }}\n        transition={reduced ? { duration: 0 } : SPRING}\n        className=\"absolute inset-x-0 top-0 flex flex-col\"\n      >\n        {DIGITS.map((n) => (\n          <span key={n} className=\"flex h-[1em] items-center justify-center leading-none\">\n            {n}\n          </span>\n        ))}\n      </motion.span>\n    </span>\n  );\n}\n\n/** A number whose digits roll like an odometer when it changes. */\nexport function AnimatedCounter({\n  value,\n  format,\n  locale = \"en-US\",\n  className,\n}: AnimatedCounterProps) {\n  const reduced = useReducedMotion();\n  const text = new Intl.NumberFormat(locale, format).format(value);\n  const chars = Array.from(text);\n\n  return (\n    <span\n      data-slot=\"animated-counter\"\n      className={cn(\"inline-flex items-center leading-none tabular-nums\", className)}\n    >\n      <span className=\"sr-only\">{text}</span>\n      <span aria-hidden=\"true\" className=\"inline-flex items-center\">\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          {chars.map((char, i) => {\n            // Count places from the right, so ones stay ones when a digit is added.\n            const key = `${chars.length - i}-${/\\d/.test(char) ? \"digit\" : char}`;\n            return (\n              <motion.span\n                key={key}\n                layout={reduced ? false : \"position\"}\n                initial={{ opacity: 0 }}\n                animate={{ opacity: 1 }}\n                exit={{ opacity: 0 }}\n                transition={reduced ? { duration: 0 } : SPRING}\n                className=\"block h-[1em] leading-none\"\n              >\n                {/\\d/.test(char) ? <Digit digit={Number(char)} reduced={reduced} /> : char}\n              </motion.span>\n            );\n          })}\n        </AnimatePresence>\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

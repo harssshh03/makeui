@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/switch.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as BaseSwitch } from \"@base-ui/react/switch\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SwitchProps\n  extends Omit<React.ComponentProps<typeof BaseSwitch.Root>, \"className\" | \"children\"> {\n  /** Text beside the switch. Clicking it toggles too. */\n  label?: React.ReactNode;\n  /** Smaller second line under the label. */\n  description?: React.ReactNode;\n  className?: string;\n}\n\n/** On/off switch. The thumb squashes toward its next side while pressed. */\nexport function Switch({ label, description, className, ...props }: SwitchProps) {\n  const control = (\n    <BaseSwitch.Root\n      data-slot=\"switch\"\n      className={cn(\n        \"group/switch relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border-0 bg-line-strong p-0.5 outline-none transition-colors duration-200\",\n        \"data-[checked]:bg-brand focus-visible:shadow-[var(--focus-ring)]\",\n        \"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50\",\n        !label && className,\n      )}\n      {...props}\n    >\n      <BaseSwitch.Thumb\n        className={cn(\n          \"block h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.18)]\",\n          \"origin-left transition-[translate,scale] duration-200 ease-[cubic-bezier(.23,1,.32,1)] data-[checked]:origin-right motion-reduce:transition-none\",\n          \"group-active/switch:scale-x-[1.18] data-[checked]:translate-x-4 motion-reduce:group-active/switch:scale-x-100\",\n        )}\n      />\n    </BaseSwitch.Root>\n  );\n\n  if (!label) return control;\n\n  return (\n    <label\n      className={cn(\n        \"inline-flex cursor-pointer items-center gap-3 text-sm font-medium text-fg select-none has-[[data-disabled]]:cursor-not-allowed\",\n        className,\n      )}\n    >\n      {control}\n      <span>\n        {label}\n        {description ? (\n          <span className=\"mt-0.5 block text-xs font-normal text-muted-foreground\">\n            {description}\n          </span>\n        ) : null}\n      </span>\n    </label>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-picker",
+  "type": "registry:ui",
+  "title": "Model picker",
+  "dependencies": [
+    "@base-ui/react",
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/model-picker.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Menu as BaseMenu } from \"@base-ui/react/menu\";\nimport { CaretDownIcon, CheckIcon, CurrencyDollarSimpleIcon, LightningIcon } from \"@phosphor-icons/react\";\n\nimport { popup, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PickableModel {\n  id: string;\n  name: string;\n  /** What it is good at, in a few words. */\n  good: string;\n  /** From 1 to 3. */\n  fast: 1 | 2 | 3;\n  /** From 1 to 3. */\n  price: 1 | 2 | 3;\n}\n\nexport interface ModelPickerProps {\n  models: PickableModel[];\n  /** Id of the model in use. */\n  value: string;\n  /** Called with the id of the new one. */\n  onValueChange: (id: string) => void;\n  className?: string;\n}\n\n/** Names mean little, so each one says what it is good at, how fast it is and what it costs. */\nexport function ModelPicker({ models, value, onValueChange, className }: ModelPickerProps) {\n  const now = models.find((m) => m.id === value);\n  return (\n    <BaseMenu.Root>\n      <BaseMenu.Trigger\n        data-slot=\"model-picker\"\n        aria-label={`Model: ${now?.name}`}\n        className={cn(\"flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-transparent px-3 text-sm font-medium text-fg outline-none transition-colors hover:bg-accent focus-visible:shadow-[var(--focus-ring)] data-[popup-open]:bg-accent\", className)}\n      >\n        <Swap id={value}>{now?.name}</Swap>\n        <CaretDownIcon weight=\"bold\" aria-hidden=\"true\" className=\"size-3 text-muted-foreground\" />\n      </BaseMenu.Trigger>\n      <BaseMenu.Portal>\n        <BaseMenu.Positioner align=\"start\" sideOffset={6} className=\"z-50\">\n          <BaseMenu.Popup className={cn(popup, \"w-78 max-w-[calc(100vw-1rem)]\")}>\n            <BaseMenu.RadioGroup value={value} onValueChange={(v) => onValueChange(v as string)}>\n              {models.map((m) => (\n                <BaseMenu.RadioItem key={m.id} value={m.id} closeOnClick className=\"flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 outline-none data-[highlighted]:bg-accent\">\n                  <span className=\"min-w-0 flex-1 leading-snug\">\n                    <span className=\"flex items-center gap-1.5 font-medium\">\n                      {m.name}\n                      <BaseMenu.RadioItemIndicator>\n                        <CheckIcon weight=\"bold\" className=\"size-3.5 text-brand\" />\n                      </BaseMenu.RadioItemIndicator>\n                    </span>\n                    <span className=\"block text-[13px] text-body\">{m.good}</span>\n                  </span>\n                  <span role=\"img\" aria-label={`Speed ${m.fast} of 3, price ${m.price} of 3`} className=\"flex flex-col items-end gap-1\">\n                    <span className=\"flex\">\n                      {[1, 2, 3].map((n) => (\n                        <LightningIcon key={n} weight=\"fill\" className={cn(\"size-3.5\", n <= m.fast ? \"text-fg\" : \"text-line-strong\")} />\n                      ))}\n                    </span>\n                    <span className=\"flex\">\n                      {[1, 2, 3].map((n) => (\n                        <CurrencyDollarSimpleIcon key={n} weight=\"bold\" className={cn(\"size-3.5\", n <= m.price ? \"text-fg\" : \"text-line-strong\")} />\n                      ))}\n                    </span>\n                  </span>\n                </BaseMenu.RadioItem>\n              ))}\n            </BaseMenu.RadioGroup>\n          </BaseMenu.Popup>\n        </BaseMenu.Positioner>\n      </BaseMenu.Portal>\n    </BaseMenu.Root>\n  );\n}\n"
+    }
+  ]
+}

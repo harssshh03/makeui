@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spoiler-dust",
+  "type": "registry:ui",
+  "title": "Spoiler dust",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/spoiler-dust.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SpoilerDustProps {\n  children: React.ReactNode;\n  /** Said to people who cannot see the dust. */\n  label?: string;\n  className?: string;\n}\n\n/** The dust flies away from where you pressed. Press again and it settles back. */\nexport function SpoilerDust({ children, label = \"Hidden. Press to read\", className }: SpoilerDustProps) {\n  const reduced = useReducedMotion();\n  const canvas = React.useRef<HTMLCanvasElement>(null);\n  const [open, setOpen] = React.useState(false);\n  const wind = React.useRef<{ x: number; y: number } | null>(null);\n\n  React.useEffect(() => {\n    const el = canvas.current;\n    const pen = el?.getContext(\"2d\");\n    if (!el || !pen) return;\n    const { clientWidth: w, clientHeight: h } = el;\n    const dpr = Math.min(2, devicePixelRatio);\n    el.width = w * dpr;\n    el.height = h * dpr;\n    pen.scale(dpr, dpr);\n    pen.fillStyle = getComputedStyle(el).color;\n    const from = open ? wind.current : null;\n    if (open && !from) return;\n    const dots = Array.from({ length: Math.min(1400, Math.round((w * h) / 9)) }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, life: Math.random() }));\n    if (from)\n      for (const d of dots) {\n        const [dx, dy] = [d.x - from.x, d.y - from.y];\n        const far = Math.hypot(dx, dy) || 1;\n        const push = 90 / (far + 24);\n        d.vx = (dx / far) * push + d.vx;\n        d.vy = (dy / far) * push - 0.3;\n      }\n    let frame = 0;\n    let gone = 0;\n    const draw = () => {\n      pen.clearRect(0, 0, w, h);\n      if (from) gone += 0.03;\n      for (const d of dots) {\n        d.x += d.vx;\n        d.y += d.vy;\n        if (!from) {\n          d.life += 0.012;\n          if (d.x < 0 || d.x > w || d.y < 0 || d.y > h || d.life > 1) {\n            d.x = Math.random() * w;\n            d.y = Math.random() * h;\n            d.life = 0;\n          }\n        }\n        pen.globalAlpha = Math.max(0, from ? 1 - gone : Math.sin(d.life * Math.PI));\n        pen.fillRect(d.x, d.y, 1.2, 1.2);\n      }\n      if (gone < 1 && !reduced) frame = requestAnimationFrame(draw);\n    };\n    draw();\n    return () => cancelAnimationFrame(frame);\n  }, [open, reduced]);\n\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"spoiler-dust\"\n      aria-expanded={open}\n      aria-label={open ? undefined : label}\n      onClick={(e) => {\n        const box = e.currentTarget.getBoundingClientRect();\n        wind.current = e.detail ? { x: e.clientX - box.left, y: e.clientY - box.top } : { x: box.width / 2, y: box.height / 2 };\n        setOpen(!open);\n      }}\n      className={cn(\"relative inline-block cursor-pointer rounded-lg border-0 bg-transparent px-1 py-0 text-left align-baseline [font:inherit] text-inherit outline-none transition-colors focus-visible:bg-brand/12\", className)}\n    >\n      <span aria-hidden={!open} className={cn(\"transition-[opacity,filter] duration-350\", open ? \"opacity-100\" : \"opacity-0 blur-[3px]\")}>\n        {children}\n      </span>\n      <canvas ref={canvas} aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 size-full text-body\" />\n    </button>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-field",
+  "type": "registry:ui",
+  "title": "Number field",
+  "dependencies": [
+    "@base-ui/react",
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/number-field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { NumberField as BaseNumberField } from \"@base-ui/react/number-field\";\nimport { motion, useAnimationControls, useReducedMotion } from \"motion/react\";\nimport { MinusIcon, PlusIcon } from \"@phosphor-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface NumberFieldProps {\n  value: number;\n  onValueChange: (value: number) => void;\n  min?: number;\n  max?: number;\n  step?: number;\n  /** Accessible name, e.g. \"Quantity\". */\n  label: string;\n  disabled?: boolean;\n  className?: string;\n}\n\nconst buttonClass =\n  \"inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-body outline-none transition-colors hover:bg-surface hover:text-fg active:bg-accent focus-visible:shadow-[var(--focus-ring)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-35\";\n\n/** Quantity field. Type, use the arrow keys, or hold a button to run. */\nexport function NumberField({\n  value,\n  onValueChange,\n  min = 0,\n  max = 99,\n  step = 1,\n  label,\n  disabled,\n  className,\n}: NumberFieldProps) {\n  const reduced = useReducedMotion();\n  const controls = useAnimationControls();\n  const previous = React.useRef(value);\n\n  React.useEffect(() => {\n    const direction = Math.sign(value - previous.current);\n    previous.current = value;\n    if (!direction || reduced) return;\n    controls.set({ y: direction * 9, opacity: 0.2 });\n    void controls.start({\n      y: 0,\n      opacity: 1,\n      transition: { type: \"spring\", stiffness: 560, damping: 26 },\n    });\n  }, [value, controls, reduced]);\n\n  return (\n    <BaseNumberField.Root\n      value={value}\n      onValueChange={(next) => {\n        if (next !== null) onValueChange(next);\n      }}\n      min={min}\n      max={max}\n      step={step}\n      disabled={disabled}\n      data-slot=\"number-field\"\n      className={cn(\"inline-flex data-[disabled]:opacity-50\", className)}\n    >\n      <BaseNumberField.Group className=\"inline-flex items-center overflow-hidden rounded-lg bg-bg shadow-[var(--shadow-tactile-surface)]\">\n        <BaseNumberField.Decrement aria-label={`Decrease ${label}`} className={buttonClass}>\n          <MinusIcon weight=\"bold\" className=\"size-3.5\" aria-hidden=\"true\" />\n        </BaseNumberField.Decrement>\n        <motion.div animate={controls} className=\"w-10\">\n          <BaseNumberField.Input\n            aria-label={label}\n            className=\"h-9 w-full border-0 bg-transparent text-center text-sm font-semibold text-fg tabular-nums outline-none focus-visible:shadow-none\"\n          />\n        </motion.div>\n        <BaseNumberField.Increment aria-label={`Increase ${label}`} className={buttonClass}>\n          <PlusIcon weight=\"bold\" className=\"size-3.5\" aria-hidden=\"true\" />\n        </BaseNumberField.Increment>\n      </BaseNumberField.Group>\n    </BaseNumberField.Root>\n  );\n}\n"
+    }
+  ]
+}

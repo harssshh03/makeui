@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wallet-stack",
+  "type": "registry:ui",
+  "title": "Wallet stack",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/wallet-stack.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { CheckIcon, ContactlessPaymentIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Spin, still, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface WalletCard {\n  id: string;\n  bank: string;\n  /** The last four digits. */\n  last: string;\n  kind: string;\n  /** Background of the card. Any CSS. */\n  color: string;\n}\n\nexport interface WalletStackProps {\n  cards: WalletCard[];\n  /** Such as “$42.10”. */\n  amount: string;\n  /** Resolves when the money has gone through. */\n  onPay: (id: string) => Promise<void>;\n  className?: string;\n}\n\nconst PEEK = 46;\nconst CARD = 176;\n\n/** Press a card and it slides out over the others, ready to pay. Press it again to put it back. */\nexport function WalletStack({ cards, amount, onPay, className }: WalletStackProps) {\n  const reduced = useReducedMotion();\n  const [out, setOut] = React.useState<string | null>(null);\n  const [state, setState] = React.useState<\"rest\" | \"busy\" | \"paid\">(\"rest\");\n  const spring = reduced ? still : ({ type: \"spring\", duration: 0.5, bounce: 0.18 } as const);\n  const rest = cards.filter((c) => c.id !== out);\n  const pay = async () => {\n    if (!out || state !== \"rest\") return;\n    setState(\"busy\");\n    await onPay(out);\n    setState(\"paid\");\n  };\n  return (\n    <div data-slot=\"wallet-stack\" className={cn(\"relative w-full max-w-80 text-sm text-fg\", className)} style={{ height: CARD + PEEK * (cards.length - 1) + 84 }}>\n      {cards.map((c, i) => {\n        const on = c.id === out;\n        const k = rest.indexOf(c);\n        const y = out === null ? i * PEEK : on ? 0 : CARD + 84 + k * 14;\n        return (\n          <motion.button\n            key={c.id}\n            type=\"button\"\n            aria-pressed={on}\n            aria-label={`${c.bank}, ${c.kind}, ends in ${c.last}`}\n            initial={false}\n            animate={{ y, scale: out !== null && !on ? 0.94 + k * 0.02 : 1 }}\n            whileHover={out === null && !reduced ? { y: y - 10 } : undefined}\n            transition={spring}\n            onClick={() => {\n              if (state === \"busy\") return;\n              setState(\"rest\");\n              setOut(on ? null : c.id);\n            }}\n            style={{ background: c.color, height: CARD, zIndex: on ? cards.length : i }}\n            className=\"absolute inset-x-0 top-0 flex cursor-pointer flex-col justify-between rounded-[22px] border-0 p-5 text-left text-white shadow-[0_-6px_18px_-10px_rgb(0_0_0/.35)] outline-none focus-visible:brightness-112\"\n          >\n            <span className=\"flex w-full items-center justify-between\">\n              <span className=\"text-[15px] font-semibold tracking-[-0.015em]\">{c.bank}</span>\n              <span className=\"text-[13px] text-white/85\">{c.kind}</span>\n            </span>\n            <span className=\"flex w-full items-end justify-between text-[15px] tabular-nums\">\n              <span>•••• {c.last}</span>\n              <ContactlessPaymentIcon weight=\"bold\" aria-hidden=\"true\" className=\"size-6\" />\n            </span>\n          </motion.button>\n        );\n      })}\n      <motion.div initial={false} animate={{ opacity: out ? 1 : 0, y: out ? CARD + 16 : CARD }} transition={spring} inert={!out} className=\"absolute inset-x-0 top-0\">\n        <Btn tone=\"solid\" onClick={pay} disabled={state === \"busy\"} className={cn(\"h-12 w-full rounded-2xl text-[15px] disabled:opacity-100\", state === \"paid\" && \"bg-[#1a7f4b] text-white hover:bg-[#1a7f4b]\")}>\n          <Swap id={state}>\n            {state === \"busy\" ? (\n              <Spin />\n            ) : state === \"paid\" ? (\n              <>\n                <CheckIcon weight=\"bold\" className=\"size-4\" /> Paid\n              </>\n            ) : (\n              `Pay ${amount}`\n            )}\n          </Swap>\n        </Btn>\n      </motion.div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -4,21 +4,21 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useRender } from "@base-ui/react/use-render";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, Loader2 } from "lucide-react";
+import { CheckIcon, CircleNotchIcon } from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-[background-color,color,opacity,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 outline-none select-none focus-visible:shadow-[var(--focus-ring)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-[var(--shadow-tactile-primary)] ring-1 ring-blue-800/70 hover:from-blue-500/90 hover:to-blue-700/90 active:translate-y-px active:shadow-[var(--shadow-tactile-primary-active)]",
+          "bg-fg text-bg shadow-[var(--shadow-tactile-primary)] hover:bg-fg/85 active:shadow-[var(--shadow-tactile-primary-active)]",
         muted:
-          "bg-gradient-to-b from-neutral-200 to-neutral-300 text-neutral-800 shadow-[var(--shadow-tactile-muted)] ring-1 ring-neutral-400/50 hover:from-neutral-200/80 hover:to-neutral-300/80 active:translate-y-px active:shadow-[var(--shadow-tactile-muted-active)] dark:from-neutral-700 dark:to-neutral-800 dark:text-neutral-100 dark:ring-white/10 dark:hover:from-neutral-700/80 dark:hover:to-neutral-800/80",
+          "bg-accent text-fg hover:bg-line-strong",
         outline:
-          "border border-line bg-bg text-fg shadow-[var(--shadow-tactile-surface)] hover:bg-surface active:translate-y-px",
+          "bg-bg text-fg shadow-[var(--shadow-tactile-surface)] hover:bg-surface",
         ghost: "text-body hover:bg-surface hover:text-fg",
       },
       size: {
@@ -71,7 +71,7 @@ function Button({
           transition={prefersReducedMotion ? { duration: 0.12 } : STATE_SPRING}
           className="inline-flex items-center justify-center gap-1.5"
         >
-          <Loader2
+          <CircleNotchIcon weight="bold"
             className={cn("size-4", prefersReducedMotion ? "" : "animate-spin")}
             aria-hidden="true"
           />
@@ -86,7 +86,7 @@ function Button({
           transition={prefersReducedMotion ? { duration: 0.12 } : STATE_SPRING}
           className="inline-flex items-center justify-center gap-1.5"
         >
-          <Check className="size-4" aria-hidden="true" />
+          <CheckIcon weight="bold" className="size-4" aria-hidden="true" />
           {!isIcon && (successText ?? children)}
         </motion.span>
       ) : (
@@ -109,7 +109,7 @@ function Button({
     success &&
       variant !== "outline" &&
       variant !== "ghost" &&
-      "from-emerald-500 to-emerald-700 text-white ring-emerald-800/70 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.38),inset_0_-2px_0_0_rgb(0_0_0/0.28),0_1px_2px_0_rgb(6_78_59/0.4)] hover:from-emerald-500/95 hover:to-emerald-700/95 dark:from-emerald-500 dark:to-emerald-700 dark:text-white dark:ring-emerald-400/30",
+      "bg-emerald-700 text-white hover:bg-emerald-700",
     success &&
       (variant === "outline" || variant === "ghost") &&
       "text-emerald-700 dark:text-emerald-400",

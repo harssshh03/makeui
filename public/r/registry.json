@@ -4,14 +4,456 @@
   "homepage": "https://makeui.xyz",
   "items": [
     {
+      "name": "kit",
+      "type": "registry:ui",
+      "title": "Kit",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/kit.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "action-button",
+      "type": "registry:ui",
+      "title": "Action button",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/action-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "action-morph",
+      "type": "registry:ui",
+      "title": "Action morph",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/action-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "action-swap",
+      "type": "registry:ui",
+      "title": "Action swap",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/action-swap.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "activity-heatmap",
+      "type": "registry:ui",
+      "title": "Activity heatmap",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/activity-heatmap.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "activity-rings",
+      "type": "registry:ui",
+      "title": "Activity rings",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/activity-rings.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-handoffs",
+      "type": "registry:ui",
+      "title": "Agent handoffs",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-handoffs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-counter",
+      "type": "registry:ui",
+      "title": "Animated counter",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/animated-counter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "announcement-bar",
+      "type": "registry:ui",
+      "title": "Announcement bar",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/announcement-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar group",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/avatar-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar-upload",
+      "type": "registry:ui",
+      "title": "Avatar upload",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/avatar-upload.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bar-chart",
+      "type": "registry:ui",
+      "title": "Bar chart",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bar-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "beeswarm",
+      "type": "registry:ui",
+      "title": "Beeswarm",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/beeswarm.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "billing-toggle",
+      "type": "registry:ui",
+      "title": "Billing toggle",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/animated-counter.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/billing-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "booking-pill",
+      "type": "registry:ui",
+      "title": "Booking pill",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/booking-pill.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bottom-sheet",
+      "type": "registry:ui",
+      "title": "Bottom sheet",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bottom-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "branch-graph",
+      "type": "registry:ui",
+      "title": "Branch graph",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/branch-graph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "brush-chart",
+      "type": "registry:ui",
+      "title": "Brush chart",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/brush-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
       "dependencies": [
-        "class-variance-authority",
         "@base-ui/react",
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react",
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
       ],
       "files": [
         {
@@ -21,122 +463,574 @@
       ]
     },
     {
-      "name": "command-k",
+      "name": "button-group",
       "type": "registry:ui",
-      "title": "Command K",
+      "title": "Button group",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card-stack",
+      "type": "registry:ui",
+      "title": "Card stack",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/card-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card-to-article",
+      "type": "registry:ui",
+      "title": "Card to article",
       "dependencies": [
         "@base-ui/react",
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/command-k.tsx",
+          "path": "components/ui/card-to-article.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "folder",
+      "name": "carousel",
       "type": "registry:ui",
-      "title": "Folder",
+      "title": "Carousel",
       "dependencies": [
-        "motion",
-        "class-variance-authority"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/folder.tsx",
+          "path": "components/ui/carousel.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "file-upload",
+      "name": "cart-fly",
       "type": "registry:ui",
-      "title": "File Upload",
+      "title": "Cart fly",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/file-upload.tsx",
+          "path": "components/ui/cart-fly.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "folding-accordion",
+      "name": "celebrate-button",
       "type": "registry:ui",
-      "title": "Folding Accordion",
+      "title": "Celebrate button",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/celebrate-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chat-thread",
+      "type": "registry:ui",
+      "title": "Chat thread",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/chat-thread.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
       "dependencies": [
         "@base-ui/react",
-        "motion",
-        "lucide-react"
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/folding-accordion.tsx",
+          "path": "components/ui/checkbox.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "side-nav",
+      "name": "chip-group",
       "type": "registry:ui",
-      "title": "Side Nav",
+      "title": "Chip group",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/side-nav.tsx",
+          "path": "components/ui/chip-group.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "navbar",
+      "name": "chord-diagram",
       "type": "registry:ui",
-      "title": "Navbar",
+      "title": "Chord diagram",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/chord-diagram.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/code-kit.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/navbar.tsx",
+          "path": "components/ui/code-block.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "dock",
+      "name": "code-magic-move",
       "type": "registry:ui",
-      "title": "Dock",
+      "title": "Code magic move",
       "dependencies": [
-        "motion",
-        "simple-icons"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/code-kit.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/dock.tsx",
+          "path": "components/ui/code-magic-move.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "drawer",
+      "name": "color-picker",
       "type": "registry:ui",
-      "title": "Drawer",
+      "title": "Color picker",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "confirm-morph",
+      "type": "registry:ui",
+      "title": "Confirm morph",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/confirm-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "confirm-popover",
+      "type": "registry:ui",
+      "title": "Confirm popover",
       "dependencies": [
         "@base-ui/react"
       ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
       "files": [
         {
-          "path": "components/ui/drawer.tsx",
+          "path": "components/ui/confirm-popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/dropdown-menu.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "control-center",
+      "type": "registry:ui",
+      "title": "Control center",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/control-center.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cookie-consent",
+      "type": "registry:ui",
+      "title": "Cookie consent",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cookie-consent.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy button",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "countdown",
+      "type": "registry:ui",
+      "title": "Countdown",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/countdown.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cover-flow",
+      "type": "registry:ui",
+      "title": "Cover flow",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cover-flow.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cursor-trail-draw",
+      "type": "registry:ui",
+      "title": "Cursor trail draw",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cursor-trail-draw.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-flow",
+      "type": "registry:ui",
+      "title": "Data flow",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/data-flow.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-grid",
+      "type": "registry:ui",
+      "title": "Data grid",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/data-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion",
+        "simple-icons"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "Date range picker",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/date-range-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-reel",
+      "type": "registry:ui",
+      "title": "Date reel",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/date-reel.tsx",
           "type": "registry:ui"
         }
       ]
@@ -144,11 +1038,15 @@
     {
       "name": "dialog",
       "type": "registry:ui",
-      "title": "Morph Dialog",
+      "title": "Dialog",
       "dependencies": [
         "@base-ui/react",
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
       ],
       "files": [
         {
@@ -158,30 +1056,1754 @@
       ]
     },
     {
-      "name": "tooltip",
+      "name": "dns-resolution",
       "type": "registry:ui",
-      "title": "Gliding Tooltip",
+      "title": "DNS resolution",
       "dependencies": [
+        "@phosphor-icons/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/tooltip.tsx",
+          "path": "components/ui/dns-resolution.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "prompt-box",
+      "name": "donut-chart",
       "type": "registry:ui",
-      "title": "Prompt Box",
+      "title": "Donut chart",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/prompt-box.tsx",
+          "path": "components/ui/donut-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dot-matrix-loader",
+      "type": "registry:ui",
+      "title": "Dot matrix loader",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dot-matrix-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "elastic-slider",
+      "type": "registry:ui",
+      "title": "Elastic slider",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/elastic-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji picker",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expandable-card",
+      "type": "registry:ui",
+      "title": "Expandable card",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/expandable-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expandable-text",
+      "type": "registry:ui",
+      "title": "Expandable text",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/expandable-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expanding-search",
+      "type": "registry:ui",
+      "title": "Expanding search",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/expanding-search.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "feedback-morph",
+      "type": "registry:ui",
+      "title": "Feedback morph",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/feedback-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-dropzone",
+      "type": "registry:ui",
+      "title": "File dropzone",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/file-dropzone.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-toolbar",
+      "type": "registry:ui",
+      "title": "Filter toolbar",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/filter-toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "floating-button-group",
+      "type": "registry:ui",
+      "title": "Floating button group",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/floating-button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "folder-stack",
+      "type": "registry:ui",
+      "title": "Folder stack",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/folder-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "form-field",
+      "type": "registry:ui",
+      "title": "Form field",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/form-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "funnel-chart",
+      "type": "registry:ui",
+      "title": "Funnel chart",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/funnel-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "gauge",
+      "type": "registry:ui",
+      "title": "Gauge",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/gauge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-magnifier",
+      "type": "registry:ui",
+      "title": "Glass magnifier",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glass-magnifier.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "gooey-menu",
+      "type": "registry:ui",
+      "title": "Gooey menu",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/gooey-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hold-to-confirm",
+      "type": "registry:ui",
+      "title": "Hold to confirm",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/hold-to-confirm.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "holo-card",
+      "type": "registry:ui",
+      "title": "Holo card",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/holo-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-morph",
+      "type": "registry:ui",
+      "title": "Icon morph",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/icon-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "image-compare",
+      "type": "registry:ui",
+      "title": "Image compare",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/image-compare.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "image-trail",
+      "type": "registry:ui",
+      "title": "Image trail",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/image-trail.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "in-view-title",
+      "type": "registry:ui",
+      "title": "In-view title",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/in-view-title.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "infinite-moodboard",
+      "type": "registry:ui",
+      "title": "Infinite moodboard",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/infinite-moodboard.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "title": "Inline edit",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/inline-edit.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input group",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "install-snippet",
+      "type": "registry:ui",
+      "title": "Install snippet",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "simple-icons"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/install-snippet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "json-viewer",
+      "type": "registry:ui",
+      "title": "JSON viewer",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/json-viewer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "keycap-keyboard",
+      "type": "registry:ui",
+      "title": "Keycap keyboard",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/keycap-keyboard.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lens-range",
+      "type": "registry:ui",
+      "title": "Lens range",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/lens-range.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "line-chart",
+      "type": "registry:ui",
+      "title": "Line chart",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/line-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "link-unfurl",
+      "type": "registry:ui",
+      "title": "Link unfurl",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/link-unfurl.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "liquid-tab-bar",
+      "type": "registry:ui",
+      "title": "Liquid tab bar",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/liquid-tab-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "live-visitors",
+      "type": "registry:ui",
+      "title": "Live visitors",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/live-visitors.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "mega-menu-morph",
+      "type": "registry:ui",
+      "title": "Mega menu morph",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/mega-menu-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "mention-input",
+      "type": "registry:ui",
+      "title": "Mention input",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/mention-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "metric-card",
+      "type": "registry:ui",
+      "title": "Metric card",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/metric-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "money-input",
+      "type": "registry:ui",
+      "title": "Money input",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/money-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "morph-loader",
+      "type": "registry:ui",
+      "title": "Morph loader",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/morph-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "morph-select",
+      "type": "registry:ui",
+      "title": "Morph select",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/morph-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "multi-select",
+      "type": "registry:ui",
+      "title": "Multi-select",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/multi-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "now-playing",
+      "type": "registry:ui",
+      "title": "Now playing",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/now-playing.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number field",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/number-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "observability-trace",
+      "type": "registry:ui",
+      "title": "Observability trace",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/observability-trace.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "onboarding-checklist",
+      "type": "registry:ui",
+      "title": "Onboarding checklist",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/onboarding-checklist.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "orbit-logos",
+      "type": "registry:ui",
+      "title": "Orbit logos",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/orbit-logos.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "orbit-menu",
+      "type": "registry:ui",
+      "title": "Orbit menu",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/orbit-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "password-field",
+      "type": "registry:ui",
+      "title": "Password field",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/password-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "password-strength",
+      "type": "registry:ui",
+      "title": "Password strength",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/password-strength.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "Phone input",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/phone-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "plan-matrix",
+      "type": "registry:ui",
+      "title": "Plan matrix",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/plan-matrix.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "presence-stack",
+      "type": "registry:ui",
+      "title": "Presence stack",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/presence-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prize-wheel",
+      "type": "registry:ui",
+      "title": "Prize wheel",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/prize-wheel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "product-gallery",
+      "type": "registry:ui",
+      "title": "Product gallery",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/product-gallery.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "promo-code",
+      "type": "registry:ui",
+      "title": "Promo code",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/animated-counter.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/promo-code.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "quantity-morph",
+      "type": "registry:ui",
+      "title": "Quantity morph",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/quantity-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "race-bar-chart",
+      "type": "registry:ui",
+      "title": "Race bar chart",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/race-bar-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radar-chart",
+      "type": "registry:ui",
+      "title": "Radar chart",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/radar-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-cards",
+      "type": "registry:ui",
+      "title": "Radio cards",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/radio-cards.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "range-histogram-slider",
+      "type": "registry:ui",
+      "title": "Range histogram slider",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/range-histogram-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/rating.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reactions",
+      "type": "registry:ui",
+      "title": "Reactions",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/reactions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "realtime-stream",
+      "type": "registry:ui",
+      "title": "Realtime stream",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/realtime-stream.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "referral-card",
+      "type": "registry:ui",
+      "title": "Referral card",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/referral-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reorderable-list",
+      "type": "registry:ui",
+      "title": "Reorderable list",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/reorderable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "Resizable panels",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/resizable-panels.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich text editor",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/rich-text-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ridgeline",
+      "type": "registry:ui",
+      "title": "Ridgeline",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ridgeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rise",
+      "type": "registry:ui",
+      "title": "Rise",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/rise.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ruler-slider",
+      "type": "registry:ui",
+      "title": "Ruler slider",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ruler-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sankey-flow",
+      "type": "registry:ui",
+      "title": "Sankey flow",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sankey-flow.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scrub-input",
+      "type": "registry:ui",
+      "title": "Scrub input",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/scrub-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "search-field",
+      "type": "registry:ui",
+      "title": "Search field",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/search-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "share-access",
+      "type": "registry:ui",
+      "title": "Share access",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/share-access.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "share-sheet",
+      "type": "registry:ui",
+      "title": "Share sheet",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/share-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet-stack",
+      "type": "registry:ui",
+      "title": "Sheet stack",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sheet-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "shortcut-recorder",
+      "type": "registry:ui",
+      "title": "Shortcut recorder",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/shortcut-recorder.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature pad",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/signature-pad.tsx",
           "type": "registry:ui"
         }
       ]
@@ -191,6 +2813,10 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
       "files": [
         {
           "path": "components/ui/skeleton.tsx",
@@ -199,76 +2825,2310 @@
       ]
     },
     {
-      "name": "otp-input",
+      "name": "skeleton-morph",
       "type": "registry:ui",
-      "title": "OTP Input",
+      "title": "Skeleton morph",
       "dependencies": [
-        "input-otp",
         "motion"
       ],
-      "files": [
-        {
-          "path": "components/ui/otp-input.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "password-input",
-      "type": "registry:ui",
-      "title": "Password Input",
-      "dependencies": [
-        "motion",
-        "lucide-react"
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
       ],
       "files": [
         {
-          "path": "components/ui/password-input.tsx",
+          "path": "components/ui/skeleton-morph.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "emoji-reaction",
+      "name": "slide-to-confirm",
       "type": "registry:ui",
-      "title": "Emoji Reaction",
+      "title": "Slide to confirm",
       "dependencies": [
-        "frimousse",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-to-confirm.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slope-chart",
+      "type": "registry:ui",
+      "title": "Slope chart",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slope-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slot-text",
+      "type": "registry:ui",
+      "title": "Slot text",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slot-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "social-proof-toast",
+      "type": "registry:ui",
+      "title": "Social proof toast",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/social-proof-toast.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-data-table",
+      "type": "registry:ui",
+      "title": "Sortable data table",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sortable-data-table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Sparkline",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sparkline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "split",
+      "type": "registry:ui",
+      "title": "Split",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/split.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "split-bar",
+      "type": "registry:ui",
+      "title": "Split bar",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/split-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "split-button",
+      "type": "registry:ui",
+      "title": "Split button",
+      "dependencies": [
         "@base-ui/react",
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/emoji-reaction.tsx",
+          "path": "components/ui/split-button.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "progress-bar",
+      "name": "spoiler-dust",
       "type": "registry:ui",
-      "title": "Progress Bar",
+      "title": "Spoiler dust",
       "dependencies": [
         "motion"
       ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
       "files": [
         {
-          "path": "components/ui/progress-bar.tsx",
+          "path": "components/ui/spoiler-dust.tsx",
           "type": "registry:ui"
         }
       ]
     },
     {
-      "name": "pull-cord-theme-toggle",
+      "name": "status-dot",
       "type": "registry:ui",
-      "title": "Pull Cord Theme Toggle",
-      "dependencies": [
-        "motion"
+      "title": "Status dot",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
       ],
       "files": [
         {
-          "path": "components/ui/pull-cord-theme-toggle.tsx",
+          "path": "components/ui/status-dot.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "streamgraph",
+      "type": "registry:ui",
+      "title": "Streamgraph",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/streamgraph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stretch-refresh",
+      "type": "registry:ui",
+      "title": "Stretch refresh",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stretch-refresh.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sunburst",
+      "type": "registry:ui",
+      "title": "Sunburst",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sunburst.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe actions",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/swipe-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table-of-contents-progress",
+      "type": "registry:ui",
+      "title": "Table of contents progress",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/table-of-contents-progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag input",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "team-switcher",
+      "type": "registry:ui",
+      "title": "Team switcher",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/team-switcher.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-morph",
+      "type": "registry:ui",
+      "title": "Text morph",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/text-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-reveal",
+      "type": "registry:ui",
+      "title": "Text reveal",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/text-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-shimmer",
+      "type": "registry:ui",
+      "title": "Text shimmer",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/text-shimmer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme-switcher",
+      "type": "registry:ui",
+      "title": "Theme switcher",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/theme-switcher.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/theme-toggle.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ticket-tear",
+      "type": "registry:ui",
+      "title": "Ticket tear",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ticket-tear.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-dial",
+      "type": "registry:ui",
+      "title": "Time dial",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/time-dial.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time picker",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toast.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:ui",
+      "title": "Toast stack",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toast-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle group",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree-table",
+      "type": "registry:ui",
+      "title": "Tree table",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tree-table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:ui",
+      "title": "Tree view",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tree-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "treemap",
+      "type": "registry:ui",
+      "title": "Treemap",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/treemap.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "trial-banner",
+      "type": "registry:ui",
+      "title": "Trial banner",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/trial-banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "typewriter-terminal",
+      "type": "registry:ui",
+      "title": "Typewriter terminal",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/typewriter-terminal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "undo-toast",
+      "type": "registry:ui",
+      "title": "Undo toast",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/undo-toast.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "upgrade-prompt",
+      "type": "registry:ui",
+      "title": "Upgrade prompt",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/upgrade-prompt.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:ui",
+      "title": "Usage meter",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/usage-meter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:ui",
+      "title": "User menu",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/user-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "voice-recorder",
+      "type": "registry:ui",
+      "title": "Voice recorder",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/voice-recorder.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "waffle-chart",
+      "type": "registry:ui",
+      "title": "Waffle chart",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/waffle-chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "wallet-stack",
+      "type": "registry:ui",
+      "title": "Wallet stack",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/wallet-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "wave-text",
+      "type": "registry:ui",
+      "title": "Wave text",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/wave-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "window-range",
+      "type": "registry:ui",
+      "title": "Window range",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/window-range.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "header",
+      "type": "registry:block",
+      "title": "Header",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/header.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "logo-cloud",
+      "type": "registry:block",
+      "title": "Logo cloud",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/logo-cloud.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expandable-features",
+      "type": "registry:block",
+      "title": "Expandable features",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/expandable-features.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "how-it-works",
+      "type": "registry:block",
+      "title": "How it works",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/how-it-works.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stats",
+      "type": "registry:block",
+      "title": "Stats",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stats.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "footer",
+      "type": "registry:block",
+      "title": "Footer",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/footer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "faqs",
+      "type": "registry:block",
+      "title": "Faqs",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/faqs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:block",
+      "title": "Description list",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/description-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "login-blocks",
+      "type": "registry:block",
+      "title": "Login blocks",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/login-blocks.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "contact",
+      "type": "registry:block",
+      "title": "Contact",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/contact.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hero-section",
+      "type": "registry:block",
+      "title": "Hero section",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/hero-section.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "features",
+      "type": "registry:block",
+      "title": "Features",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/features.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bento",
+      "type": "registry:block",
+      "title": "Bento",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bento.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "integrations",
+      "type": "registry:block",
+      "title": "Integrations",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/integrations.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "type": "registry:block",
+      "title": "Testimonials",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/testimonials.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pricing",
+      "type": "registry:block",
+      "title": "Pricing",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pricing.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "blog-blocks",
+      "type": "registry:block",
+      "title": "Blog blocks",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/blog-blocks.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "open-roles",
+      "type": "registry:block",
+      "title": "Open roles",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/open-roles.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sign-up",
+      "type": "registry:block",
+      "title": "Sign up",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sign-up.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "secondary-hero",
+      "type": "registry:block",
+      "title": "Secondary hero",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/secondary-hero.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "features-carousel",
+      "type": "registry:block",
+      "title": "Features carousel",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/features-carousel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-demo",
+      "type": "registry:block",
+      "title": "Code demo",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/code-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/code-demo.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "content",
+      "type": "registry:block",
+      "title": "Content",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/content.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "call-to-action",
+      "type": "registry:block",
+      "title": "Call to action",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/call-to-action.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "comparator",
+      "type": "registry:block",
+      "title": "Comparator",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/comparator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "team",
+      "type": "registry:block",
+      "title": "Team",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/team.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "investors",
+      "type": "registry:block",
+      "title": "Investors",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/investors.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "forgot-password",
+      "type": "registry:block",
+      "title": "Forgot password",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/forgot-password.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "crm-contacts",
+      "type": "registry:block",
+      "title": "CRM contacts",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/crm-contacts.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "docs-site",
+      "type": "registry:block",
+      "title": "Docs site",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/docs-site.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "gantt-timeline",
+      "type": "registry:block",
+      "title": "Gantt timeline",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/gantt-timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "help-center",
+      "type": "registry:block",
+      "title": "Help center",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/help-center.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inbox-triage",
+      "type": "registry:block",
+      "title": "Inbox triage",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/inbox-triage.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "invoice-studio",
+      "type": "registry:block",
+      "title": "Invoice studio",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/invoice-studio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kanban-board",
+      "type": "registry:block",
+      "title": "Kanban board",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/kanban-board.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "market-terminal",
+      "type": "registry:block",
+      "title": "Market terminal",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/market-terminal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "metrics-dashboard",
+      "type": "registry:block",
+      "title": "Metrics dashboard",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/metrics-dashboard.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "month-calendar",
+      "type": "registry:block",
+      "title": "Month calendar",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/month-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "product-listing",
+      "type": "registry:block",
+      "title": "Product listing",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/product-listing.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "project-board",
+      "type": "registry:block",
+      "title": "Project board",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/project-board.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "support-conversation",
+      "type": "registry:block",
+      "title": "Support conversation",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/support-conversation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "team-directory",
+      "type": "registry:block",
+      "title": "Team directory",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/team-directory.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "week-calendar",
+      "type": "registry:block",
+      "title": "Week calendar",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/week-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "account-health",
+      "type": "registry:ui",
+      "title": "Account health",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/sparkline.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/account-health.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-approvals",
+      "type": "registry:ui",
+      "title": "Agent approvals",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-approvals.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-console",
+      "type": "registry:ui",
+      "title": "Agent console",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-console.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-cursor",
+      "type": "registry:ui",
+      "title": "Agent cursor",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-cursor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-orchestrator",
+      "type": "registry:ui",
+      "title": "Agent orchestrator",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-orchestrator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-plan",
+      "type": "registry:ui",
+      "title": "Agent plan",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-plan.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-routines",
+      "type": "registry:ui",
+      "title": "Agent routines",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-routines.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-run",
+      "type": "registry:ui",
+      "title": "Agent run",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-run.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-status",
+      "type": "registry:ui",
+      "title": "Agent status",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-status.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-tasks",
+      "type": "registry:ui",
+      "title": "Agent tasks",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-tasks.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-timeline",
+      "type": "registry:ui",
+      "title": "Agent timeline",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/agent-timeline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-answer",
+      "type": "registry:ui",
+      "title": "AI answer",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-answer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-chat",
+      "type": "registry:ui",
+      "title": "AI chat",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-chat.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-command",
+      "type": "registry:ui",
+      "title": "AI command",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-composer",
+      "type": "registry:ui",
+      "title": "AI composer",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-composer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-feature-launch",
+      "type": "registry:ui",
+      "title": "AI feature launch",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-feature-launch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-inline-edit",
+      "type": "registry:ui",
+      "title": "AI inline edit",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-inline-edit.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-insight-card",
+      "type": "registry:ui",
+      "title": "AI insight card",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-insight-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-search-bar",
+      "type": "registry:ui",
+      "title": "AI search bar",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-search-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-side-panel",
+      "type": "registry:ui",
+      "title": "AI side panel",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-side-panel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-translate",
+      "type": "registry:ui",
+      "title": "AI translate",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-translate.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ai-workflow",
+      "type": "registry:ui",
+      "title": "AI workflow",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-workflow.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ask-your-data",
+      "type": "registry:ui",
+      "title": "Ask your data",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ask-your-data.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "call-insights",
+      "type": "registry:ui",
+      "title": "Call insights",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/call-insights.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-suggestion",
+      "type": "registry:ui",
+      "title": "Code suggestion",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/code-suggestion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "connector-setup",
+      "type": "registry:ui",
+      "title": "Connector setup",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/connector-setup.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-window",
+      "type": "registry:ui",
+      "title": "Context window",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/context-window.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dictation-button",
+      "type": "registry:ui",
+      "title": "Dictation button",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dictation-button.tsx",
           "type": "registry:ui"
         }
       ]
@@ -276,10 +5136,15 @@
     {
       "name": "document-extract",
       "type": "registry:ui",
-      "title": "Document Extract",
+      "title": "Document extraction",
       "dependencies": [
-        "motion",
-        "lucide-react"
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
@@ -289,22 +5154,471 @@
       ]
     },
     {
-      "name": "contribution-graph",
+      "name": "enrich-column",
       "type": "registry:ui",
-      "title": "Contribution Graph",
+      "title": "Enrich column",
       "dependencies": [
-        "react-activity-calendar"
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {
-          "path": "components/ui/contribution-graph.tsx",
+          "path": "components/ui/enrich-column.tsx",
           "type": "registry:ui"
-        },
-        {
-          "path": "lib/github.ts",
-          "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "eval-suite",
+      "type": "registry:ui",
+      "title": "Eval suite",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/eval-suite.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generation-stats",
+      "type": "registry:ui",
+      "title": "Generation stats",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/generation-stats.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "image-generation",
+      "type": "registry:ui",
+      "title": "Image generation",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/image-generation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "knowledge-base",
+      "type": "registry:ui",
+      "title": "Knowledge base",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/knowledge-base.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lead-scoring",
+      "type": "registry:ui",
+      "title": "Lead scoring",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/slider.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/lead-scoring.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "llm-cost-calculator",
+      "type": "registry:ui",
+      "title": "LLM cost calculator",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/slider.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/llm-cost-calculator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "mcp-servers",
+      "type": "registry:ui",
+      "title": "MCP servers",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/mcp-servers.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-arena",
+      "type": "registry:ui",
+      "title": "Model arena",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/model-arena.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-card",
+      "type": "registry:ui",
+      "title": "Model card",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/model-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-picker",
+      "type": "registry:ui",
+      "title": "Model picker",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/model-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-race",
+      "type": "registry:ui",
+      "title": "Model race",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/model-race.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pii-redaction",
+      "type": "registry:ui",
+      "title": "PII redaction",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pii-redaction.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-cache",
+      "type": "registry:ui",
+      "title": "Prompt cache",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/prompt-cache.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-studio",
+      "type": "registry:ui",
+      "title": "Prompt studio",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/prompt-studio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "provider-keys",
+      "type": "registry:ui",
+      "title": "Provider keys",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/provider-keys.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "provider-status",
+      "type": "registry:ui",
+      "title": "Provider status",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/provider-status.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "response-feedback",
+      "type": "registry:ui",
+      "title": "Response feedback",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/response-feedback.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "smart-scheduler",
+      "type": "registry:ui",
+      "title": "Smart scheduler",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/smart-scheduler.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "source-cards",
+      "type": "registry:ui",
+      "title": "Source cards",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/source-cards.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ticket-router",
+      "type": "registry:ui",
+      "title": "Ticket router",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ticket-router.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool call",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tool-call.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "training-run",
+      "type": "registry:ui",
+      "title": "Training run",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/chart-kit.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/training-run.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "voice-orb",
+      "type": "registry:ui",
+      "title": "Voice orb",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/voice-orb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "MakeUI Theme"
     }
   ]
 }

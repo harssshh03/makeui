@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timeline",
+  "type": "registry:ui",
+  "title": "Timeline",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/timeline.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TimelineEntry {\n  id: string;\n  date: string;\n  title: string;\n  text?: React.ReactNode;\n  /** Important ones get a bigger mark and bigger words. */\n  big?: boolean;\n  icon?: React.ReactNode;\n  /** Anything extra, such as a picture. */\n  extra?: React.ReactNode;\n}\n\nexport interface TimelineProps {\n  entries: TimelineEntry[];\n  className?: string;\n}\n\n/** The line is drawn between the marks, never through them. */\nexport function Timeline({ entries, className }: TimelineProps) {\n  const reduced = useReducedMotion();\n  return (\n    <ol data-slot=\"timeline\" className={cn(\"m-0 w-full list-none p-0 text-sm text-fg\", className)}>\n      {entries.map((e, i) => (\n        <motion.li\n          key={e.id}\n          initial={reduced ? false : { opacity: 0, y: 10 }}\n          whileInView={{ opacity: 1, y: 0 }}\n          viewport={{ once: true, amount: 0.4 }}\n          transition={{ duration: 0.35, delay: Math.min(i, 5) * 0.06, ease: [0.2, 0, 0, 1] }}\n          className=\"grid grid-cols-[2.25rem_1fr] gap-x-3\"\n        >\n          <span className=\"flex flex-col items-center\">\n            {e.big ? (\n              <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-brand/14 text-brand-text\">{e.icon}</span>\n            ) : (\n              <span className=\"my-1.5 size-2.5 shrink-0 rounded-full bg-line-strong\" />\n            )}\n            {i < entries.length - 1 ? <span className=\"my-1.5 w-0.5 flex-1 rounded-full bg-line\" /> : null}\n          </span>\n          <div className={cn(\"pb-7\", e.big && \"pt-0.5\")}>\n            <p className=\"m-0 flex flex-wrap items-baseline justify-between gap-x-3\">\n              <span className={cn(e.big ? \"text-base font-semibold tracking-[-0.01em]\" : \"font-medium text-body\")}>{e.title}</span>\n              <time className=\"text-xs text-muted-foreground tabular-nums\">{e.date}</time>\n            </p>\n            {e.text ? <p className=\"mt-1 mb-0 leading-relaxed text-pretty text-muted-foreground\">{e.text}</p> : null}\n            {e.extra ? <div className=\"mt-3\">{e.extra}</div> : null}\n          </div>\n        </motion.li>\n      ))}\n    </ol>\n  );\n}\n"
+    }
+  ]
+}

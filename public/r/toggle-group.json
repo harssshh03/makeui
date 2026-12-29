@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "type": "registry:ui",
+  "title": "Toggle group",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/toggle-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ToggleGroup as BaseToggleGroup } from \"@base-ui/react/toggle-group\";\nimport { Toggle as BaseToggle } from \"@base-ui/react/toggle\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ToggleOption {\n  value: string;\n  /** Said by screen readers and shown when there is no icon. */\n  label: string;\n  icon?: React.ReactNode;\n}\n\nexport interface ToggleGroupProps {\n  options: ToggleOption[];\n  /** Values that are pressed. */\n  value: string[];\n  onValueChange: (value: string[]) => void;\n  label: string;\n  /** Let several be pressed at once. */\n  multiple?: boolean;\n  className?: string;\n}\n\n/** Buttons that stay down. Neighbours that are both on join into one shape. */\nexport function ToggleGroup({ options, value, onValueChange, label, multiple = false, className }: ToggleGroupProps) {\n  const on = options.map((o) => value.includes(o.value));\n  return (\n    <BaseToggleGroup\n      data-slot=\"toggle-group\"\n      aria-label={label}\n      multiple={multiple}\n      value={value}\n      onValueChange={(next) => (multiple || next.length ? onValueChange(next) : undefined)}\n      className={cn(\"inline-flex rounded-2xl bg-bg p-1 text-sm shadow-[var(--shadow-tactile-surface)]\", className)}\n    >\n      {options.map((option, i) => (\n        <BaseToggle\n          key={option.value}\n          value={option.value}\n          aria-label={option.icon ? option.label : undefined}\n          className={cn(\n            \"grid h-10 min-w-10 cursor-pointer place-items-center border-0 px-2.5 font-medium outline-none transition-[background-color,color,border-radius] duration-200 ease-[cubic-bezier(.2,0,0,1)] focus-visible:bg-brand/14\",\n            on[i] ? \"bg-brand/14 text-brand-text\" : \"bg-transparent text-muted-foreground hover:text-fg\",\n          )}\n          style={{\n            borderTopLeftRadius: on[i] && on[i - 1] ? 0 : 12,\n            borderBottomLeftRadius: on[i] && on[i - 1] ? 0 : 12,\n            borderTopRightRadius: on[i] && on[i + 1] ? 0 : 12,\n            borderBottomRightRadius: on[i] && on[i + 1] ? 0 : 12,\n          }}\n        >\n          {option.icon ?? option.label}\n        </BaseToggle>\n      ))}\n    </BaseToggleGroup>\n  );\n}\n"
+    }
+  ]
+}

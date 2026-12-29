@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wave-text",
+  "type": "registry:ui",
+  "title": "Wave text",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/wave-text.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WaveTextProps {\n  children: string;\n  /** How high a letter rises, in pixels. */\n  height?: number;\n  /** How many letters rise together. */\n  reach?: number;\n  className?: string;\n}\n\n/** The letter under the pointer rises most and its neighbours follow. Slide a finger over it too. */\nexport function WaveText({ children, height = 16, reach = 1.8, className }: WaveTextProps) {\n  const reduced = useReducedMotion();\n  const [at, setAt] = React.useState<number | null>(null);\n  const letters = [...children];\n  return (\n    <span\n      data-slot=\"wave-text\"\n      aria-label={children}\n      role=\"text\"\n      onPointerMove={(e) => {\n        const box = e.currentTarget.getBoundingClientRect();\n        setAt(((e.clientX - box.left) / box.width) * letters.length - 0.5);\n      }}\n      onPointerLeave={() => setAt(null)}\n      className={cn(\"inline-flex cursor-default touch-pan-y py-5 text-4xl font-semibold tracking-[-0.03em] whitespace-pre text-fg select-none\", className)}\n    >\n      {letters.map((letter, i) => {\n        const lift = at === null || reduced ? 0 : Math.exp(-(((i - at) / reach) ** 2));\n        return (\n          <motion.span key={i} aria-hidden=\"true\" animate={{ y: -lift * height, color: lift > 0.45 ? \"var(--brand-text)\" : \"var(--fg)\" }} transition={{ type: \"spring\", stiffness: 420, damping: 24, mass: 0.6, color: { duration: 0.15 } }} className=\"inline-block\">\n            {letter}\n          </motion.span>\n        );\n      })}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

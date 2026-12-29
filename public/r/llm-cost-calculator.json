@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "llm-cost-calculator",
+  "type": "registry:ui",
+  "title": "LLM cost calculator",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/slider.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/llm-cost-calculator.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\n\nimport { Slider } from \"@/components/ui/slider\";\nimport { Panel, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PricedModel {\n  id: string;\n  name: string;\n  /** Dollars for a million tokens sent. */\n  input: number;\n  /** Dollars for a million tokens written. */\n  output: number;\n}\n\nexport interface LlmCostCalculatorProps {\n  /** Put your own prices in. They change often. */\n  models: PricedModel[];\n  /** Answers a day at the start. */\n  answers?: number;\n  /** Words sent with each question at the start. */\n  wordsIn?: number;\n  /** Words written back at the start. */\n  wordsOut?: number;\n  className?: string;\n}\n\nconst money = (n: number) => (n < 10 ? `$${n.toFixed(2)}` : `$${Math.round(n).toLocaleString(\"en-US\")}`);\n/* The sliders run on doublings, so both ten and a hundred thousand are easy to reach. */\nconst steps = (from: number, to: number) => {\n  const list: number[] = [];\n  for (let size = from; size <= to; size *= 10) for (const m of [1, 2, 5]) if (size * m <= to) list.push(size * m);\n  return list;\n};\nconst nearest = (list: number[], v: number) => list.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(list[best]! - v) ? i : best), 0);\nconst DAY = steps(10, 100000);\nconst WORDS = steps(10, 50000);\n\n/** Set how busy it will be. The bills sort themselves, cheapest on top. */\nexport function LlmCostCalculator({ models, answers = 1000, wordsIn = 1000, wordsOut = 200, className }: LlmCostCalculatorProps) {\n  const spring = useSettle();\n  const [a, setA] = React.useState(nearest(DAY, answers));\n  const [i, setI] = React.useState(nearest(WORDS, wordsIn));\n  const [o, setO] = React.useState(nearest(WORDS, wordsOut));\n  // A token is about three quarters of a word.\n  const bill = (m: PricedModel) => (DAY[a]! * 30 * ((WORDS[i]! / 0.75) * m.input + (WORDS[o]! / 0.75) * m.output)) / 1e6;\n  const sorted = [...models].sort((x, y) => bill(x) - bill(y));\n  const max = Math.max(...models.map(bill), 0.01);\n  const words = (list: number[]) => (v: number) => (list[v] ?? 0).toLocaleString(\"en-US\");\n  return (\n    <Panel data-slot=\"llm-cost-calculator\" className={className}>\n      <Slider label=\"Answers a day\" value={a} min={0} max={DAY.length - 1} onValueChange={setA} formatValue={words(DAY)} />\n      <div className=\"grid gap-x-6 sm:grid-cols-2\">\n        <Slider label=\"Words in\" value={i} min={0} max={WORDS.length - 1} onValueChange={setI} formatValue={words(WORDS)} />\n        <Slider label=\"Words out\" value={o} min={0} max={WORDS.length - 1} onValueChange={setO} formatValue={words(WORDS)} />\n      </div>\n      <ul aria-label=\"Cost each month\" className=\"m-0 mt-4 flex list-none flex-col gap-1.5 p-0\">\n        {sorted.map((m, n) => (\n          <motion.li key={m.id} layout=\"position\" transition={spring} className=\"relative isolate flex h-12 items-center justify-between overflow-hidden rounded-2xl bg-surface px-4\">\n            <motion.span aria-hidden=\"true\" initial={false} animate={{ width: `${(bill(m) / max) * 100}%` }} transition={spring} className={cn(\"absolute inset-y-0 left-0 -z-10 transition-colors\", n ? \"bg-line-strong\" : \"bg-brand/28\")} />\n            <span className=\"font-medium\">{m.name}</span>\n            <span className=\"tabular-nums\">\n              <b className=\"font-semibold\">{money(bill(m))}</b> <span className=\"text-[13px] text-body\">a month</span>\n            </span>\n          </motion.li>\n        ))}\n      </ul>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

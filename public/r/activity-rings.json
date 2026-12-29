@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-rings",
+  "type": "registry:ui",
+  "title": "Activity rings",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/chart-kit.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/activity-rings.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { hue } from \"@/components/ui/chart-kit\";\nimport { still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ActivityRing {\n  label: string;\n  /** How far you are. */\n  value: number;\n  goal: number;\n  unit: string;\n}\n\nexport interface ActivityRingsProps {\n  /** Up to three, the most important first. */\n  rings: ActivityRing[];\n  size?: number;\n  className?: string;\n}\n\n/** Past the goal the ring keeps going and laps itself, so a good day looks like one. */\nexport function ActivityRings({ rings, size = 176, className }: ActivityRingsProps) {\n  const reduced = useReducedMotion();\n  const [on, setOn] = React.useState<number | null>(null);\n  return (\n    <div data-slot=\"activity-rings\" className={cn(\"flex w-full flex-wrap items-center justify-center gap-x-7 gap-y-5 text-sm text-fg\", className)}>\n      <svg viewBox=\"-50 -50 100 100\" width={size} height={size} aria-hidden=\"true\" className=\"-rotate-90 overflow-visible\">\n        {rings.map((ring, i) => {\n          const r = 44 - i * 12.5;\n          const share = ring.value / ring.goal;\n          const spring = reduced ? still : ({ type: \"spring\", duration: 1.1, bounce: 0.12, delay: i * 0.08 } as const);\n          const dim = on !== null && on !== i;\n          return (\n            <motion.g key={ring.label} initial={false} animate={{ opacity: dim ? 0.3 : 1 }} transition={{ duration: 0.15 }} stroke={hue(i)} fill=\"none\" strokeWidth=\"10.500\">\n              <circle r={r} opacity=\"0.18\" />\n              <motion.circle r={r} strokeLinecap=\"round\" initial={{ pathLength: 0 }} animate={{ pathLength: Math.min(1, share) }} transition={spring} />\n              {share > 1 ? (\n                <>\n                  {/* A dark edge under the second lap, so its round end stays readable. */}\n                  <motion.circle r={r} stroke=\"rgb(0 0 0 / 0.3)\" strokeLinecap=\"round\" strokeWidth=\"13\" initial={{ pathLength: 0 }} animate={{ pathLength: Math.min(1, share - 1) }} transition={{ ...spring, delay: 0.7 }} style={{ filter: \"blur(1.500px)\" }} />\n                  <motion.circle r={r} strokeLinecap=\"round\" initial={{ pathLength: 0 }} animate={{ pathLength: Math.min(1, share - 1) }} transition={{ ...spring, delay: 0.7 }} />\n                </>\n              ) : null}\n            </motion.g>\n          );\n        })}\n      </svg>\n      <dl className=\"m-0 flex flex-col gap-1\">\n        {rings.map((ring, i) => (\n          <div key={ring.label} onPointerEnter={() => setOn(i)} onPointerLeave={() => setOn(null)} className=\"rounded-xl px-3 py-1.5 transition-colors hover:bg-accent\">\n            <dt className=\"flex items-center gap-2 text-[13px] text-muted-foreground\">\n              <span className=\"size-2.5 rounded-full\" style={{ background: hue(i) }} />\n              {ring.label}\n            </dt>\n            <dd className=\"m-0 text-lg leading-tight font-semibold tabular-nums\">\n              {ring.value}\n              <span className=\"text-sm font-normal text-muted-foreground\">\n                {\" \"}\n                of {ring.goal} {ring.unit}\n              </span>\n            </dd>\n          </div>\n        ))}\n      </dl>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

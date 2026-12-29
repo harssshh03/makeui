@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scrub-input",
+  "type": "registry:ui",
+  "title": "Scrub input",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/scrub-input.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ScrubInputProps {\n  label: string;\n  value: number;\n  onValueChange: (value: number) => void;\n  min?: number;\n  max?: number;\n  step?: number;\n  /** Shown after the number. */\n  unit?: string;\n  className?: string;\n}\n\n/** Drag sideways on the label to change it. Shift moves ten at a time, Alt a tenth. */\nexport function ScrubInput({ label, value, onValueChange, min = -Infinity, max = Infinity, step = 1, unit, className }: ScrubInputProps) {\n  const [draft, setDraft] = React.useState<string | null>(null);\n  const drag = React.useRef({ x: 0, sum: 0 });\n  const [held, setHeld] = React.useState(false);\n  const places = Math.max(String(step).split(\".\")[1]?.length ?? 0, 0);\n  const pace = (e: { shiftKey: boolean; altKey: boolean }) => (e.shiftKey ? 10 : e.altKey ? 0.1 : 1);\n  const set = (next: number) => onValueChange(Number(Math.min(max, Math.max(min, next)).toFixed(places + 1)));\n\n  return (\n    <label\n      data-slot=\"scrub-input\"\n      className={cn(\"flex h-9 items-center rounded-[10px] bg-accent text-[13px] text-fg transition-colors duration-150 has-[input:focus-visible]:bg-brand/10\", held && \"bg-brand/14\", className)}\n    >\n      <span\n        onPointerDown={(e) => {\n          e.currentTarget.setPointerCapture(e.pointerId);\n          drag.current = { x: e.clientX, sum: value };\n          setHeld(true);\n        }}\n        onPointerMove={(e) => {\n          if (!held) return;\n          drag.current.sum += ((e.clientX - drag.current.x) / 3) * step * pace(e);\n          drag.current.x = e.clientX;\n          set(Math.round(drag.current.sum / step) * step);\n        }}\n        onPointerUp={() => setHeld(false)}\n        onPointerCancel={() => setHeld(false)}\n        onClick={(e) => e.preventDefault()}\n        className={cn(\"flex h-full cursor-ew-resize touch-none items-center pr-2 pl-3 transition-colors select-none\", held ? \"text-brand-text\" : \"text-muted-foreground hover:text-fg\")}\n      >\n        {label}\n      </span>\n      <input\n        inputMode=\"decimal\"\n        aria-label={label}\n        value={draft ?? String(value)}\n        onFocus={(e) => e.currentTarget.select()}\n        onChange={(e) => setDraft(e.target.value)}\n        onBlur={() => {\n          const next = Number(draft?.replace(\",\", \".\"));\n          if (draft !== null && draft.trim() && !Number.isNaN(next)) set(next);\n          setDraft(null);\n        }}\n        onKeyDown={(e) => {\n          if (e.key === \"Enter\") e.currentTarget.blur();\n          const by = { ArrowUp: 1, ArrowDown: -1 }[e.key];\n          if (!by) return;\n          e.preventDefault();\n          setDraft(null);\n          set(value + by * step * pace(e));\n        }}\n        className=\"h-full w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-right text-base tabular-nums outline-none sm:text-[13px]\"\n      />\n      <span className=\"w-7 pl-1 text-muted-foreground\">{unit}</span>\n    </label>\n  );\n}\n"
+    }
+  ]
+}

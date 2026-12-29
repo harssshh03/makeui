@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/kbd.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface KbdProps {\n  /** Keys joined by a plus, such as “mod+shift+K”. “mod” is Command on a Mac and Ctrl elsewhere. */\n  keys: string;\n  /** Sink when the real keys go down. */\n  live?: boolean;\n  className?: string;\n}\n\nconst isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);\nconst never = () => () => {};\nconst SIGNS: Record<string, [mac: string, other: string, said: string]> = {\n  mod: [\"⌘\", \"Ctrl\", \"Command or Control\"],\n  shift: [\"⇧\", \"Shift\", \"Shift\"],\n  alt: [\"⌥\", \"Alt\", \"Alt\"],\n  enter: [\"↵\", \"Enter\", \"Enter\"],\n  esc: [\"Esc\", \"Esc\", \"Escape\"],\n  up: [\"↑\", \"↑\", \"Up\"],\n  down: [\"↓\", \"↓\", \"Down\"],\n  left: [\"←\", \"←\", \"Left\"],\n  right: [\"→\", \"→\", \"Right\"],\n};\n\n/** Tells Mac and Windows apart, and sinks together with the real key. */\nexport function Kbd({ keys, live = true, className }: KbdProps) {\n  const mac = React.useSyncExternalStore(never, isMac, () => true);\n  const [down, setDown] = React.useState<string[]>([]);\n  const list = keys.split(\"+\").map((k) => k.trim().toLowerCase());\n  React.useEffect(() => {\n    if (!live) return;\n    const name = (e: KeyboardEvent) => ({ Meta: \"mod\", Control: \"mod\", Shift: \"shift\", Alt: \"alt\", Enter: \"enter\", Escape: \"esc\", ArrowUp: \"up\", ArrowDown: \"down\", ArrowLeft: \"left\", ArrowRight: \"right\" })[e.key] ?? e.key.toLowerCase();\n    const press = (e: KeyboardEvent) => setDown((d) => (d.includes(name(e)) ? d : [...d, name(e)]));\n    // A Mac never tells you a letter went up while Command is held, so letting go of Command clears all.\n    const lift = (e: KeyboardEvent) => setDown((d) => (name(e) === \"mod\" ? [] : d.filter((k) => k !== name(e))));\n    const clear = () => setDown([]);\n    addEventListener(\"keydown\", press);\n    addEventListener(\"keyup\", lift);\n    addEventListener(\"blur\", clear);\n    return () => {\n      removeEventListener(\"keydown\", press);\n      removeEventListener(\"keyup\", lift);\n      removeEventListener(\"blur\", clear);\n    };\n  }, [live]);\n  return (\n    <kbd data-slot=\"kbd\" aria-label={list.map((k) => SIGNS[k]?.[2] ?? k.toUpperCase()).join(\" \")} className={cn(\"inline-flex gap-1 font-sans\", className)}>\n      {list.map((k) => {\n        const on = down.includes(k);\n        return (\n          <span\n            key={k}\n            aria-hidden=\"true\"\n            className={cn(\n              \"inline-grid h-6 min-w-6 place-items-center rounded-[7px] px-1.5 text-xs font-medium transition-[translate,box-shadow,background-color,color] duration-100\",\n              on ? \"translate-y-0.5 bg-brand/18 text-brand-text shadow-none\" : \"bg-surface text-body shadow-[0_2px_0_var(--line-strong)]\",\n            )}\n          >\n            {SIGNS[k]?.[mac ? 0 : 1] ?? k.toUpperCase()}\n          </span>\n        );\n      })}\n    </kbd>\n  );\n}\n"
+    }
+  ]
+}

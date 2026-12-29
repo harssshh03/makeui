@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "orbit-logos",
+  "type": "registry:ui",
+  "title": "Orbit logos",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/orbit-logos.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface OrbitLogosProps {\n  /** The thing in the middle. */\n  center: React.ReactNode;\n  /** The first ones go on the inner path, the rest further out. */\n  logos: { name: string; mark: React.ReactNode }[];\n  /** How many fit on the inner path. */\n  inner?: number;\n  /** Seconds for one trip around the inside. The outside takes longer. */\n  seconds?: number;\n  className?: string;\n}\n\n/** Two paths turning against each other. Point at it and everything waits for you. */\nexport function OrbitLogos({ center, logos, inner = 3, seconds = 26, className }: OrbitLogosProps) {\n  const paths = [\n    { list: logos.slice(0, inner), at: 29, back: false, time: seconds },\n    { list: logos.slice(inner), at: 45, back: true, time: seconds * 1.6 },\n  ];\n  return (\n    <div data-slot=\"orbit-logos\" className={cn(\"group/orbit relative aspect-square w-full max-w-88 overflow-clip [overflow-clip-margin:24px]\", className)}>\n      <style href=\"orbit-logos\" precedence=\"low\">\n        {\"@keyframes orbit-logos{from{rotate:0deg}to{rotate:360deg}}\"}\n      </style>\n      <span aria-hidden=\"true\" className=\"absolute inset-[5%] rounded-full bg-fg/[0.03]\" />\n      <span aria-hidden=\"true\" className=\"absolute inset-[21%] rounded-full bg-fg/[0.04]\" />\n      {paths.map(({ list, at, back, time }) => {\n        const turn = (reverse: boolean) => ({ animation: `orbit-logos ${time}s linear infinite ${reverse ? \"reverse\" : \"normal\"}` });\n        const still = \"group-hover/orbit:[animation-play-state:paused]! motion-reduce:animate-none!\";\n        return (\n          <ul key={at} style={turn(back)} className={cn(\"absolute inset-0 m-0 list-none p-0\", still)}>\n            {list.map((logo, i) => {\n              const angle = (i / list.length) * Math.PI * 2 + (back ? 0.5 : -0.6);\n              return (\n                <li key={logo.name} style={{ left: `${(50 + Math.cos(angle) * at).toFixed(3)}%`, top: `${(50 + Math.sin(angle) * at).toFixed(3)}%` }} className=\"absolute -translate-1/2\">\n                  {/* Turns the other way at the same speed, so every logo stays upright. */}\n                  <span style={turn(!back)} title={logo.name} className={cn(\"grid size-12 place-items-center rounded-2xl bg-bg text-fg shadow-[var(--shadow-tactile-surface)] [&_svg]:size-5.5\", still)}>\n                    <span className=\"sr-only\">{logo.name}</span>\n                    {logo.mark}\n                  </span>\n                </li>\n              );\n            })}\n          </ul>\n        );\n      })}\n      <span className=\"absolute top-1/2 left-1/2 grid -translate-1/2 place-items-center\">{center}</span>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lens-range",
+  "type": "registry:ui",
+  "title": "Lens range",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/lens-range.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LensRangeProps {\n  /** The values to pass the lens over, in order. */\n  values: number[];\n  /** Position of the chosen value in the list. */\n  index: number;\n  onIndexChange: (index: number) => void;\n  label: string;\n  /** Turns a value into words. */\n  format?: (value: number) => string;\n  className?: string;\n}\n\n/** The value under the lens is big, its neighbours a little less, and the rest stay out of the way. */\nexport function LensRange({ values, index, onIndexChange, label, format = String, className }: LensRangeProps) {\n  const reduced = useReducedMotion();\n  const spot = useSpring(index, { stiffness: 420, damping: 38 });\n  const [held, setHeld] = React.useState(false);\n  React.useEffect(() => {\n    if (reduced) spot.jump(index);\n    else spot.set(index);\n  }, [index, reduced, spot]);\n\n  const seek = (e: React.PointerEvent<HTMLElement>) => {\n    const box = e.currentTarget.getBoundingClientRect();\n    const share = (e.clientX - box.left) / box.width;\n    onIndexChange(Math.min(values.length - 1, Math.max(0, Math.round(share * (values.length - 1)))));\n  };\n\n  return (\n    <div\n      role=\"slider\"\n      tabIndex={0}\n      data-slot=\"lens-range\"\n      aria-label={label}\n      aria-valuemin={values[0]}\n      aria-valuemax={values.at(-1)}\n      aria-valuenow={values[index]}\n      aria-valuetext={format(values[index] ?? 0)}\n      onPointerDown={(e) => {\n        e.currentTarget.setPointerCapture(e.pointerId);\n        setHeld(true);\n        seek(e);\n      }}\n      onPointerMove={(e) => held && seek(e)}\n      onPointerUp={() => setHeld(false)}\n      onPointerCancel={() => setHeld(false)}\n      onKeyDown={(e) => {\n        const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];\n        const to = e.key === \"Home\" ? 0 : e.key === \"End\" ? values.length - 1 : by ? index + by : undefined;\n        if (to === undefined) return;\n        e.preventDefault();\n        onIndexChange(Math.min(values.length - 1, Math.max(0, to)));\n      }}\n      className={cn(\"relative h-24 w-full cursor-ew-resize touch-none rounded-3xl text-fg outline-none select-none focus-visible:shadow-[var(--focus-ring)]\", className)}\n    >\n      {values.map((value, i) => (\n        <Step key={value} at={i} spot={spot} share={i / (values.length - 1)}>\n          {format(value)}\n        </Step>\n      ))}\n    </div>\n  );\n}\n\nfunction Step({ at, spot, share, children }: { at: number; spot: MotionValue<number>; share: number; children: React.ReactNode }) {\n  const near = useTransform(spot, (s) => Math.exp(-((s - at) ** 2) / 1.6));\n  const height = useTransform(near, (n) => 10 + n * 26);\n  const scale = useTransform(near, (n) => 0.5 + n * 0.75);\n  const words = useTransform(near, (n) => Math.max(0, (n - 0.15) / 0.85));\n  const tone = useTransform(near, (n) => 0.28 + n * 0.72);\n  const push = useTransform(spot, (s) => {\n    const d = at - s;\n    return Math.sign(d) * 22 * (1 - Math.exp(-Math.abs(d))) * Math.exp(-Math.abs(d) / 5);\n  });\n  return (\n    <motion.span className=\"absolute bottom-3 flex w-0 flex-col items-center gap-2\" style={{ left: `${4 + share * 92}%`, x: push }}>\n      <motion.span className=\"origin-bottom text-2xl leading-none font-semibold tracking-tight whitespace-nowrap tabular-nums\" style={{ scale, opacity: words }}>\n        {children}\n      </motion.span>\n      <motion.span className=\"w-0.75 rounded-full bg-fg\" style={{ height, opacity: tone }} />\n    </motion.span>\n  );\n}\n"
+    }
+  ]
+}

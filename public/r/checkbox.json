@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "dependencies": [
+    "@base-ui/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/checkbox.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Checkbox as BaseCheckbox } from \"@base-ui/react/checkbox\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface CheckboxProps {\n  checked: boolean;\n  onCheckedChange: (checked: boolean) => void;\n  /** Some of the things below it are on. Shows a dash. */\n  mixed?: boolean;\n  /** Words next to the box. */\n  children?: React.ReactNode;\n  /** A second, quieter line. */\n  note?: React.ReactNode;\n  disabled?: boolean;\n  className?: string;\n}\n\n/** The tick is drawn in one stroke, and turns into a dash when only some are chosen. */\nexport function Checkbox({ checked, onCheckedChange, mixed = false, children, note, disabled, className }: CheckboxProps) {\n  const reduced = useReducedMotion();\n  const on = checked || mixed;\n  return (\n    <label data-slot=\"checkbox\" className={cn(\"group flex cursor-pointer items-start gap-3 text-left text-sm text-fg select-none has-disabled:cursor-not-allowed has-disabled:opacity-50\", className)}>\n      <BaseCheckbox.Root\n        checked={checked}\n        indeterminate={mixed}\n        disabled={disabled}\n        onCheckedChange={(next) => onCheckedChange(next)}\n        className={cn(\n          \"relative grid size-5.5 shrink-0 cursor-[inherit] place-items-center rounded-[7px] border-0 p-0 outline-none transition-[background-color,scale] duration-150 ease-out after:absolute after:-inset-2 focus-visible:shadow-[var(--focus-ring)] group-active:scale-90 motion-reduce:group-active:scale-100\",\n          on ? \"bg-brand\" : \"bg-line-strong group-hover:bg-fg/20\",\n        )}\n      >\n        <svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"white\" strokeWidth=\"2.2\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\" className=\"size-4\">\n          <motion.path\n            initial={false}\n            animate={{ d: mixed ? \"M3.5 8L8 8L12.500 8\" : \"M3.5 8.500L6.700 11.500L12.500 5\", pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}\n            transition={reduced ? still : { duration: 0.22, ease: [0.2, 0, 0, 1], opacity: { duration: 0.08 } }}\n          />\n        </svg>\n      </BaseCheckbox.Root>\n      {children ? (\n        <span className=\"flex flex-col pt-0.5 leading-snug\">\n          <span className=\"font-medium\">{children}</span>\n          {note ? <span className=\"text-[13px] text-muted-foreground\">{note}</span> : null}\n        </span>\n      ) : null}\n    </label>\n  );\n}\n"
+    }
+  ]
+}

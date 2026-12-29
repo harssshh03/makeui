@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "expandable-text",
+  "type": "registry:ui",
+  "title": "Expandable text",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/expandable-text.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { CaretDownIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ExpandableTextProps {\n  children: React.ReactNode;\n  /** Lines to show while it is closed. */\n  lines?: number;\n  className?: string;\n}\n\n/** The button is only there when something is really hidden. */\nexport function ExpandableText({ children, lines = 3, className }: ExpandableTextProps) {\n  const spring = useSettle();\n  const id = React.useId();\n  const inner = React.useRef<HTMLDivElement>(null);\n  const [open, setOpen] = React.useState(false);\n  const [size, setSize] = React.useState<{ all: number; few: number } | null>(null);\n  React.useLayoutEffect(() => {\n    const el = inner.current;\n    if (!el) return;\n    const measure = () => setSize({ all: el.scrollHeight, few: Math.round(Number.parseFloat(getComputedStyle(el).lineHeight) * lines) });\n    measure();\n    const watch = new ResizeObserver(measure);\n    watch.observe(el);\n    return () => watch.disconnect();\n  }, [lines]);\n  const long = size !== null && size.all > size.few + 4;\n  return (\n    <div data-slot=\"expandable-text\" className={cn(\"w-full text-[15px] leading-relaxed text-body\", className)}>\n      <motion.div\n        id={id}\n        initial={false}\n        animate={{ height: size ? (open || !long ? size.all : size.few) : \"auto\" }}\n        transition={spring}\n        className=\"overflow-hidden\"\n        style={{ maskImage: long && !open ? \"linear-gradient(black 40%, transparent)\" : undefined }}\n      >\n        <div ref={inner} className=\"text-pretty\">\n          {children}\n        </div>\n      </motion.div>\n      {long ? (\n        <Btn tone=\"quiet\" size=\"sm\" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className=\"mt-1.5 -ml-2.5 text-fg\">\n          {open ? \"Show less\" : \"Read on\"}\n          <CaretDownIcon weight=\"bold\" className={cn(\"size-3 transition-transform duration-200\", open && \"rotate-180\")} />\n        </Btn>\n      ) : null}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -11,8 +11,8 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "relative overflow-hidden rounded-md bg-surface ring-1 ring-inset ring-line/60",
-        "before:absolute before:inset-0 before:-translate-x-full before:bg-gradient-to-r before:from-transparent before:via-fg/10 before:to-transparent motion-safe:before:animate-[makeui-shimmer_1.4s_ease-in-out_infinite]",
+        "relative overflow-hidden rounded-md bg-accent",
+        "before:absolute before:inset-0 before:-translate-x-full before:bg-gradient-to-r before:from-transparent before:via-bg/60 before:to-transparent motion-safe:before:animate-[makeui-shimmer_1.4s_ease-in-out_infinite]",
         className,
       )}
       {...props}
@@ -26,7 +26,7 @@ export function SkeletonCard({ className }: { className?: string }) {
       role="status"
       aria-label="Loading card"
       className={cn(
-        "rounded-xl border border-line bg-bg p-4 shadow-[var(--shadow-tactile-surface)]",
+        "rounded-xl bg-bg p-4 shadow-[var(--shadow-tactile-surface)]",
         className,
       )}
     >
@@ -62,7 +62,7 @@ export function SkeletonList({
       role="status"
       aria-label="Loading list"
       className={cn(
-        "divide-y divide-dashed divide-line rounded-xl border border-line bg-bg shadow-[var(--shadow-tactile-surface)]",
+        "divide-y divide-line rounded-xl bg-bg shadow-[var(--shadow-tactile-surface)]",
         className,
       )}
     >

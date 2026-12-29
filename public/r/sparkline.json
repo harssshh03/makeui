@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline",
+  "type": "registry:ui",
+  "title": "Sparkline",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/chart-kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/sparkline.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { curve } from \"@/components/ui/chart-kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SparklineProps extends Omit<React.ComponentProps<\"svg\">, \"values\" | \"fill\"> {\n  values: number[];\n  /** What it shows, for screen readers. */\n  label: string;\n  /** Draws a tint under the line. */\n  fill?: boolean;\n  /** Colours it by where it ended up. */\n  trend?: boolean;\n}\n\n/** Sits in a sentence or a table row. Takes the height of the text unless you say otherwise. */\nexport function Sparkline({ values, label, fill = false, trend = false, className, ...props }: SparklineProps) {\n  const reduced = useReducedMotion();\n  const id = React.useId();\n  const low = Math.min(...values);\n  const span = Math.max(...values) - low || 1;\n  const points = values.map((v, i) => [2 + (i / Math.max(1, values.length - 1)) * 92, 3 + (1 - (v - low) / span) * 18] as const);\n  const d = curve(points);\n  const end = points.at(-1) ?? [0, 0];\n  const up = (values.at(-1) ?? 0) >= (values[0] ?? 0);\n  return (\n    <svg\n      viewBox=\"0 0 100 24\"\n      role=\"img\"\n      aria-label={`${label}, from ${values[0]} to ${values.at(-1)}`}\n      data-slot=\"sparkline\"\n      className={cn(\"inline-block h-[1.4em] w-[5.8em] overflow-visible align-[-0.35em]\", trend ? (up ? \"text-success\" : \"text-destructive\") : \"text-brand\", className)}\n      {...props}\n    >\n      {fill ? (\n        <>\n          <linearGradient id={id} x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">\n            <stop stopColor=\"currentColor\" stopOpacity=\"0.28\" />\n            <stop offset=\"1\" stopColor=\"currentColor\" stopOpacity=\"0\" />\n          </linearGradient>\n          <path d={`${d}L${end[0]} 24L2 24Z`} fill={`url(#${id})`} />\n        </>\n      ) : null}\n      <motion.path\n        d={d}\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.8\"\n        strokeLinecap=\"round\"\n        initial={reduced ? false : { pathLength: 0 }}\n        whileInView={{ pathLength: 1 }}\n        viewport={{ once: true }}\n        transition={{ duration: 0.8, ease: [0.2, 0, 0, 1] }}\n      />\n      <circle cx={end[0]} cy={end[1]} r=\"2.6\" fill=\"currentColor\" />\n    </svg>\n  );\n}\n"
+    }
+  ]
+}

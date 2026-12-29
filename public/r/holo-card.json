@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "holo-card",
+  "type": "registry:ui",
+  "title": "Holo card",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/holo-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useMotionTemplate, useReducedMotion, useSpring, useTransform } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface HoloCardProps {\n  children: React.ReactNode;\n  /** How far it tips, in degrees. */\n  tilt?: number;\n  /** How strong the foil is, 0 to 1. */\n  foil?: number;\n  className?: string;\n}\n\n/** Tip it with the pointer and colour runs across the foil. Let go and it settles. */\nexport function HoloCard({ children, tilt = 14, foil = 0.42, className }: HoloCardProps) {\n  const reduced = useReducedMotion();\n  const spring = { stiffness: 220, damping: 22, mass: 0.7 };\n  // From -1 to 1. It rests a little off centre, so there is always some colour in it.\n  const x = useSpring(-0.35, spring);\n  const y = useSpring(-0.3, spring);\n  const rotateY = useTransform(x, (v) => (reduced ? 0 : v * tilt));\n  const rotateX = useTransform(y, (v) => (reduced ? 0 : -v * tilt));\n  const px = useTransform(x, (v) => 50 + v * 50);\n  const py = useTransform(y, (v) => 50 + v * 50);\n  const drop = useTransform(x, (v) => -v * 14);\n  const boxShadow = useMotionTemplate`${drop}px 26px 50px -18px rgb(10 10 20 / 0.5)`;\n  const bands = useMotionTemplate`${px}% ${py}%`;\n  const near = useMotionTemplate`radial-gradient(circle at ${px}% ${py}%, #000 12%, rgb(0 0 0 / 0.18) 78%)`;\n  const shine = useMotionTemplate`radial-gradient(circle at ${px}% ${py}%, rgb(255 255 255 / 0.5), transparent 55%)`;\n  return (\n    <div data-slot=\"holo-card\" className={cn(\"w-64 [perspective:900px]\", className)}>\n      <motion.div\n        onPointerMove={(e) => {\n          const r = e.currentTarget.getBoundingClientRect();\n          x.set(((e.clientX - r.left) / r.width) * 2 - 1);\n          y.set(((e.clientY - r.top) / r.height) * 2 - 1);\n        }}\n        onPointerLeave={() => {\n          x.set(-0.35);\n          y.set(-0.3);\n        }}\n        style={{ rotateX, rotateY, boxShadow }}\n        className=\"relative isolate aspect-[5/7] touch-pan-y overflow-hidden rounded-[22px] bg-accent select-none\"\n      >\n        {children}\n        <motion.span\n          aria-hidden=\"true\"\n          style={{ backgroundPosition: bands, opacity: foil, maskImage: near }}\n          className=\"pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(115deg,#ff8fab_0%,#ffd08a_9%,#9be8b8_18%,#7fd6ff_27%,#b7a2fb_36%,#ff8fab_45%)] bg-[length:320%_320%] mix-blend-color-dodge\"\n        />\n        <motion.span aria-hidden=\"true\" style={{ backgroundImage: shine }} className=\"pointer-events-none absolute inset-0 mix-blend-soft-light\" />\n      </motion.div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sortable-data-table",
+  "type": "registry:ui",
+  "title": "Sortable data table",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/sortable-data-table.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { CaretDownIcon } from \"@phosphor-icons/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TableColumn<T> {\n  key: keyof T & string;\n  label: string;\n  /** Numbers sit on the right. */\n  number?: boolean;\n  render?: (row: T) => React.ReactNode;\n}\n\nexport interface SortableDataTableProps<T extends { id: string }> {\n  columns: TableColumn<T>[];\n  rows: T[];\n  label: string;\n  /** Column to sort by at the start. */\n  sort?: keyof T & string;\n  className?: string;\n}\n\n/** First press puts the biggest or the first letter on top, the second turns it around. */\nexport function SortableDataTable<T extends { id: string }>({ columns, rows, label, sort, className }: SortableDataTableProps<T>) {\n  const spring = useSettle();\n  const [by, setBy] = React.useState<{ key: string; down: boolean }>({ key: sort ?? columns[0]!.key, down: Boolean(columns.find((c) => c.key === sort)?.number) });\n  const sorted = [...rows].sort((a, b) => {\n    const [x, y] = [a[by.key as keyof T], b[by.key as keyof T]];\n    const diff = typeof x === \"number\" && typeof y === \"number\" ? x - y : String(x).localeCompare(String(y));\n    return by.down ? -diff : diff;\n  });\n  return (\n    <div data-slot=\"sortable-data-table\" className={cn(\"w-full overflow-x-auto rounded-3xl bg-bg p-2 text-sm text-fg shadow-[var(--shadow-tactile-surface)] [scrollbar-width:thin]\", className)}>\n      <table aria-label={label} className=\"w-full border-separate border-spacing-0\">\n        <thead>\n          <tr>\n            {columns.map((c) => {\n              const on = by.key === c.key;\n              return (\n                <th key={c.key} aria-sort={on ? (by.down ? \"descending\" : \"ascending\") : \"none\"} className=\"p-0 pb-1 font-normal\">\n                  <button\n                    type=\"button\"\n                    onClick={() => setBy({ key: c.key, down: on ? !by.down : Boolean(c.number) })}\n                    className={cn(\n                      \"group flex h-9 w-full cursor-pointer items-center gap-1 rounded-[10px] border-0 bg-transparent px-3 text-[13px] whitespace-nowrap outline-none transition-colors hover:text-fg focus-visible:bg-accent\",\n                      c.number && \"flex-row-reverse\",\n                      on ? \"font-medium text-fg\" : \"text-muted-foreground\",\n                    )}\n                  >\n                    {c.label}\n                    <CaretDownIcon weight=\"bold\" className={cn(\"size-3 transition-[opacity,rotate] duration-200\", on ? \"opacity-100\" : \"opacity-0 group-hover:opacity-40\", on && !by.down && \"rotate-180\")} />\n                  </button>\n                </th>\n              );\n            })}\n          </tr>\n        </thead>\n        <tbody>\n          {sorted.map((row) => (\n            <motion.tr key={row.id} layout=\"position\" transition={spring} className=\"group\">\n              {columns.map((c) => (\n                <td key={c.key} className={cn(\"h-11 px-3 whitespace-nowrap transition-colors group-hover:bg-accent first:rounded-l-2xl last:rounded-r-2xl\", c.number && \"text-right tabular-nums\", by.key === c.key ? \"text-fg\" : \"text-body\")}>\n                  {c.render ? c.render(row) : c.number ? Number(row[c.key]).toLocaleString(\"en-US\") : String(row[c.key])}\n                </td>\n              ))}\n            </motion.tr>\n          ))}\n        </tbody>\n      </table>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

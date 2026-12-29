@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "how-it-works",
+  "type": "registry:block",
+  "title": "How it works",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/how-it-works.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useMotionValueEvent, useReducedMotion, useScroll } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface HowItWorksProps {\n  title: string;\n  steps: { title: string; text: string; icon: React.ReactNode }[];\n  className?: string;\n}\n\n/** The line follows your reading, and a step lights up when the line gets there. */\nexport function HowItWorks({ title, steps, className }: HowItWorksProps) {\n  const reduced = useReducedMotion();\n  const list = React.useRef<HTMLOListElement>(null);\n  const { scrollYProgress } = useScroll({ target: list, offset: [\"start 0.85\", \"end 0.7\"] });\n  const [at, setAt] = React.useState(0);\n  useMotionValueEvent(scrollYProgress, \"change\", (v) => setAt(v));\n  const far = reduced ? 1 : at;\n  return (\n    <section data-slot=\"how-it-works\" className={cn(\"@container w-full rounded-4xl bg-bg px-6 py-10 text-fg @3xl:px-12 @3xl:py-14\", className)}>\n      <h2 className=\"m-0 max-w-[18ch] text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:text-4xl\">{title}</h2>\n      <ol ref={list} className=\"m-0 mt-10 grid list-none gap-x-6 p-0 @xl:grid-cols-3\">\n        {steps.map((s, i) => {\n          const share = Math.min(1, Math.max(0, far * steps.length - i));\n          const lit = share > 0.08;\n          return (\n            <li key={s.title} className=\"grid grid-cols-[2.75rem_1fr] gap-x-4 @xl:block\">\n              <div className=\"flex flex-col items-center @xl:flex-row\">\n                <span className={cn(\"grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-300 [&>svg]:size-5\", lit ? \"bg-brand/14 text-brand-text\" : \"bg-accent text-muted-foreground\")}>{s.icon}</span>\n                <span className=\"relative my-2 h-auto w-0.5 flex-1 overflow-hidden rounded-full bg-accent @xl:my-0 @xl:ml-4 @xl:h-0.5 @xl:w-auto\">\n                  <span className=\"absolute inset-0 origin-top rounded-full bg-brand @xl:hidden\" style={{ transform: `scaleY(${share})` }} />\n                  <span className=\"absolute inset-0 hidden origin-left rounded-full bg-brand @xl:block\" style={{ transform: `scaleX(${share})` }} />\n                </span>\n              </div>\n              <div className=\"pb-8 @xl:pt-5 @xl:pb-0\">\n                <h3 className=\"m-0 text-base font-semibold tracking-[-0.01em]\">\n                  <span className=\"sr-only\">Step {i + 1}: </span>\n                  {s.title}\n                </h3>\n                <p className=\"mt-1.5 mb-0 text-sm leading-relaxed text-body\">{s.text}</p>\n              </div>\n            </li>\n          );\n        })}\n      </ol>\n    </section>\n  );\n}\n"
+    }
+  ]
+}

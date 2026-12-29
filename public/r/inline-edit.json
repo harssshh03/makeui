@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "inline-edit",
+  "type": "registry:ui",
+  "title": "Inline edit",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/inline-edit.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@phosphor-icons/react\";\n\nimport { Spin, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface InlineEditProps {\n  /** The text on the page. */\n  value: string;\n  /** Runs when a new text is kept. Return a promise to show that it is saving. */\n  onSave: (value: string) => void | Promise<unknown>;\n  /** What the text is, for screen readers. */\n  label: string;\n  /** Set the type here. The field uses the same, so nothing moves. */\n  className?: string;\n}\n\n/** Text that turns into a field in place. Enter keeps, Escape puts it back. */\nexport function InlineEdit({ value, onSave, label, className }: InlineEditProps) {\n  const [draft, setDraft] = React.useState<string | null>(null);\n  const [state, setState] = React.useState<\"rest\" | \"saving\" | \"saved\">(\"rest\");\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const keep = async () => {\n    const next = draft?.trim();\n    setDraft(null);\n    if (!next || next === value) return;\n    setState(\"saving\");\n    await onSave(next);\n    setState(\"saved\");\n    clearTimeout(timer.current);\n    timer.current = setTimeout(() => setState(\"rest\"), 1400);\n  };\n\n  return (\n    <span data-slot=\"inline-edit\" className={cn(\"relative -mx-2 inline-grid max-w-full items-center rounded-lg px-2 py-0.5 text-fg transition-[background-color,box-shadow] duration-150 focus-within:bg-brand/10 hover:not-focus-within:bg-accent\", className)}>\n      <span aria-hidden=\"true\" className=\"invisible col-start-1 row-start-1 min-w-8 pr-7 whitespace-pre\">\n        {draft ?? value}\n      </span>\n      {draft === null ? (\n        <button\n          type=\"button\"\n          aria-label={`${label}: ${value}. Press to change`}\n          onClick={() => setDraft(value)}\n          onFocus={(e) => e.currentTarget.matches(\":focus-visible\") && setDraft(value)}\n          className=\"absolute inset-0 cursor-text truncate border-0 bg-transparent px-2 text-left font-[inherit] text-[length:inherit] leading-[inherit] font-[weight:inherit] tracking-[inherit] text-inherit outline-none\"\n          style={{ font: \"inherit\", letterSpacing: \"inherit\" }}\n        >\n          {value}\n        </button>\n      ) : (\n        <input\n          autoFocus\n          aria-label={label}\n          value={draft}\n          onFocus={(e) => e.currentTarget.select()}\n          onChange={(e) => setDraft(e.target.value)}\n          onBlur={() => void keep()}\n          onKeyDown={(e) => {\n            if (e.key === \"Enter\") e.currentTarget.blur();\n            if (e.key === \"Escape\") setDraft(null);\n          }}\n          className=\"absolute inset-0 w-full border-0 bg-transparent px-2 text-inherit outline-none\"\n          style={{ font: \"inherit\", letterSpacing: \"inherit\" }}\n        />\n      )}\n      <span role=\"status\" className=\"pointer-events-none absolute right-2 grid size-4 place-items-center text-muted-foreground\">\n        <Swap id={draft === null ? state : \"typing\"}>\n          {draft !== null ? null : state === \"saving\" ? (\n            <Spin className=\"size-4\" />\n          ) : state === \"saved\" ? (\n            <CheckIcon weight=\"bold\" className=\"size-4 text-success\" />\n          ) : null}\n        </Swap>\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

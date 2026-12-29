@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-group",
+  "type": "registry:ui",
+  "title": "Input group",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/input-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { Btn } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface InputGroupProps extends React.ComponentProps<\"div\"> {\n  /** Marks the whole group as wrong. */\n  invalid?: boolean;\n}\n\n/** Holds a field and whatever sits next to it. Pressing anywhere focuses the field. */\nexport function InputGroup({ invalid, className, ...props }: InputGroupProps) {\n  return (\n    <div\n      role=\"group\"\n      data-slot=\"input-group\"\n      data-invalid={invalid || undefined}\n      onPointerDown={(e) => {\n        const target = e.target as HTMLElement;\n        if (target.closest(\"button, input, a\")) return;\n        e.preventDefault();\n        e.currentTarget.querySelector(\"input\")?.focus();\n      }}\n      className={cn(\n        \"flex h-11 w-full cursor-text items-center gap-1 rounded-xl bg-accent px-1.5 text-sm text-fg transition-[background-color,box-shadow] duration-150 hover:bg-fg/9\",\n        \"has-[input:focus-visible]:bg-brand/10 data-invalid:bg-destructive/9\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\n/** The field itself. It has no look of its own. */\nexport function InputGroupField({ className, ...props }: React.ComponentProps<\"input\">) {\n  return (\n    <input\n      className={cn(\n        \"h-full min-w-0 flex-1 border-0 bg-transparent px-2 text-base text-fg outline-none placeholder:text-muted-foreground sm:text-sm\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\n/** A word or an icon that belongs to the value. */\nexport function InputGroupText({ className, ...props }: React.ComponentProps<\"span\">) {\n  return <span className={cn(\"flex shrink-0 items-center gap-1.5 px-2 text-muted-foreground select-none\", className)} {...props} />;\n}\n\n/** A small button inside the field. */\nexport function InputGroupButton({ className, ...props }: React.ComponentProps<\"button\">) {\n  return <Btn size=\"sm\" tone=\"quiet\" className={cn(\"h-8\", className)} {...props} />;\n}\n"
+    }
+  ]
+}

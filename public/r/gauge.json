@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gauge",
+  "type": "registry:ui",
+  "title": "Gauge",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/gauge.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { useReducedMotion } from \"motion/react\";\n\nimport { Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface GaugeProps {\n  value: number;\n  min?: number;\n  max?: number;\n  /** Where it should be, from and to. */\n  good?: [number, number];\n  label: string;\n  /** Shown after the number. */\n  unit?: string;\n  size?: number;\n  className?: string;\n}\n\nconst START = -120;\nconst SWEEP = 240;\n\n/** The green stretch is where it should be. The words say it too. */\nexport function Gauge({ value, min = 0, max = 100, good, label, unit, size = 208, className }: GaugeProps) {\n  const reduced = useReducedMotion();\n  const share = (v: number) => (Math.min(max, Math.max(min, v)) - min) / (max - min);\n  const ok = !good || (value >= good[0] && value <= good[1]);\n  const at = (part: number, r: number) => {\n    const a = ((START + part * SWEEP - 90) * Math.PI) / 180;\n    return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;\n  };\n  const arc = (a: number, b: number, r: number) => `M${at(a, r)}A${r} ${r} 0 ${(b - a) * SWEEP > 180 ? 1 : 0} 1 ${at(b, r)}`;\n  return (\n    <figure\n      role=\"meter\"\n      aria-label={label}\n      aria-valuemin={min}\n      aria-valuemax={max}\n      aria-valuenow={value}\n      aria-valuetext={`${value}${unit ? ` ${unit}` : \"\"}, ${ok ? \"as it should be\" : value < (good?.[0] ?? min) ? \"too low\" : \"too high\"}`}\n      data-slot=\"gauge\"\n      className={cn(\"relative m-0 text-fg\", className)}\n      style={{ width: size, height: size * 0.84 }}\n    >\n      <svg viewBox=\"-50 -50 100 84\" aria-hidden=\"true\" className=\"size-full overflow-visible\">\n        <path d={arc(0, 1, 42)} fill=\"none\" stroke=\"var(--accent)\" strokeWidth=\"9\" strokeLinecap=\"round\" />\n        {good ? <path d={arc(share(good[0]), share(good[1]), 42)} fill=\"none\" stroke=\"var(--success)\" strokeOpacity=\"0.4\" strokeWidth=\"9\" /> : null}\n        {Array.from({ length: 25 }, (_, i) => (\n          <path key={i} d={`M${at(i / 24, 33)}L${at(i / 24, i % 6 ? 31 : 29)}`} stroke={i % 6 ? \"var(--line-strong)\" : \"var(--muted)\"} strokeWidth=\"1\" strokeLinecap=\"round\" />\n        ))}\n        <g style={{ transform: `rotate(${START + share(value) * SWEEP}deg)`, transition: reduced ? \"none\" : \"transform 600ms cubic-bezier(.3,1.35,.5,1)\" }}>\n          <rect x=\"-1.75\" y=\"-48.5\" width=\"3.5\" height=\"13\" rx=\"1.75\" fill=\"var(--fg)\" />\n        </g>\n      </svg>\n      <figcaption className=\"absolute inset-x-0 top-[34%] text-center\">\n        <span className=\"block text-4xl font-semibold tracking-tight tabular-nums\">\n          {value}\n          {unit ? <span className=\"ml-0.5 text-lg font-medium text-muted-foreground\">{unit}</span> : null}\n        </span>\n        <span className=\"mt-0.5 block text-[13px] text-muted-foreground\">{label}</span>\n      </figcaption>\n      <span className={cn(\"absolute inset-x-0 bottom-0 text-center text-[13px] font-medium\", ok ? \"text-success\" : \"text-destructive\")}>\n        <Swap id={ok ? \"ok\" : \"off\"}>{ok ? \"As it should be\" : value < (good?.[0] ?? min) ? \"Too low\" : \"Too high\"}</Swap>\n      </span>\n    </figure>\n  );\n}\n"
+    }
+  ]
+}

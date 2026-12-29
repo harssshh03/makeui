@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "dependencies": [
+    "@base-ui/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/radio-group.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { RadioGroup as BaseRadioGroup } from \"@base-ui/react/radio-group\";\nimport { Radio as BaseRadio } from \"@base-ui/react/radio\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface RadioOption {\n  value: string;\n  label: string;\n  disabled?: boolean;\n}\n\nexport interface RadioGroupProps {\n  options: RadioOption[];\n  value: string;\n  onValueChange: (value: string) => void;\n  /** The question. */\n  label: string;\n  /** Lay the options side by side. */\n  row?: boolean;\n  className?: string;\n}\n\n/** The dot rolls from the old answer to the new one. */\nexport function RadioGroup({ options, value, onValueChange, label, row = false, className }: RadioGroupProps) {\n  const id = React.useId();\n  const reduced = useReducedMotion();\n  return (\n    <BaseRadioGroup\n      data-slot=\"radio-group\"\n      aria-labelledby={`${id}-label`}\n      value={value}\n      onValueChange={(next) => onValueChange(String(next))}\n      className={cn(\"text-left text-sm text-fg\", className)}\n    >\n      <span id={`${id}-label`} className=\"mb-3 block font-medium\">\n        {label}\n      </span>\n      <span className={cn(\"flex\", row ? \"flex-wrap gap-x-6 gap-y-3\" : \"flex-col gap-3\")}>\n        {options.map((option) => (\n          <label key={option.value} className=\"group flex cursor-pointer items-center gap-2.5 select-none has-disabled:cursor-not-allowed has-disabled:opacity-45\">\n            <BaseRadio.Root\n              value={option.value}\n              disabled={option.disabled}\n              className={cn(\n                \"relative grid size-5.5 shrink-0 cursor-[inherit] place-items-center rounded-full border-0 p-0 outline-none transition-colors duration-200 after:absolute after:-inset-2 focus-visible:shadow-[var(--focus-ring)]\",\n                option.value === value ? \"bg-brand\" : \"bg-line-strong group-hover:bg-fg/20\",\n              )}\n            >\n              {option.value === value ? (\n                <motion.span\n                  layoutId={reduced ? undefined : `${id}-dot`}\n                  transition={{ type: \"spring\", duration: 0.4, bounce: 0.2 }}\n                  className=\"size-2.5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]\"\n                />\n              ) : null}\n            </BaseRadio.Root>\n            {option.label}\n          </label>\n        ))}\n      </span>\n    </BaseRadioGroup>\n  );\n}\n"
+    }
+  ]
+}

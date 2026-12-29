@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slot-text",
+  "type": "registry:ui",
+  "title": "Slot text",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/slot-text.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SlotTextProps {\n  /** Shown in capitals. Change it and every letter turns until it is right. */\n  text: string;\n  /** Number of flaps. Longer text is cut. */\n  length?: number;\n  /** Milliseconds for one turn. */\n  every?: number;\n  className?: string;\n}\n\nconst WHEEL = \" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:.-\";\n\n/** Letters go around in order, as on a real board, so near ones arrive first. */\nexport function SlotText({ text, length = text.length, every = 34, className }: SlotTextProps) {\n  const reduced = useReducedMotion();\n  const goal = text.toUpperCase().padEnd(length).slice(0, length);\n  const [now, setNow] = React.useState(goal);\n  const same = now === goal;\n  React.useEffect(() => {\n    if (same) return;\n    const timer = setTimeout(\n      () =>\n        setNow((shown) =>\n          [...goal]\n            .map((want, i) => {\n              const have = shown[i] ?? \" \";\n              if (have === want || reduced) return want;\n              const next = WHEEL[(WHEEL.indexOf(have) + 1) % WHEEL.length] ?? want;\n              return WHEEL.includes(want) ? next : want;\n            })\n            .join(\"\"),\n        ),\n      every,\n    );\n    return () => clearTimeout(timer);\n  }, [every, goal, now, reduced, same]);\n  return (\n    <span data-slot=\"slot-text\" role=\"text\" aria-label={text} className={cn(\"inline-flex gap-[3px] font-mono text-lg font-medium text-[#f4f1e6]\", className)}>\n      {[...goal].map((_, i) => (\n        <span key={i} aria-hidden=\"true\" className=\"relative grid h-[1.75em] w-[1.25em] place-items-center overflow-hidden rounded-[5px] bg-[#26262b] leading-none\">\n          <span key={now[i]} className=\"animate-[slot-turn_90ms_ease-out] motion-reduce:animate-none\">\n            {now[i] === \" \" ? \"\\u00a0\" : now[i]}\n          </span>\n          <span className=\"absolute inset-x-0 top-1/2 h-px bg-black/55\" />\n        </span>\n      ))}\n      <style href=\"slot-turn\" precedence=\"low\">\n        {\"@keyframes slot-turn{from{transform:scaleY(.2);opacity:.4}}\"}\n      </style>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-field",
+  "type": "registry:ui",
+  "title": "Form field",
+  "dependencies": [
+    "@base-ui/react",
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/form-field.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Field as BaseField } from \"@base-ui/react/field\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { WarningCircleIcon } from \"@phosphor-icons/react\";\n\nimport { Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface FormFieldProps {\n  /** Name of the field. */\n  label: string;\n  /** A hint that stays until there is something wrong. */\n  help?: React.ReactNode;\n  /** What is wrong, and how to fix it. Leave it out when all is well. */\n  error?: React.ReactNode;\n  /** Says that it may be left empty. */\n  optional?: boolean;\n  /** The control: an input, a textarea or anything that takes an id. */\n  children: React.ReactElement;\n  className?: string;\n}\n\n/** Ties label, help and error to a control, so screen readers hear them together. */\nexport function FormField({ label, help, error, optional = false, children, className }: FormFieldProps) {\n  const reduced = useReducedMotion();\n  const bad = Boolean(error);\n  return (\n    <BaseField.Root data-slot=\"form-field\" invalid={bad} className={cn(\"flex w-full flex-col gap-1.5 text-left text-sm text-fg\", className)}>\n      <span className=\"flex items-baseline justify-between gap-3\">\n        <BaseField.Label className=\"font-medium\">{label}</BaseField.Label>\n        {optional ? <span className=\"text-xs text-muted-foreground\">Optional</span> : null}\n      </span>\n      <motion.span\n        key={bad ? \"bad\" : \"good\"}\n        initial={false}\n        animate={bad && !reduced ? { x: [0, -4, 3, -2, 0] } : { x: 0 }}\n        transition={{ duration: 0.28 }}\n        className=\"block\"\n      >\n        <BaseField.Control render={children} />\n      </motion.span>\n      <BaseField.Description aria-live=\"polite\" className=\"m-0 min-h-5 text-[13px] leading-5\">\n        <Swap id={bad ? \"error\" : \"help\"} className={bad ? \"text-destructive\" : \"text-muted-foreground\"}>\n          {bad ? <WarningCircleIcon weight=\"fill\" className=\"size-3.5 shrink-0\" /> : null}\n          {bad ? error : help}\n        </Swap>\n      </BaseField.Description>\n    </BaseField.Root>\n  );\n}\n"
+    }
+  ]
+}

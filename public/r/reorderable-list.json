@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reorderable-list",
+  "type": "registry:ui",
+  "title": "Reorderable list",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/reorderable-list.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Reorder, useDragControls } from \"motion/react\";\nimport { DotsSixVerticalIcon } from \"@phosphor-icons/react\";\n\nimport { Swap, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ReorderItem {\n  id: string;\n  label: string;\n  note?: string;\n}\n\nexport interface ReorderableListProps {\n  items: ReorderItem[];\n  onChange: (items: ReorderItem[]) => void;\n  label: string;\n  className?: string;\n}\n\n/** Only the handle drags, so a phone can still scroll. With the handle focused, use the arrows. */\nexport function ReorderableList({ items, onChange, label, className }: ReorderableListProps) {\n  const [said, setSaid] = React.useState(\"\");\n  const move = (from: number, by: number) => {\n    const to = from + by;\n    if (to < 0 || to >= items.length) return;\n    const next = [...items];\n    const [one] = next.splice(from, 1);\n    next.splice(to, 0, one!);\n    onChange(next);\n    setSaid(`${one!.label}, now ${to + 1} of ${items.length}`);\n  };\n  return (\n    <div data-slot=\"reorderable-list\" className={cn(\"w-full text-sm text-fg\", className)}>\n      <Reorder.Group axis=\"y\" values={items} onReorder={onChange} aria-label={label} className=\"m-0 flex list-none flex-col gap-1 p-0\">\n        {items.map((item, i) => (\n          <Row key={item.id} item={item} place={i + 1} onMove={(by) => move(i, by)} />\n        ))}\n      </Reorder.Group>\n      <span aria-live=\"polite\" className=\"sr-only\">\n        {said}\n      </span>\n    </div>\n  );\n}\n\nfunction Row({ item, place, onMove }: { item: ReorderItem; place: number; onMove: (by: number) => void }) {\n  const controls = useDragControls();\n  const spring = useSettle();\n  const [held, setHeld] = React.useState(false);\n  return (\n    <Reorder.Item\n      value={item}\n      dragListener={false}\n      dragControls={controls}\n      onDragStart={() => setHeld(true)}\n      onDragEnd={() => setHeld(false)}\n      animate={{ scale: held ? 1.02 : 1 }}\n      transition={spring}\n      className={cn(\"relative flex h-13 items-center gap-3 rounded-2xl bg-bg pr-2 pl-4 transition-shadow duration-200\", held ? \"z-10 shadow-[var(--shadow-tactile-raised)]\" : \"shadow-[var(--shadow-tactile-surface)]\")}\n    >\n      <Swap id={place} className=\"w-4 text-[13px] text-muted-foreground tabular-nums\">\n        {place}\n      </Swap>\n      <span className=\"min-w-0 flex-1 truncate font-medium\">{item.label}</span>\n      {item.note ? <span className=\"text-[13px] text-muted-foreground tabular-nums\">{item.note}</span> : null}\n      <button\n        type=\"button\"\n        aria-label={`Move ${item.label}. Use the arrow keys`}\n        onPointerDown={(e) => controls.start(e)}\n        onKeyDown={(e) => {\n          const by = { ArrowUp: -1, ArrowDown: 1 }[e.key];\n          if (!by) return;\n          e.preventDefault();\n          onMove(by);\n        }}\n        className=\"grid size-9 cursor-grab touch-none place-items-center rounded-[10px] border-0 bg-transparent p-0 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-fg focus-visible:bg-brand/14 focus-visible:text-brand-text active:cursor-grabbing\"\n      >\n        <DotsSixVerticalIcon weight=\"bold\" className=\"size-4.5\" />\n      </button>\n    </Reorder.Item>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-shimmer",
+  "type": "registry:ui",
+  "title": "Text shimmer",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/text-shimmer.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TextShimmerProps {\n  children: React.ReactNode;\n  /** Turn it off when the work is done and the words settle. */\n  on?: boolean;\n  /** Seconds for the light to cross. */\n  seconds?: number;\n  className?: string;\n}\n\n/** One soft light through the words. It says busy without another spinner. */\nexport function TextShimmer({ children, on = true, seconds = 2, className }: TextShimmerProps) {\n  return (\n    <span\n      data-slot=\"text-shimmer\"\n      aria-busy={on}\n      style={{ animationDuration: `${seconds}s` }}\n      className={cn(\n        \"bg-[linear-gradient(105deg,var(--muted)_38%,var(--fg)_50%,var(--muted)_62%)] bg-[length:250%_100%] bg-clip-text transition-colors duration-400\",\n        on ? \"animate-[text-shimmer_linear_infinite] text-transparent motion-reduce:animate-none motion-reduce:bg-none motion-reduce:text-muted-foreground\" : \"text-fg\",\n        className,\n      )}\n    >\n      <style href=\"text-shimmer\" precedence=\"low\">\n        {\"@keyframes text-shimmer{from{background-position:120% 0}to{background-position:-60% 0}}\"}\n      </style>\n      {children}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

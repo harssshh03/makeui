@@ -12,7 +12,7 @@ const VIEWPORTS = [
   { name: "phone-landscape", width: 844, height: 390 },
 ];
 
-const ROUTES = ["/", "/components", "/components/document-extract", "/components/contribution-graph"];
+const ROUTES = ["/", "/components", "/blocks", "/screens", "/ai", "/components/document-extract", "/components/activity-heatmap"];
 
 for (const vp of VIEWPORTS) {
   for (const route of ROUTES) {

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "upgrade-prompt",
+  "type": "registry:ui",
+  "title": "Upgrade prompt",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/upgrade-prompt.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { LockSimpleIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Panel, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface UpgradePromptProps {\n  /** What there is a limit on, such as “notebooks”. */\n  what: string;\n  /** Names of the ones you have. All of them are used. */\n  have: string[];\n  /** How many the next plan gives you. */\n  more: number;\n  plan: string;\n  price: string;\n  onUpgrade?: () => void;\n  onLater?: () => void;\n  className?: string;\n}\n\n/** Shows the full shelf, and how much bigger the next one is before you pay for it. */\nexport function UpgradePrompt({ what, have, more, plan, price, onUpgrade, onLater, className }: UpgradePromptProps) {\n  const spring = useSettle();\n  const [look, setLook] = React.useState(false);\n  const shown = look ? more : have.length + 1;\n  return (\n    <Panel data-slot=\"upgrade-prompt\" className={cn(\"max-w-sm p-6\", className)}>\n      <motion.ul layout transition={spring} aria-hidden=\"true\" className=\"m-0 grid h-38 list-none content-center gap-1.5 overflow-hidden rounded-[20px] bg-accent p-4\" style={{ gridTemplateColumns: `repeat(${look ? Math.ceil(Math.sqrt(more * 2)) : have.length + 1}, minmax(0, 1fr))` }}>\n        {Array.from({ length: shown }, (_, i) => (\n          <motion.li\n            layout\n            key={i}\n            initial={{ opacity: 0, scale: 0.6 }}\n            animate={{ opacity: 1, scale: 1 }}\n            transition={{ ...spring, delay: look && i > have.length ? (i - have.length) * 0.012 : 0 }}\n            className={cn(\"grid place-items-center overflow-hidden rounded-xl text-center text-xs\", look ? \"aspect-square\" : \"h-28\", i < have.length ? \"bg-bg font-medium shadow-[var(--shadow-tactile-surface)]\" : look ? \"bg-brand/28\" : \"bg-line-strong/60 text-muted-foreground\")}\n          >\n            {look ? null : i < have.length ? <span className=\"w-full truncate px-1.5\">{have[i]}</span> : <LockSimpleIcon weight=\"fill\" className=\"size-5\" />}\n          </motion.li>\n        ))}\n      </motion.ul>\n      <h3 className=\"mt-5 mb-0 text-lg leading-snug font-semibold tracking-[-0.02em] text-balance\">\n        All {have.length} {what} are taken\n      </h3>\n      <p className=\"mt-1 mb-5 leading-relaxed text-body\">\n        With {plan} you get {more}, for {price}. Nothing you made goes away if you stay.\n      </p>\n      <div className=\"flex gap-2\">\n        <Btn tone=\"solid\" onPointerEnter={(e) => e.pointerType === \"mouse\" && setLook(true)} onPointerLeave={() => setLook(false)} onFocus={() => setLook(true)} onBlur={() => setLook(false)} onClick={onUpgrade} className=\"h-11 flex-1 rounded-2xl text-sm\">\n          Get {plan}\n        </Btn>\n        <Btn tone=\"quiet\" onClick={onLater} className=\"h-11 rounded-2xl px-4 text-sm\">\n          Stay as I am\n        </Btn>\n      </div>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

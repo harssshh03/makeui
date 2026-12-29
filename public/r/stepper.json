@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stepper",
+  "type": "registry:ui",
+  "title": "Stepper",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/stepper.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { motion } from \"motion/react\";\nimport { CheckIcon } from \"@phosphor-icons/react\";\n\nimport { Swap, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface StepperStep {\n  title: string;\n  note?: string;\n}\n\nexport interface StepperProps {\n  steps: StepperStep[];\n  /** Position of the step in hand. Equal to the number of steps when all is done. */\n  step: number;\n  /** Lets people go back to steps they finished. */\n  onStepChange?: (step: number) => void;\n  className?: string;\n}\n\n/** The line runs ahead first, then the next circle wakes up. */\nexport function Stepper({ steps, step, onStepChange, className }: StepperProps) {\n  const spring = useSettle();\n  return (\n    <ol data-slot=\"stepper\" className={cn(\"m-0 flex w-full list-none p-0 text-sm text-fg\", className)}>\n      {steps.map((s, i) => {\n        const done = i < step;\n        const now = i === step;\n        return (\n          <li key={s.title} aria-current={now ? \"step\" : undefined} className=\"relative flex flex-1 flex-col items-center px-1 text-center\">\n            {i ? (\n              <span aria-hidden=\"true\" className=\"absolute top-4 right-[calc(50%+22px)] left-[calc(-50%+22px)] h-0.75 -translate-y-1/2 overflow-hidden rounded-full bg-line-strong\">\n                <motion.span initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} transition={spring} className=\"block size-full origin-left bg-brand\" />\n              </span>\n            ) : null}\n            <button\n              type=\"button\"\n              disabled={!done || !onStepChange}\n              aria-label={`${s.title}${done ? \", done\" : now ? \", now\" : \"\"}`}\n              onClick={() => onStepChange?.(i)}\n              className={cn(\n                \"grid size-8 place-items-center rounded-full border-0 p-0 text-[13px] font-semibold tabular-nums outline-none transition-[background-color,color,box-shadow] duration-250 focus-visible:shadow-[var(--focus-ring)] enabled:cursor-pointer\",\n                done ? \"bg-brand text-white\" : now ? \"bg-brand/18 text-brand-text\" : \"bg-line-strong text-muted-foreground\",\n              )}\n              style={{ transitionDelay: now ? \"140ms\" : undefined }}\n            >\n              <Swap id={done ? \"done\" : \"number\"}>{done ? <CheckIcon weight=\"bold\" className=\"size-4\" /> : i + 1}</Swap>\n            </button>\n            <span className={cn(\"mt-2.5 font-medium transition-colors\", !done && !now && \"text-muted-foreground\")}>{s.title}</span>\n            {s.note ? <span className=\"text-xs text-muted-foreground\">{s.note}</span> : null}\n          </li>\n        );\n      })}\n    </ol>\n  );\n}\n"
+    }
+  ]
+}

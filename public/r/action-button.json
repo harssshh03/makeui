@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-button",
+  "type": "registry:ui",
+  "title": "Action button",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/action-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { CheckIcon, WarningCircleIcon } from \"@phosphor-icons/react\";\n\nimport { Spin, Swap, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ActionButtonProps extends Omit<React.ComponentProps<\"button\">, \"onClick\"> {\n  /** Does the work. The button follows the promise. */\n  onAction: () => Promise<unknown>;\n  /** Words while it runs. */\n  busy?: string;\n  /** Words when it worked. */\n  done?: string;\n  /** Words when it did not. The next press tries again. */\n  failed?: string;\n  icon?: React.ReactNode;\n}\n\n/** Follows the work it started: busy, then done or not, then back to normal. */\nexport function ActionButton({\n  onAction,\n  busy = \"Working\",\n  done = \"Done\",\n  failed = \"Try again\",\n  icon,\n  children,\n  className,\n  ...props\n}: ActionButtonProps) {\n  const spring = useSettle();\n  const [state, setState] = React.useState<\"idle\" | \"busy\" | \"done\" | \"failed\">(\"idle\");\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const run = async () => {\n    if (state === \"busy\") return;\n    clearTimeout(timer.current);\n    setState(\"busy\");\n    try {\n      await onAction();\n      setState(\"done\");\n      timer.current = setTimeout(() => setState(\"idle\"), 1800);\n    } catch {\n      setState(\"failed\");\n    }\n  };\n  const text = { idle: children, busy, done, failed }[state];\n  const mark = {\n    idle: icon,\n    busy: <Spin className=\"size-4\" />,\n    done: <CheckIcon weight=\"bold\" className=\"size-4\" />,\n    failed: <WarningCircleIcon weight=\"bold\" className=\"size-4\" />,\n  }[state];\n\n  return (\n    <motion.button\n      type=\"button\"\n      layout\n      data-slot=\"action-button\"\n      data-state={state}\n      aria-busy={state === \"busy\"}\n      onClick={() => void run()}\n      transition={spring}\n      style={{ borderRadius: 14 }}\n      className={cn(\n        \"inline-flex h-11 cursor-pointer items-center justify-center overflow-hidden border-0 px-5 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-200 focus-visible:shadow-[var(--focus-ring)]\",\n        state === \"done\" ? \"bg-success text-bg\" : state === \"failed\" ? \"bg-destructive/14 text-destructive\" : \"bg-fg text-bg hover:bg-fg/85\",\n        className,\n      )}\n      {...(props as object)}\n    >\n      <motion.span layout=\"position\" transition={spring} role=\"status\" className=\"inline-flex\">\n        <Swap id={state}>\n          <span className=\"inline-flex items-center gap-2\">\n            {mark}\n            {text}\n          </span>\n        </Swap>\n      </motion.span>\n    </motion.button>\n  );\n}\n"
+    }
+  ]
+}

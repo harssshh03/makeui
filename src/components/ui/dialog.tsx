@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
+import { XIcon } from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
 
@@ -142,7 +142,7 @@ export function MorphDialog({
                     prefersReducedMotion ? { duration: 0.1 } : MORPH_SPRING
                   }
                   className={cn(
-                    "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain border border-line bg-bg p-5 text-fg shadow-[var(--shadow-tactile-raised)] outline-none sm:p-6",
+                    "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain bg-bg p-5 text-fg shadow-[var(--shadow-tactile-raised)] outline-none sm:p-6",
                     className,
                   )}
                 />
@@ -154,16 +154,16 @@ export function MorphDialog({
                     {title}
                   </BaseDialog.Title>
                   {description ? (
-                    <BaseDialog.Description className="text-sm text-muted">
+                    <BaseDialog.Description className="text-sm text-muted-foreground">
                       {description}
                     </BaseDialog.Description>
                   ) : null}
                 </div>
                 <BaseDialog.Close
                   aria-label="Close dialog"
-                  className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted hover:bg-surface hover:text-fg focus-visible:ring-2 focus-visible:ring-ring/35 sm:size-8"
+                  className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted-foreground hover:bg-surface hover:text-fg focus-visible:shadow-[var(--focus-ring)] sm:size-8"
                 >
-                  <X className="size-4" aria-hidden="true" />
+                  <XIcon className="size-4" aria-hidden="true" />
                 </BaseDialog.Close>
               </div>
 

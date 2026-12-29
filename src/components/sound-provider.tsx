@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { bind, setEnabled, unlock } from "cuelume";
-import { Volume2, VolumeX } from "lucide-react";
+import { SpeakerHighIcon, SpeakerSlashIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 const SOUND_KEY = "makeui-sound";
@@ -77,17 +77,17 @@ export function SoundToggle({ className }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-pressed={enabled}
-      aria-label={enabled ? "Mute UI sounds" : "Enable UI sounds"}
-      title={enabled ? "Mute UI sounds" : "Enable UI sounds"}
+      aria-label={enabled ? "Turn sounds off" : "Turn sounds on"}
+      title={enabled ? "Turn sounds off" : "Turn sounds on"}
       className={cn(
-        "inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-body transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-body transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
         className,
       )}
     >
       {enabled ? (
-        <Volume2 className="size-4" aria-hidden="true" />
+        <SpeakerHighIcon weight="bold" className="size-4" aria-hidden="true" />
       ) : (
-        <VolumeX className="size-4" aria-hidden="true" />
+        <SpeakerSlashIcon weight="bold" className="size-4" aria-hidden="true" />
       )}
     </button>
   );

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "glass-magnifier",
+  "type": "registry:ui",
+  "title": "Glass magnifier",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/glass-magnifier.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface GlassMagnifierProps {\n  /** A large picture. The lens shows the same file, so it needs the pixels. */\n  src: string;\n  alt: string;\n  /** How much closer the lens looks. */\n  zoom?: number;\n  /** Width of the lens in pixels. */\n  size?: number;\n  /** Where the lens lies at first, 0 to 1 from the left and the top. */\n  start?: [number, number];\n  className?: string;\n}\n\n/** A thick lens on a picture. The edge bends a little less than the middle, as glass does. */\nexport function GlassMagnifier({ src, alt, zoom = 2.6, size = 148, start = [0.5, 0.5], className }: GlassMagnifierProps) {\n  const reduced = useReducedMotion();\n  const box = React.useRef<HTMLDivElement>(null);\n  const [place, setPlace] = React.useState({ x: start[0], y: start[1] });\n  const [held, setHeld] = React.useState(false);\n  const [area, setArea] = React.useState({ w: 0, h: 0 });\n  React.useLayoutEffect(() => {\n    const el = box.current;\n    if (!el) return;\n    const watch = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }));\n    watch.observe(el);\n    return () => watch.disconnect();\n  }, []);\n  const to = (x: number, y: number) => setPlace({ x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) });\n  const follow = (e: React.PointerEvent) => {\n    const r = e.currentTarget.getBoundingClientRect();\n    to((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);\n  };\n  const look = (z: number) => ({\n    backgroundImage: `url(${src})`,\n    backgroundSize: `${area.w * z}px ${area.h * z}px`,\n    backgroundPosition: `${size / 2 - place.x * area.w * z}px ${size / 2 - place.y * area.h * z}px`,\n  });\n  return (\n    <div\n      ref={box}\n      data-slot=\"glass-magnifier\"\n      role=\"group\"\n      tabIndex={0}\n      aria-label={`${alt}. Move the lens with the arrow keys.`}\n      onPointerMove={(e) => {\n        setHeld(true);\n        follow(e);\n      }}\n      onPointerDown={follow}\n      onPointerLeave={() => setHeld(false)}\n      onKeyDown={(e) => {\n        const by = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];\n        if (!by) return;\n        e.preventDefault();\n        to(place.x + by[0]! * 0.04, place.y + by[1]! * 0.04);\n      }}\n      className={cn(\"group/lens relative w-full max-w-md cursor-none touch-none rounded-3xl outline-none select-none\", className)}\n    >\n      {/* eslint-disable-next-line @next/next/no-img-element */}\n      <img src={src} alt={alt} draggable={false} className=\"block h-auto w-full rounded-3xl\" />\n      {area.w ? (\n        <motion.span\n          aria-hidden=\"true\"\n          initial={false}\n          animate={{ scale: held && !reduced ? 1.06 : 1 }}\n          transition={{ type: \"spring\", duration: 0.4, bounce: 0.25 }}\n          style={{ width: size, height: size, left: place.x * area.w - size / 2, top: place.y * area.h - size / 2 }}\n          className=\"pointer-events-none absolute overflow-hidden rounded-full shadow-[0_3px_8px_rgb(0_0_0/0.22),0_18px_40px_-8px_rgb(0_0_0/0.5)] group-focus-visible/lens:brightness-110\"\n        >\n          <span style={look(zoom * 0.72)} className=\"absolute inset-0\" />\n          <span style={look(zoom)} className=\"absolute inset-0 [mask-image:radial-gradient(circle_closest-side,#000_84%,transparent_93%)]\" />\n          <span className=\"absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.28),transparent_34%,transparent_72%,rgb(0_0_0/0.16))]\" />\n        </motion.span>\n      ) : null}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

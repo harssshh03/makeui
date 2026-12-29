@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "content",
+  "type": "registry:block",
+  "title": "Content",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/content.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ContentProps {\n  title: string;\n  /** Who and when. */\n  by: React.ReactNode;\n  /** Headings make the small menu, so give them ids. */\n  sections: { id: string; title: string; body: React.ReactNode }[];\n  className?: string;\n}\n\n/** Lines of about sixty letters, with a menu that shows where you are. */\nexport function Content({ title, by, sections, className }: ContentProps) {\n  const id = React.useId();\n  const spring = useSettle();\n  const body = React.useRef<HTMLDivElement>(null);\n  const [on, setOn] = React.useState(sections[0]?.id);\n  React.useEffect(() => {\n    const heads = [...(body.current?.querySelectorAll(\"section\") ?? [])];\n    const watch = new IntersectionObserver((seen) => seen.forEach((s) => s.isIntersecting && setOn((s.target as HTMLElement).dataset.id)), { rootMargin: \"-25% 0px -65%\" });\n    heads.forEach((h) => watch.observe(h));\n    return () => watch.disconnect();\n  }, []);\n  return (\n    <article data-slot=\"content\" className={cn(\"@container w-full rounded-4xl bg-bg px-6 py-10 text-fg @3xl:px-12 @3xl:py-14\", className)}>\n      <header className=\"max-w-xl\">\n        <h1 className=\"m-0 text-[clamp(2rem,6cqw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.045em] text-balance\">{title}</h1>\n        <div className=\"mt-5 text-sm text-muted-foreground\">{by}</div>\n      </header>\n      <div className=\"mt-10 grid gap-10 @xl:grid-cols-[9rem_minmax(0,1fr)]\">\n        <nav aria-label=\"In this story\" className=\"hidden @xl:block\">\n          <ul className=\"sticky top-24 m-0 -ml-3 list-none p-0 text-sm\">\n            {sections.map((s) => (\n              <li key={s.id} className=\"relative isolate\">\n                {on === s.id ? <motion.span layoutId={`${id}-on`} transition={spring} className=\"absolute inset-0 -z-10 rounded-xl bg-accent\" /> : null}\n                <a href={`#${s.id}`} aria-current={on === s.id ? \"location\" : undefined} className={cn(\"block rounded-xl px-3 py-2 no-underline outline-none transition-colors focus-visible:bg-brand/12\", on === s.id ? \"font-medium text-fg\" : \"text-muted-foreground hover:text-fg\")}>\n                  {s.title}\n                </a>\n              </li>\n            ))}\n          </ul>\n        </nav>\n        <div\n          ref={body}\n          className=\"max-w-[62ch] text-base leading-[1.7] text-body [&_a]:font-medium [&_a]:text-fg [&_a]:underline [&_a]:decoration-line-strong [&_a]:underline-offset-4 [&_blockquote]:mx-0 [&_blockquote]:my-6 [&_blockquote]:text-xl [&_blockquote]:leading-snug [&_blockquote]:font-medium [&_blockquote]:tracking-[-0.02em] [&_blockquote]:text-fg [&_img]:my-6 [&_img]:w-full [&_img]:rounded-[22px] [&_p]:my-0 [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-fg\"\n        >\n          {sections.map((s) => (\n            <section key={s.id} id={s.id} data-id={s.id} className=\"scroll-mt-24 [&+&]:mt-10\">\n              <h2 className=\"mt-0 mb-3 text-xl leading-tight font-semibold tracking-[-0.025em] text-fg\">{s.title}</h2>\n              {s.body}\n            </section>\n          ))}\n        </div>\n      </div>\n    </article>\n  );\n}\n"
+    }
+  ]
+}

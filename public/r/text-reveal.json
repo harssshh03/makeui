@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-reveal",
+  "type": "registry:ui",
+  "title": "Text reveal",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/text-reveal.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from \"motion/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TextRevealProps {\n  children: string;\n  /** The box that scrolls, when it is not the page. */\n  container?: React.RefObject<HTMLElement | null>;\n  className?: string;\n}\n\n/** Follows your scroll both ways, so you can read back as well as on. */\nexport function TextReveal({ children, container, className }: TextRevealProps) {\n  const ref = React.useRef<HTMLParagraphElement>(null);\n  const { scrollYProgress } = useScroll({ target: ref, container, offset: [\"start 0.9\", \"end 0.45\"] });\n  const words = children.split(\" \");\n  return (\n    <p ref={ref} data-slot=\"text-reveal\" className={cn(\"m-0 text-2xl leading-snug font-medium tracking-[-0.02em] text-pretty text-fg\", className)}>\n      {words.map((word, i) => (\n        <React.Fragment key={i}>\n          <Word progress={scrollYProgress} from={i / words.length} to={(i + 2.5) / (words.length + 1.5)}>\n            {word}\n          </Word>{\" \"}\n        </React.Fragment>\n      ))}\n    </p>\n  );\n}\n\nfunction Word({ children, progress, from, to }: { children: string; progress: MotionValue<number>; from: number; to: number }) {\n  const reduced = useReducedMotion();\n  const opacity = useTransform(progress, [from, to], [0.18, 1]);\n  return <motion.span style={{ opacity: reduced ? 1 : opacity }}>{children}</motion.span>;\n}\n"
+    }
+  ]
+}

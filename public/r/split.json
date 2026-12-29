@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "split",
+  "type": "registry:ui",
+  "title": "Split",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/split.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SplitProps {\n  children: string;\n  /** How far letters fly, in pixels. */\n  spread?: number;\n  className?: string;\n}\n\n/** Always the same mess for the same word, so it can fly apart and come home again. */\nconst spot = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1) * 2;\n\n/** Point at it, or press it, and the letters let go of each other. */\nexport function Split({ children, spread = 34, className }: SplitProps) {\n  const reduced = useReducedMotion();\n  const [apart, setApart] = React.useState(false);\n  let n = 0;\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"split\"\n      aria-label={children}\n      onPointerEnter={(e) => e.pointerType === \"mouse\" && setApart(true)}\n      onPointerLeave={() => setApart(false)}\n      onClick={() => setApart(!apart)}\n      className={cn(\n        \"cursor-pointer touch-manipulation border-0 bg-transparent p-6 text-5xl leading-none font-semibold tracking-[-0.045em] text-fg outline-none select-none focus-visible:text-brand-text\",\n        className,\n      )}\n    >\n      {children.split(\" \").map((word, w) => (\n        <span key={w} className=\"inline-block whitespace-nowrap\">\n          {w ? \"\\u00a0\" : null}\n          {[...word].map((letter) => {\n            const i = n++;\n            return (\n              <motion.span\n                key={i}\n                aria-hidden=\"true\"\n                initial={false}\n                animate={apart && !reduced ? { x: spot(i, 1) * spread * 0.6, y: spot(i, 2) * spread, rotate: spot(i, 3) * 32 } : { x: 0, y: 0, rotate: 0 }}\n                transition={reduced ? still : { type: \"spring\", stiffness: 260, damping: apart ? 14 : 20, mass: 0.7 + Math.abs(spot(i, 4)) * 0.3 }}\n                className=\"inline-block\"\n              >\n                {letter}\n              </motion.span>\n            );\n          })}\n        </span>\n      ))}\n    </button>\n  );\n}\n"
+    }
+  ]
+}

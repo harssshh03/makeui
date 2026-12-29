@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trial-banner",
+  "type": "registry:ui",
+  "title": "Trial banner",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/trial-banner.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { XIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TrialBannerProps {\n  /** Days that are left. */\n  left: number;\n  /** Days in the whole trial. */\n  days?: number;\n  onKeep?: () => void;\n  /** Leave it out and the banner cannot be sent away. */\n  onDismiss?: () => void;\n  className?: string;\n}\n\n/** A row of days, the ones that are gone in grey. It only gets warmer near the end. */\nexport function TrialBanner({ left, days = 14, onKeep, onDismiss, className }: TrialBannerProps) {\n  const soon = left <= 3;\n  return (\n    <div data-slot=\"trial-banner\" className={cn(\"@container w-full max-w-xl\", className)}>\n      <div className={cn(\"flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] py-2.5 pr-2.5 pl-4.5 text-sm text-fg shadow-[var(--shadow-tactile-surface)] transition-colors duration-300\", soon ? \"bg-[color-mix(in_srgb,var(--chart-2)_14%,var(--bg))]\" : \"bg-bg\")}>\n        <p className=\"m-0 min-w-0 flex-1 whitespace-nowrap\">\n          <Swap id={left}>\n            <b className=\"font-semibold tabular-nums\">{left > 1 ? `${left} days left` : left === 1 ? \"Last day today\" : \"Your trial is over\"}</b>\n          </Swap>\n          <span className=\"text-body @max-md:hidden\"> {left ? \"to look around\" : \"and your notes are safe\"}</span>\n        </p>\n        <span aria-hidden=\"true\" className=\"flex items-center gap-[3px] @max-sm:order-3 @max-sm:w-full\">\n          {Array.from({ length: days }, (_, i) => {\n            const gone = i < days - left;\n            const today = i === days - left;\n            return <span key={i} className={cn(\"rounded-full transition-[height,background-color] duration-300 @max-sm:flex-1 @sm:w-[5px]\", gone ? \"h-2 bg-line-strong\" : soon ? \"bg-chart-2\" : \"bg-brand\", !gone && (today ? \"h-5\" : \"h-3.5\"))} />;\n          })}\n        </span>\n        <span className=\"flex items-center gap-1\">\n          <Btn tone=\"solid\" onClick={onKeep}>\n            Keep it\n          </Btn>\n          {onDismiss ? (\n            <Btn size=\"icon\" tone=\"quiet\" aria-label=\"Not now\" onClick={onDismiss} className=\"size-9\">\n              <XIcon weight=\"bold\" className=\"size-3.5\" />\n            </Btn>\n          ) : null}\n        </span>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

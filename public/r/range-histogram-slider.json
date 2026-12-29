@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "range-histogram-slider",
+  "type": "registry:ui",
+  "title": "Range histogram slider",
+  "dependencies": [
+    "@base-ui/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/range-histogram-slider.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { Slider as BaseSlider } from \"@base-ui/react/slider\";\nimport { motion } from \"motion/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface RangeHistogramSliderProps {\n  /** How many there are in each equal step from min to max. */\n  counts: number[];\n  min: number;\n  max: number;\n  /** Lowest and highest value chosen. */\n  value: [number, number];\n  onValueChange: (value: [number, number]) => void;\n  label: string;\n  step?: number;\n  /** Turns a number into words, such as a price. */\n  format?: (value: number) => string;\n  className?: string;\n}\n\n/** The bars show what is out there, so nobody picks a range with nothing in it. */\nexport function RangeHistogramSlider({ counts, min, max, value, onValueChange, label, step = 1, format = String, className }: RangeHistogramSliderProps) {\n  const spring = useSettle();\n  const top = Math.max(...counts, 1);\n  const size = (max - min) / counts.length;\n  const [low, high] = value;\n  const total = counts.reduce((sum, n, i) => {\n    const from = min + i * size;\n    const covered = Math.max(0, Math.min(high, from + size) - Math.max(low, from)) / size;\n    return sum + n * covered;\n  }, 0);\n\n  return (\n    <BaseSlider.Root\n      data-slot=\"range-histogram-slider\"\n      min={min}\n      max={max}\n      step={step}\n      value={value}\n      minStepsBetweenValues={1}\n      onValueChange={(next) => Array.isArray(next) && onValueChange([next[0] ?? low, next[1] ?? high])}\n      className={cn(\"w-full text-sm text-fg\", className)}\n    >\n      <div className=\"mb-4 flex items-baseline justify-between gap-3\">\n        <BaseSlider.Label className=\"font-medium\">{label}</BaseSlider.Label>\n        <span className=\"text-muted-foreground tabular-nums\">{Math.round(total)} match</span>\n      </div>\n      <div aria-hidden=\"true\" className=\"flex h-20 items-end gap-0.5 px-2.5\">\n        {counts.map((n, i) => {\n          const mid = min + (i + 0.5) * size;\n          const on = mid >= low && mid <= high;\n          return (\n            <motion.span\n              key={i}\n              initial={{ height: 0 }}\n              animate={{ height: `${Math.max(3, (n / top) * 100)}%` }}\n              transition={{ ...spring, delay: i * 0.012 }}\n              className={cn(\"flex-1 rounded-t-[3px] transition-colors duration-150\", on ? \"bg-brand\" : \"bg-line-strong\")}\n            />\n          );\n        })}\n      </div>\n      <BaseSlider.Control className=\"flex h-8 cursor-pointer touch-none items-center px-2.5\">\n        <BaseSlider.Track className=\"relative h-1 w-full rounded-full bg-line-strong\">\n          <BaseSlider.Indicator className=\"rounded-full bg-brand\" />\n          {([\"Lowest\", \"Highest\"] as const).map((name, i) => (\n            <BaseSlider.Thumb\n              key={name}\n              index={i}\n              aria-label={`${name} ${label.toLowerCase()}`}\n              getAriaValueText={(_, v) => format(v)}\n              className=\"size-5 cursor-grab rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.22)] transition-shadow outline-none has-focus-visible:shadow-[var(--focus-ring)] active:cursor-grabbing\"\n            />\n          ))}\n        </BaseSlider.Track>\n      </BaseSlider.Control>\n      <div className=\"flex justify-between px-0.5 font-medium tabular-nums\">\n        <span>{format(low)}</span>\n        <span>{format(high)}</span>\n      </div>\n    </BaseSlider.Root>\n  );\n}\n"
+    }
+  ]
+}

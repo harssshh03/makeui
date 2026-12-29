@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MakeUI",
     short_name: "MakeUI",
     description:
-      "Crisp, tactile, animated React component library built with Tailwind CSS v4, Motion, and Base UI primitives.",
+      "React components with weight and spring.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fafafa",
-    theme_color: "#2563eb",
+    background_color: "#ececee",
+    theme_color: "#6c70f1",
     icons: [
       {
         src: "/icon.svg",

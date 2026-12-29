@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-morph",
+  "type": "registry:ui",
+  "title": "Text morph",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/text-morph.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { AnimatePresence, motion } from \"motion/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface TextMorphProps {\n  children: string;\n  className?: string;\n}\n\n/** Letters both words have in common walk over. The rest fade in where they are needed. */\nexport function TextMorph({ children, className }: TextMorphProps) {\n  const spring = useSettle();\n  const seen = new Map<string, number>();\n  const letters = [...children].map((text) => {\n    const n = (seen.get(text) ?? 0) + 1;\n    seen.set(text, n);\n    return { id: `${text}${n}`, text };\n  });\n  return (\n    <span data-slot=\"text-morph\" className={cn(\"relative inline-flex whitespace-pre\", className)}>\n      <span className=\"sr-only\" aria-live=\"polite\">\n        {children}\n      </span>\n      <AnimatePresence mode=\"popLayout\" initial={false}>\n        {letters.map((l) => (\n          <motion.span\n            key={l.id}\n            aria-hidden=\"true\"\n            layout=\"position\"\n            initial={{ opacity: 0, scale: 0.7, filter: \"blur(3px)\" }}\n            animate={{ opacity: 1, scale: 1, filter: \"blur(0px)\" }}\n            exit={{ opacity: 0, scale: 0.7, filter: \"blur(3px)\" }}\n            transition={{ ...spring, opacity: { duration: 0.16 }, filter: { duration: 0.16 } }}\n            className=\"inline-block\"\n          >\n            {l.text}\n          </motion.span>\n        ))}\n      </AnimatePresence>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

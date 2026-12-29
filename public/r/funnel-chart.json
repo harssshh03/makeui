@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "funnel-chart",
+  "type": "registry:ui",
+  "title": "Funnel chart",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/funnel-chart.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { ArrowDownIcon } from \"@phosphor-icons/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface FunnelChartProps {\n  /** Steps in order, each with how many got there. */\n  steps: { label: string; value: number }[];\n  title: string;\n  className?: string;\n}\n\n/** Between two steps it says how many went on, because that is the part you can change. */\nexport function FunnelChart({ steps, title, className }: FunnelChartProps) {\n  const spring = useSettle();\n  const [over, setOver] = React.useState<number | null>(null);\n  const first = steps[0]?.value || 1;\n  const worst = steps.reduce((low, s, i) => (i && s.value / (steps[i - 1]?.value || 1) < (steps[low]?.value ?? 0) / (steps[low - 1]?.value || 1) ? i : low), 1);\n  return (\n    <figure aria-label={title} data-slot=\"funnel-chart\" onPointerLeave={() => setOver(null)} className={cn(\"m-0 flex w-full flex-col text-sm text-fg\", className)}>\n      {steps.map((step, i) => {\n        const share = step.value / first;\n        const before = steps[i - 1];\n        const kept = before ? step.value / (before.value || 1) : 1;\n        return (\n          <div key={step.label} onPointerEnter={() => setOver(i)} className={cn(\"transition-opacity duration-150\", over !== null && over !== i && \"opacity-45\")}>\n            {before ? (\n              <p className={cn(\"m-0 flex items-center gap-1.5 py-1.5 pl-1 text-xs\", i === worst ? \"font-medium text-destructive\" : \"text-muted-foreground\")}>\n                <ArrowDownIcon weight=\"bold\" className=\"size-3\" />\n                {Math.round(kept * 100)}% went on, {(before.value - step.value).toLocaleString(\"en-US\")} left\n              </p>\n            ) : null}\n            <div className=\"flex items-center gap-4\">\n              <span className=\"h-9 flex-1\">\n                <motion.span\n                  initial={{ width: 0 }}\n                  whileInView={{ width: `${Math.max(1.5, share * 100)}%` }}\n                  viewport={{ once: true }}\n                  transition={{ ...spring, delay: i * 0.08 }}\n                  className=\"block h-full rounded-r-[10px] rounded-l-[4px] bg-chart-1\"\n                  style={{ opacity: 1 - i * (0.6 / steps.length) }}\n                />\n              </span>\n              <span className=\"w-28 text-left leading-tight\">\n                <span className=\"block font-semibold tabular-nums\">{step.value.toLocaleString(\"en-US\")}</span>\n                <span className=\"block text-[13px] text-muted-foreground\">{step.label}</span>\n              </span>\n            </div>\n          </div>\n        );\n      })}\n    </figure>\n  );\n}\n"
+    }
+  ]
+}

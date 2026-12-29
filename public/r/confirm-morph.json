@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-morph",
+  "type": "registry:ui",
+  "title": "Confirm morph",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/confirm-morph.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\n\nimport { Btn, still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ConfirmMorphProps {\n  /** Words on the button. */\n  label: string;\n  icon?: React.ReactNode;\n  /** The question, short. */\n  question?: string;\n  /** Words on the button that does it. */\n  confirm?: string;\n  cancel?: string;\n  onConfirm: () => void;\n  className?: string;\n}\n\n/** The button turns into the question. The way out sits where your pointer already is. */\nexport function ConfirmMorph({\n  label,\n  icon,\n  question = \"Sure?\",\n  confirm = \"Delete\",\n  cancel = \"Keep\",\n  onConfirm,\n  className,\n}: ConfirmMorphProps) {\n  const reduced = useReducedMotion();\n  const spring = reduced ? still : ({ type: \"spring\", duration: 0.42, bounce: 0.15 } as const);\n  const [asking, setAsking] = React.useState(false);\n  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0.06 } } };\n  return (\n    <motion.div\n      layout={!reduced}\n      data-slot=\"confirm-morph\"\n      onKeyDown={(e) => e.key === \"Escape\" && setAsking(false)}\n      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAsking(false)}\n      transition={spring}\n      style={{ borderRadius: 16 }}\n      className={cn(\"inline-flex h-11 items-center overflow-hidden text-sm font-medium whitespace-nowrap\", asking ? \"bg-bg p-1 shadow-[var(--shadow-tactile-raised)]\" : \"bg-accent\", className)}\n    >\n      <AnimatePresence mode=\"popLayout\" initial={false}>\n        {asking ? (\n          <motion.div key=\"ask\" layout={reduced ? false : \"position\"} {...fade} transition={spring} className=\"flex items-center gap-1\">\n            <Btn autoFocus tone=\"quiet\" onClick={() => setAsking(false)}>{cancel}</Btn>\n            <span className=\"px-2 text-fg\">{question}</span>\n            <Btn\n              className=\"bg-destructive text-white hover:bg-destructive/85\"\n              onClick={() => {\n                setAsking(false);\n                onConfirm();\n              }}\n            >\n              {confirm}\n            </Btn>\n          </motion.div>\n        ) : (\n          <motion.button\n            key=\"button\"\n            type=\"button\"\n            layout={reduced ? false : \"position\"}\n            {...fade}\n            transition={spring}\n            onClick={() => setAsking(true)}\n            className=\"flex h-full cursor-pointer items-center gap-2 border-0 bg-transparent px-5 text-fg outline-none focus-visible:bg-line-strong focus-visible:shadow-none\"\n          >\n            {icon}\n            {label}\n          </motion.button>\n        )}\n      </AnimatePresence>\n    </motion.div>\n  );\n}\n"
+    }
+  ]
+}

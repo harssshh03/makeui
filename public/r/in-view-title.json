@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "in-view-title",
+  "type": "registry:ui",
+  "title": "In-view title",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/in-view-title.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useInView, useReducedMotion } from \"motion/react\";\n\nimport { still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface InViewTitleProps {\n  children: string;\n  as?: \"h1\" | \"h2\" | \"h3\" | \"p\";\n  /** Seconds between two words. */\n  gap?: number;\n  className?: string;\n}\n\n/** Each word comes up from behind its own line. Screen readers get the whole sentence. */\nexport function InViewTitle({ children, as: Tag = \"h2\", gap = 0.05, className }: InViewTitleProps) {\n  const reduced = useReducedMotion();\n  const ref = React.useRef<HTMLHeadingElement>(null);\n  const seen = useInView(ref, { once: true, amount: 0.6 });\n  return (\n    <Tag ref={ref} data-slot=\"in-view-title\" aria-label={children} className={cn(\"m-0 text-3xl leading-[1.12] font-semibold tracking-[-0.035em] text-balance text-fg\", className)}>\n      {children.split(\" \").map((word, i) => (\n        <React.Fragment key={i}>\n          {i ? \" \" : null}\n          <span aria-hidden=\"true\" className=\"-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom\">\n            <motion.span\n              initial={false}\n              animate={seen || reduced ? { y: \"0%\", rotate: 0 } : { y: \"110%\", rotate: 4 }}\n              transition={reduced ? still : { duration: 0.6, delay: seen ? i * gap : 0, ease: [0.2, 0.8, 0.2, 1] }}\n              className=\"inline-block origin-bottom-left\"\n            >\n              {word}\n            </motion.span>\n          </span>\n        </React.Fragment>\n      ))}\n    </Tag>\n  );\n}\n"
+    }
+  ]
+}

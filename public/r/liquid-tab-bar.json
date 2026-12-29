@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "liquid-tab-bar",
+  "type": "registry:ui",
+  "title": "Liquid tab bar",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/liquid-tab-bar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\nimport { pop, still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface LiquidTab {\n  value: string;\n  label: string;\n  icon: React.ReactNode;\n  /** Icon while it is chosen. */\n  activeIcon?: React.ReactNode;\n}\n\nexport interface LiquidTabBarProps {\n  tabs: LiquidTab[];\n  value: string;\n  onValueChange: (value: string) => void;\n  label: string;\n  className?: string;\n}\n\n/** The drop stretches toward the next tab, then pulls the rest of itself over. */\nexport function LiquidTabBar({ tabs, value, onValueChange, label, className }: LiquidTabBarProps) {\n  const reduced = useReducedMotion();\n  const at = Math.max(0, tabs.findIndex((t) => t.value === value));\n  const [go, setGo] = React.useState({ at, right: true });\n  if (go.at !== at) setGo({ at, right: at > go.at });\n  const lead = reduced ? still : ({ type: \"spring\", duration: 0.32, bounce: 0.1 } as const);\n  const trail = reduced ? still : ({ type: \"spring\", duration: 0.62, bounce: 0.22 } as const);\n  const share = 100 / tabs.length;\n  return (\n    <div role=\"tablist\" aria-label={label} data-slot=\"liquid-tab-bar\" className={cn(\"relative flex h-17 w-full max-w-84 rounded-full bg-bg px-1.5 text-fg shadow-[var(--shadow-tactile-raised)]\", className)}>\n      <span aria-hidden=\"true\" className=\"pointer-events-none absolute inset-x-1.5 inset-y-1.5\">\n        <motion.span\n          initial={false}\n          animate={{ left: `${at * share}%`, right: `${100 - (at + 1) * share}%` }}\n          transition={{ left: go.right ? trail : lead, right: go.right ? lead : trail }}\n          className=\"absolute inset-y-0 rounded-full bg-brand/14\"\n        />\n      </span>\n      {tabs.map((tab, i) => {\n        const on = i === at;\n        return (\n          <button\n            key={tab.value}\n            type=\"button\"\n            role=\"tab\"\n            aria-selected={on}\n            tabIndex={on ? 0 : -1}\n            onClick={() => onValueChange(tab.value)}\n            onKeyDown={(e) => {\n              const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];\n              if (!by) return;\n              const next = (i + by + tabs.length) % tabs.length;\n              onValueChange(tabs[next]!.value);\n              (e.currentTarget.parentElement?.querySelectorAll(\"[role=tab]\")[next] as HTMLElement | undefined)?.focus();\n            }}\n            className={cn(\n              \"relative flex flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border-0 bg-transparent p-0 text-[11px] font-medium outline-none transition-colors duration-200 [-webkit-tap-highlight-color:transparent] focus-visible:bg-brand/14\",\n              on ? \"text-brand-text\" : \"text-muted-foreground hover:text-fg\",\n            )}\n          >\n            <motion.span initial={false} animate={{ y: on ? -1 : 0, scale: on ? 1.06 : 1 }} transition={reduced ? still : pop} className=\"grid size-6 place-items-center\">\n              {on ? (tab.activeIcon ?? tab.icon) : tab.icon}\n            </motion.span>\n            {tab.label}\n          </button>\n        );\n      })}\n    </div>\n  );\n}\n"
+    }
+  ]
+}

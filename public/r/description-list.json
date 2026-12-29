@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "description-list",
+  "type": "registry:block",
+  "title": "Description list",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/description-list.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, CopyIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Swap, useCopy } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface DescriptionListProps {\n  title: string;\n  note?: string;\n  items: {\n    label: string;\n    value: React.ReactNode;\n    /** Text to copy. Adds a small button. */\n    copy?: string;\n  }[];\n  className?: string;\n}\n\n/** Labels keep to one column, so your eye can run down it. */\nexport function DescriptionList({ title, note, items, className }: DescriptionListProps) {\n  const { copied, copy } = useCopy();\n  return (\n    <section data-slot=\"description-list\" className={cn(\"@container w-full rounded-4xl bg-bg p-4 text-sm text-fg\", className)}>\n      <header className=\"px-4 pt-4 pb-5\">\n        <h2 className=\"m-0 text-xl font-semibold tracking-[-0.025em]\">{title}</h2>\n        {note ? <p className=\"mt-1 mb-0 text-muted-foreground\">{note}</p> : null}\n      </header>\n      <dl className=\"m-0\">\n        {items.map((item) => (\n          <div key={item.label} className=\"group grid min-h-12 items-start gap-x-6 rounded-2xl px-4 py-3 odd:bg-accent/60 @md:grid-cols-[10rem_1fr] @3xl:grid-cols-[16rem_1fr]\">\n            <dt className=\"leading-6 text-muted-foreground\">{item.label}</dt>\n            <dd className=\"m-0 flex min-w-0 items-start justify-between gap-3 leading-6\">\n              <span className=\"min-w-0\">{item.value}</span>\n              {item.copy ? (\n                <Btn size=\"icon\" tone=\"quiet\" aria-label={copied === item.copy ? \"Copied\" : `Copy ${item.label.toLowerCase()}`} onClick={() => copy(item.copy!)} className=\"-my-1\">\n                  <Swap id={copied === item.copy ? \"yes\" : \"no\"}>{copied === item.copy ? <CheckIcon weight=\"bold\" className=\"size-4 text-success\" /> : <CopyIcon className=\"size-4\" />}</Swap>\n                </Btn>\n              ) : null}\n            </dd>\n          </div>\n        ))}\n      </dl>\n    </section>\n  );\n}\n"
+    }
+  ]
+}

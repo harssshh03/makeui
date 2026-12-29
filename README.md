@@ -1,12 +1,12 @@
 # MakeUI
 
-Crisp, tactile, animated React component library and docs site (`makeui.xyz`).
+293 React pieces, from a button to a whole screen, plus the site at `makeui.xyz` that shows them.
 
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript strict
 - pnpm, Tailwind CSS v4, Motion (`motion/react`)
-- `@base-ui/react`, `class-variance-authority`, `input-otp`, `shiki`
-- `lucide-react` for UI icons, `simple-icons` for brand logos
+- `@base-ui/react`, `class-variance-authority`, `shiki`
+- `@phosphor-icons/react` for icons, `simple-icons` for brand logos
 
 ## Commands
 
@@ -17,14 +17,28 @@ pnpm typecheck                    # Strict TypeScript check
 pnpm lint                         # ESLint check
 pnpm build                        # Production Next.js build
 pnpm start                        # Serve production build locally
-node scripts/build-registry.mjs   # Regenerate public/r/*.json (20 components)
+pnpm registry                     # Rewrite the shelves and public/r/*.json (also runs before every build)
 ```
 
 ## Configuration (`src/lib/site-config.ts`)
 - `SITE_URL` — canonical URL (`https://makeui.xyz` by default, or `NEXT_PUBLIC_SITE_URL`)
 - `REGISTRY_BASE_URL` — shadcn registry install base (`${SITE_URL}/r`)
-- `BUY_ME_A_COFFEE_USERNAME` — replace `"[USERNAME]"` with your Buy Me a Coffee handle
-- `XMAS_WINDOW` — Christmas mode date range (Dec 1 – Jan 5, visitor local time; test anytime with `?xmas=1` or `?xmas=0`)
+- `SUPPORT_URL` and `GITHUB_URL`: links in the header and footer
+
+## Shelves
+
+`content/pieces.json` lists every piece under its shelf: `component`, `block`, `screen` or `ai`. The shelf decides which page shows it (`/components`, `/blocks`, `/screens`, `/ai`). Its own page is always `/components/<slug>`.
+
+`/saved` lists the pieces a visitor hearted. The list stays in their browser.
+
+## Page views in the footer
+
+The footer shows total page views from Vercel Web Analytics. This only works when the site is hosted on Vercel.
+
+1. Turn on Web Analytics for the project in the Vercel dashboard.
+2. Set `VERCEL_ACCESS_TOKEN` and `VERCEL_PROJECT_ID`. Add `VERCEL_TEAM_ID` if a team owns the project.
+
+Until a number arrives, the footer shows nothing in production. `pnpm dev` shows a hint instead.
 
 ## Registry Install
 
@@ -38,5 +52,16 @@ pnpm dlx shadcn@latest add https://makeui.xyz/r/<component>.json
 npx opennextjs-cloudflare build
 npx wrangler deploy
 ```
+
+## Adding a component
+
+1. Write it in `src/components/ui/<slug>.tsx`. Export `<Name>Props` and put a comment on every prop: the props table on its page is made from them.
+2. Write a small demo in `src/components/demos/<slug>.tsx`. It runs on the page and is shown as the usage example.
+3. Add it to `content/pieces.json`.
+4. Run `pnpm registry`.
+
+`src/lib/generated`, `src/components/demos/index.tsx` and `public/r` are written by that command. Do not edit them by hand.
+
+Inside `src/components/ui`, use `text-muted-foreground`, not `text-muted`. shadcn projects use `muted` as a background colour.
 
 See `SECURITY.md` for manual Cloudflare, WAF, branch protection, and 2FA steps.

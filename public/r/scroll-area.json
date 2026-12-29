@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll area",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/scroll-area.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ScrollArea as BaseScrollArea } from \"@base-ui/react/scroll-area\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ScrollAreaProps extends React.ComponentProps<\"div\"> {\n  /** Which way it scrolls. */\n  axis?: \"y\" | \"x\";\n  /** Classes for the part that holds the content. */\n  inner?: string;\n}\n\n/** Thin bar that shows when you scroll or come close, and edges that fade only while there is more. */\nexport function ScrollArea({ axis = \"y\", inner, className, children, ...props }: ScrollAreaProps) {\n  const y = axis === \"y\";\n  const mask = y\n    ? \"[mask-image:linear-gradient(to_bottom,transparent,#000_min(28px,var(--scroll-area-overflow-y-start)),#000_calc(100%-min(28px,var(--scroll-area-overflow-y-end))),transparent)]\"\n    : \"[mask-image:linear-gradient(to_right,transparent,#000_min(28px,var(--scroll-area-overflow-x-start)),#000_calc(100%-min(28px,var(--scroll-area-overflow-x-end))),transparent)]\";\n  return (\n    <BaseScrollArea.Root data-slot=\"scroll-area\" className={cn(\"relative min-h-0 overflow-hidden\", className)} {...props}>\n      <BaseScrollArea.Viewport className={cn(\"size-full overscroll-contain rounded-[inherit] outline-none focus-visible:bg-brand/14\", mask)}>\n        <BaseScrollArea.Content className={inner}>{children}</BaseScrollArea.Content>\n      </BaseScrollArea.Viewport>\n      <BaseScrollArea.Scrollbar\n        orientation={y ? \"vertical\" : \"horizontal\"}\n        className={cn(\n          \"group/bar flex touch-none p-0.75 opacity-0 transition-opacity duration-200 data-hovering:opacity-100 data-scrolling:opacity-100 data-scrolling:duration-0\",\n          y ? \"w-3 justify-center\" : \"h-3 flex-col justify-center\",\n        )}\n      >\n        <BaseScrollArea.Thumb className={cn(\"rounded-full bg-fg/22 transition-[width,height,background-color] duration-150 group-hover/bar:bg-fg/45\", y ? \"w-1 group-hover/bar:w-1.5\" : \"h-1 group-hover/bar:h-1.5\")} />\n      </BaseScrollArea.Scrollbar>\n    </BaseScrollArea.Root>\n  );\n}\n"
+    }
+  ]
+}

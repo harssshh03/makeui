@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast-stack",
+  "type": "registry:ui",
+  "title": "Toast stack",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/toast-stack.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { XIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface StackedToast {\n  id: string;\n  title: string;\n  note?: string;\n  icon?: React.ReactNode;\n}\n\nexport interface ToastStackProps {\n  /** Newest last. */\n  toasts: StackedToast[];\n  /** Runs when one is thrown away or closed. */\n  onRemove: (id: string) => void;\n  /** Most to show in the pile. */\n  max?: number;\n  className?: string;\n}\n\nconst HEIGHT = 68;\n\n/** The newest is on top. Point at the pile to read them all, or throw one sideways. */\nexport function ToastStack({ toasts, onRemove, max = 3, className }: ToastStackProps) {\n  const reduced = useReducedMotion();\n  const spring = reduced ? still : ({ type: \"spring\", duration: 0.45, bounce: 0.12 } as const);\n  const [open, setOpen] = React.useState(false);\n  const fan = open && toasts.length > 1;\n  const pile = [...toasts].reverse();\n  const shown = fan ? pile : pile.slice(0, max);\n  const height = fan ? shown.length * (HEIGHT + 8) - 8 : shown.length ? HEIGHT + (shown.length - 1) * 11 : 0;\n  return (\n    <motion.ol\n      aria-label=\"Messages\"\n      aria-live=\"polite\"\n      data-slot=\"toast-stack\"\n      initial={false}\n      animate={{ height }}\n      transition={spring}\n      onPointerEnter={() => setOpen(true)}\n      onPointerLeave={() => setOpen(false)}\n      onFocus={() => setOpen(true)}\n      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}\n      className={cn(\"relative m-0 w-full max-w-80 list-none p-0 text-left text-sm text-fg\", className)}\n    >\n      <AnimatePresence initial={false}>\n        {shown.map((toast, i) => (\n          <motion.li\n            key={toast.id}\n            drag={i === 0 || fan ? \"x\" : false}\n            dragSnapToOrigin\n            dragElastic={0.7}\n            dragConstraints={{ left: 0, right: 0 }}\n            onDragEnd={(_, info) => Math.abs(info.offset.x + info.velocity.x * 0.2) > 110 && onRemove(toast.id)}\n            initial={{ opacity: 0, y: reduced ? 0 : 60, scale: 0.94 }}\n            animate={{ opacity: 1, y: fan ? -i * (HEIGHT + 8) : -i * 11, scale: fan ? 1 : 1 - i * 0.05 }}\n            exit={{ opacity: 0, x: reduced ? 0 : 80, transition: { duration: 0.18 } }}\n            transition={spring}\n            style={{ height: HEIGHT, zIndex: 50 - i, transformOrigin: \"50% 100%\" }}\n            className=\"group absolute inset-x-0 bottom-0 flex touch-pan-y items-center gap-3 rounded-[20px] bg-bg pr-3 pl-4 shadow-[var(--shadow-tactile-raised)]\"\n          >\n            <span className={cn(\"flex min-w-0 flex-1 items-center gap-3 transition-opacity duration-200\", !fan && i > 0 && \"opacity-0\")}>\n              {toast.icon}\n              <span className=\"flex min-w-0 flex-col leading-snug\">\n                <span className=\"truncate font-medium\">{toast.title}</span>\n                {toast.note ? <span className=\"truncate text-[13px] text-muted-foreground\">{toast.note}</span> : null}\n              </span>\n            </span>\n            <Btn size=\"icon\" tone=\"quiet\" aria-label={`Close ${toast.title}`} onClick={() => onRemove(toast.id)} className=\"opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100\">\n              <XIcon weight=\"bold\" className=\"size-3.5\" />\n            </Btn>\n          </motion.li>\n        ))}\n      </AnimatePresence>\n    </motion.ol>\n  );\n}\n"
+    }
+  ]
+}

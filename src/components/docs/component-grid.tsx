@@ -2,84 +2,104 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { useInView } from "motion/react";
 
-import type { ComponentMeta } from "@/lib/components-catalog";
+import { ComponentPreview } from "@/components/docs/component-preview";
+import { SaveButton } from "@/components/docs/save-button";
+import { getComponentMeta, type ComponentMeta } from "@/lib/components-catalog";
 import { cn } from "@/lib/utils";
 
-const HOVER_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
+/** Room each kind of piece is laid out in before it is scaled to the card. */
+const ROOM = { component: 440, ai: 500, block: 1120, screen: 1280 };
 
-export function ComponentGrid({
-  items,
-  showCta = false,
-  layoutId = "makeui-component-list-hover",
-}: {
-  items: ComponentMeta[];
-  showCta?: boolean;
-  layoutId?: string;
-}) {
-  const prefersReducedMotion = useReducedMotion();
-  const [hoveredSlug, setHoveredSlug] = React.useState<string | null>(null);
+/** The real piece, switched off and scaled to fit. It only runs while it is near the screen. */
+export function Thumbnail({ slug, className }: { slug: string; className?: string }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const piece = React.useRef<HTMLDivElement>(null);
+  const near = useInView(box, { margin: "400px 0px" });
+  const kind = getComponentMeta(slug)?.kind ?? "component";
+  const room = ROOM[kind];
+  const page = kind === "block" || kind === "screen";
+  const [fit, setFit] = React.useState<number | null>(null);
+
+  // Small things stay life size. Big ones shrink until they fit, and very tall ones run off the bottom edge.
+  React.useEffect(() => {
+    if (!near || !box.current || !piece.current) return;
+    const watch = new ResizeObserver(() => {
+      const [outer, inner] = [box.current, piece.current];
+      if (!outer || !inner || inner.querySelector("[data-demo-wait]")) return;
+      const pad = page ? 0 : 32;
+      const wide = (outer.clientWidth - pad) / room;
+      const tall = (outer.clientHeight - pad) / inner.offsetHeight;
+      setFit(page ? wide : Math.max(Math.min(1, tall, wide * 1.15), Math.min(0.5, wide)));
+    });
+    watch.observe(box.current);
+    watch.observe(piece.current);
+    return () => watch.disconnect();
+  }, [near, page, room]);
 
   return (
     <div
-      onPointerLeave={() => setHoveredSlug(null)}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      ref={box}
+      aria-hidden="true"
+      inert
+      className={cn("pointer-events-none relative h-52 overflow-hidden rounded-2xl bg-tray", className)}
     >
-      {items.map((item) => {
-        const isHovered = hoveredSlug === item.slug;
-        return (
-          <Link
-            key={item.slug}
-            href={`/components/${item.slug}`}
-            onPointerEnter={() => setHoveredSlug(item.slug)}
-            onFocus={() => setHoveredSlug(item.slug)}
-            onBlur={() => setHoveredSlug(null)}
-            className={cn(
-              "group relative flex flex-col justify-between rounded-xl border border-line bg-bg p-4 no-underline outline-none shadow-[var(--shadow-tactile-surface)] transition-colors focus-visible:ring-2 focus-visible:ring-ring/35",
-              showCta && "p-5",
-            )}
+      {near ? (
+        <div
+          className={cn(
+            "absolute inset-0 flex justify-center transition-[scale,opacity] duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:scale-[1.03] motion-reduce:transform-none",
+            page ? "items-start" : "items-center",
+            fit === null && "opacity-0",
+          )}
+        >
+          <div
+            ref={piece}
+            style={{ width: room, height: kind === "screen" ? 800 : undefined, scale: fit ?? 0.5 }}
+            className={cn("flex shrink-0 justify-center", page ? "origin-top" : "origin-center")}
           >
-            <AnimatePresence>
-              {isHovered ? (
-                <motion.span
-                  layoutId={layoutId}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={prefersReducedMotion ? { duration: 0.06 } : HOVER_SPRING}
-                  className="pointer-events-none absolute inset-0 rounded-[11px] bg-[#eeece6]/75 dark:bg-[#232328]/85"
-                />
-              ) : null}
-            </AnimatePresence>
-
-            <div className="relative z-10">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-fg">
-                  {item.name}
-                </span>
-                <span className="rounded-sm bg-bg/90 px-1.5 py-0.5 font-mono text-[10px] text-muted ring-1 ring-line">
-                  {item.category}
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-body">
-                {item.summary}
-              </p>
-            </div>
-
-            {showCta ? (
-              <span className="relative z-10 mt-4 inline-flex items-center gap-1 text-xs font-medium text-fg">
-                Live demo &amp; code
-                <ArrowRight
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </span>
-            ) : null}
-          </Link>
-        );
-      })}
+            <ComponentPreview slug={slug} />
+          </div>
+        </div>
+      ) : null}
     </div>
+  );
+}
+
+/** One piece of the library: live picture, name, and a heart to keep it. */
+export function LibraryCard({ item }: { item: ComponentMeta }) {
+  return (
+    // The link covers the card from inside the title, so live demos are never nested in it.
+    <li className="group relative min-w-0 rounded-2xl has-[a:focus-visible]:shadow-[var(--focus-ring)]">
+      <Thumbnail slug={item.slug} />
+      <div className="mt-3 flex items-start gap-2 pl-1">
+        <div className="min-w-0 flex-1">
+          <h2 className="flex items-center gap-2 text-[15px] font-medium text-fg">
+            <Link
+              href={`/components/${item.slug}`}
+              className="no-underline outline-none after:absolute after:inset-0 after:content-[''] focus-visible:shadow-none"
+            >
+              {item.name}
+            </Link>
+            {item.isNew ? <span className="text-xs font-medium text-muted">New</span> : null}
+          </h2>
+          <p className="mt-0.5 text-sm text-body">{item.summary}</p>
+        </div>
+        <SaveButton slug={item.slug} name={item.name} className="z-10 -mt-1.5 text-muted" />
+      </div>
+    </li>
+  );
+}
+
+export const cardGrid =
+  "m-0 grid list-none gap-x-5 gap-y-9 p-0 sm:grid-cols-2 xl:grid-cols-3";
+
+export function ComponentGrid({ items }: { items: ComponentMeta[] }) {
+  return (
+    <ul className={cardGrid}>
+      {items.map((item) => (
+        <LibraryCard key={item.slug} item={item} />
+      ))}
+    </ul>
   );
 }

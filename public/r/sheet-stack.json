@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet-stack",
+  "type": "registry:ui",
+  "title": "Sheet stack",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/sheet-stack.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { CaretLeftIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, still } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SheetStackPage {\n  id: string;\n  title: string;\n  /** Gets a function that opens another sheet by its id. */\n  content: (open: (id: string) => void) => React.ReactNode;\n}\n\nexport interface SheetStackProps {\n  /** Every sheet there is. The first one is at the bottom. */\n  pages: SheetStackPage[];\n  /** Sheets that are open at first, bottom to top. */\n  defaultOpen?: string[];\n  className?: string;\n}\n\n/** Each new sheet pushes the ones below back. Press a lower one, or Escape, to return to it. */\nexport function SheetStack({ pages, defaultOpen, className }: SheetStackProps) {\n  const spring = useReducedMotion() ? still : ({ type: \"spring\", duration: 0.45, bounce: 0.1 } as const);\n  const [stack, setStack] = React.useState(defaultOpen ?? [pages[0]?.id ?? \"\"]);\n  const open = (id: string) => setStack((s) => (s.includes(id) ? s : [...s, id]));\n  const cut = (n: number) => setStack((s) => s.slice(0, Math.max(1, n)));\n\n  return (\n    <div\n      data-slot=\"sheet-stack\"\n      onKeyDown={(e) => e.key === \"Escape\" && cut(stack.length - 1)}\n      className={cn(\"relative h-88 w-full max-w-80 overflow-hidden text-left text-sm text-fg\", className)}\n    >\n      <AnimatePresence initial={false}>\n        {stack.map((id, i) => {\n          const page = pages.find((p) => p.id === id);\n          const deep = stack.length - 1 - i;\n          if (!page) return null;\n          return (\n            <motion.section\n              key={id}\n              aria-label={page.title}\n              initial={{ y: \"104%\" }}\n              animate={{ y: 22 - deep * 11, scale: 1 - deep * 0.05 }}\n              exit={{ y: \"104%\" }}\n              transition={spring}\n              style={{ zIndex: i, transformOrigin: \"50% 0\" }}\n              className=\"absolute inset-x-2 inset-y-0 rounded-[28px] bg-bg p-5 shadow-[var(--shadow-tactile-raised)]\"\n            >\n              <div className={cn(\"transition-opacity duration-200\", deep && \"opacity-30\")} inert={deep > 0}>\n                <header className=\"mb-3 flex h-9 items-center gap-2\">\n                  {i > 0 ? (\n                    <Btn size=\"icon\" tone=\"quiet\" aria-label=\"Back\" className=\"-ml-2\" onClick={() => cut(i)}>\n                      <CaretLeftIcon weight=\"bold\" className=\"size-4\" />\n                    </Btn>\n                  ) : null}\n                  <h3 className=\"m-0 text-[17px] font-semibold tracking-tight\">{page.title}</h3>\n                </header>\n                {page.content(open)}\n              </div>\n              {deep ? <button type=\"button\" aria-label={`Back to ${page.title}`} onClick={() => cut(i + 1)} className=\"absolute inset-0 cursor-pointer rounded-[28px] border-0 bg-transparent outline-none focus-visible:shadow-[var(--focus-ring)]\" /> : null}\n            </motion.section>\n          );\n        })}\n      </AnimatePresence>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

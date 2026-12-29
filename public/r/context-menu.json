@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context menu",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/dropdown-menu.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/context-menu.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ContextMenu as BaseContextMenu } from \"@base-ui/react/context-menu\";\n\nimport { DropdownMenuItems, type DropdownMenuEntry } from \"@/components/ui/dropdown-menu\";\nimport { popup } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ContextMenuProps {\n  /** The area to right click, or press and hold on a phone. */\n  children: React.ReactNode;\n  /** Same shape as the items of a dropdown menu. */\n  items: DropdownMenuEntry[];\n  className?: string;\n}\n\n/** Opens under the pointer. On a phone, press and hold. */\nexport function ContextMenu({ children, items, className }: ContextMenuProps) {\n  return (\n    <BaseContextMenu.Root>\n      <BaseContextMenu.Trigger data-slot=\"context-menu\" className={cn(\"transition-[scale,filter] duration-200 ease-out select-none data-popup-open:scale-[0.985] data-popup-open:brightness-95 motion-reduce:data-popup-open:scale-100\", className)}>\n        {children}\n      </BaseContextMenu.Trigger>\n      <BaseContextMenu.Portal>\n        <BaseContextMenu.Positioner className=\"z-50 outline-none\">\n          <BaseContextMenu.Popup className={cn(popup, \"min-w-52\")}>\n            <DropdownMenuItems items={items} />\n          </BaseContextMenu.Popup>\n        </BaseContextMenu.Positioner>\n      </BaseContextMenu.Portal>\n    </BaseContextMenu.Root>\n  );\n}\n"
+    }
+  ]
+}

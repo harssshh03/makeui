@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "onboarding-checklist",
+  "type": "registry:ui",
+  "title": "Onboarding checklist",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/onboarding-checklist.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\nimport { CheckIcon } from \"@phosphor-icons/react\";\n\nimport { Btn, Fold, Mark, Panel, PanelHead, settle, Swap } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface OnboardingStep {\n  id: string;\n  title: string;\n  note: string;\n  /** Words on the button. */\n  action: string;\n}\n\nexport interface OnboardingChecklistProps {\n  steps: OnboardingStep[];\n  /** Ids of the finished steps. */\n  done: string[];\n  /** Runs when the button of a step is pressed. */\n  onAction: (step: OnboardingStep) => void;\n  title?: string;\n  className?: string;\n}\n\n/** Only the next step is open. Finish it and the one after opens by itself. */\nexport function OnboardingChecklist({ steps, done, onAction, title = \"Getting started\", className }: OnboardingChecklistProps) {\n  const [picked, setPicked] = React.useState<string | null>(null);\n  const next = steps.find((s) => !done.includes(s.id));\n  const open = picked && !done.includes(picked) ? picked : next?.id;\n  const share = steps.length ? done.length / steps.length : 0;\n  return (\n    <Panel data-slot=\"onboarding-checklist\" className={cn(\"max-w-84\", className)}>\n      <PanelHead\n        title={next ? title : \"All set\"}\n        note={next ? `${steps.length - done.length} to go` : \"You know your way around now\"}\n        icon={\n          <span className=\"relative grid size-10 place-items-center\">\n            <svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" className=\"absolute inset-0 -rotate-90\">\n              <circle cx=\"20\" cy=\"20\" r=\"17\" fill=\"none\" stroke=\"var(--accent)\" strokeWidth=\"4\" />\n              <motion.circle cx=\"20\" cy=\"20\" r=\"17\" fill=\"none\" stroke=\"var(--brand)\" strokeWidth=\"4\" strokeLinecap=\"round\" initial={false} animate={{ pathLength: share, opacity: share ? 1 : 0 }} transition={settle} />\n            </svg>\n            <span className=\"text-[13px] font-semibold tabular-nums\">\n              <Swap id={done.length}>{next ? done.length : <CheckIcon weight=\"bold\" className=\"size-4 text-brand\" />}</Swap>\n            </span>\n          </span>\n        }\n      />\n      <ol className=\"m-0 mt-3 flex list-none flex-col p-0\">\n        {steps.map((step) => {\n          const ok = done.includes(step.id);\n          const on = step.id === open;\n          return (\n            <li key={step.id}>\n              <button\n                type=\"button\"\n                aria-expanded={on}\n                disabled={ok}\n                onClick={() => setPicked(step.id)}\n                className=\"flex h-11 w-full items-center gap-3 rounded-xl border-0 bg-transparent px-1 text-left text-sm text-fg outline-none enabled:cursor-pointer focus-visible:shadow-[var(--focus-ring)]\"\n              >\n                <Mark state={ok ? \"done\" : \"waiting\"} />\n                <span className={cn(\"relative font-medium transition-colors\", ok && \"text-muted-foreground\")}>\n                  {step.title}\n                  <motion.span aria-hidden=\"true\" initial={false} animate={{ scaleX: ok ? 1 : 0 }} transition={settle} className=\"absolute top-1/2 left-0 h-px w-full origin-left bg-muted-foreground\" />\n                </span>\n              </button>\n              <Fold open={on} className=\"pb-3 pl-9\">\n                <p className=\"m-0 mb-3 leading-snug text-muted-foreground\">{step.note}</p>\n                <Btn tone=\"solid\" onClick={() => onAction(step)}>\n                  {step.action}\n                </Btn>\n              </Fold>\n            </li>\n          );\n        })}\n      </ol>\n    </Panel>\n  );\n}\n"
+    }
+  ]
+}

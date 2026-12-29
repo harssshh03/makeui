@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-popover",
+  "type": "registry:ui",
+  "title": "Confirm popover",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/confirm-popover.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Popover as BasePopover } from \"@base-ui/react/popover\";\n\nimport { Btn, popup, Spin } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface ConfirmPopoverProps {\n  /** The button that needs a second thought. */\n  children: React.ReactElement;\n  /** The question. */\n  title: string;\n  /** What will happen, in one line. */\n  note?: string;\n  /** Words on the button that does it. */\n  confirm?: string;\n  /** Words on the button that does not. */\n  cancel?: string;\n  /** Runs when they are sure. Return a promise and it waits. */\n  onConfirm: () => void | Promise<unknown>;\n  /** Colours the button red. */\n  danger?: boolean;\n  side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n}\n\n/** Asks right where the hand already is. Focus starts on the safe answer. */\nexport function ConfirmPopover({ children, title, note, confirm = \"Yes\", cancel = \"Not now\", onConfirm, danger = false, side = \"top\" }: ConfirmPopoverProps) {\n  const [open, setOpen] = React.useState(false);\n  const [busy, setBusy] = React.useState(false);\n  const safe = React.useRef<HTMLButtonElement>(null);\n  return (\n    <BasePopover.Root open={open} onOpenChange={(next) => !busy && setOpen(next)}>\n      <BasePopover.Trigger render={children} />\n      <BasePopover.Portal>\n        <BasePopover.Positioner side={side} sideOffset={10} className=\"z-50\">\n          <BasePopover.Popup data-slot=\"confirm-popover\" initialFocus={safe} className={cn(popup, \"w-64 p-4 text-left\")}>\n            <BasePopover.Title className=\"m-0 text-[15px] leading-snug font-semibold\">{title}</BasePopover.Title>\n            {note ? <BasePopover.Description className=\"m-0 mt-1 text-[13px] leading-snug text-muted-foreground\">{note}</BasePopover.Description> : null}\n            <div className=\"mt-4 grid grid-cols-2 gap-2\">\n              <Btn ref={safe} onClick={() => setOpen(false)}>\n                {cancel}\n              </Btn>\n              <Btn\n                tone=\"solid\"\n                className={cn(danger && \"bg-destructive text-white hover:bg-destructive/90 dark:text-bg\")}\n                onClick={async () => {\n                  setBusy(true);\n                  await onConfirm();\n                  setBusy(false);\n                  setOpen(false);\n                }}\n              >\n                {busy ? <Spin /> : confirm}\n              </Btn>\n            </div>\n          </BasePopover.Popup>\n        </BasePopover.Positioner>\n      </BasePopover.Portal>\n    </BasePopover.Root>\n  );\n}\n"
+    }
+  ]
+}

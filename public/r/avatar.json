@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "Avatar",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/avatar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { motion } from \"motion/react\";\n\nimport { Face, pop, useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface AvatarProps {\n  /** Used for the initials and read out loud. */\n  name: string;\n  /** Falls back to initials when it is missing or does not load. */\n  src?: string;\n  /** Width in pixels. */\n  size?: number;\n  /** Adds a dot. */\n  state?: \"online\" | \"away\" | \"busy\" | \"offline\";\n  /** Fills a line around the face, 0 to 1. For uploads or a profile that is not finished. */\n  progress?: number;\n  className?: string;\n}\n\nconst DOTS = { online: \"bg-success\", away: \"bg-chart-2\", busy: \"bg-destructive\", offline: \"bg-[color-mix(in_srgb,var(--fg)_30%,var(--bg))]\" } as const;\nconst WORDS = { online: \"here\", away: \"away\", busy: \"busy\", offline: \"not here\" } as const;\n\n/** The picture fades in over the initials, so there is never an empty circle. */\nexport function Avatar({ name, src, size = 40, state, progress, className }: AvatarProps) {\n  const spring = useSettle();\n  const [ready, setReady] = React.useState<string | null>(null);\n  const [broken, setBroken] = React.useState<string | null>(null);\n  const dot = Math.max(8, Math.round(size * 0.27));\n  const cut = dot / 2 + Math.max(2, size * 0.045);\n  const at = `${(size * 0.86).toFixed(1)}px ${(size * 0.86).toFixed(1)}px`;\n  return (\n    <span data-slot=\"avatar\" role=\"img\" aria-label={state ? `${name}, ${WORDS[state]}` : name} style={{ width: size, height: size }} className={cn(\"relative inline-block shrink-0 align-middle\", className)}>\n      {/* The dot sits in a bite taken out of the picture, so it works on any background. */}\n      <span className=\"absolute inset-0 overflow-hidden rounded-full transition-[scale] duration-300 ease-[cubic-bezier(.2,0,0,1)]\" style={{ maskImage: state ? `radial-gradient(circle ${cut.toFixed(1)}px at ${at}, #0000 97%, #000)` : undefined, scale: progress === undefined ? 1 : 0.84 }}>\n        <Face name={name} className=\"size-full\" />\n        {src && broken !== src ? (\n          // eslint-disable-next-line @next/next/no-img-element\n          <img src={src} alt=\"\" draggable={false} ref={(el) => void (el?.complete && el.naturalWidth && ready !== src && setReady(src))} onLoad={() => setReady(src)} onError={() => setBroken(src)} className={cn(\"absolute inset-0 size-full object-cover transition-opacity duration-300\", ready !== src && \"opacity-0\")} />\n        ) : null}\n      </span>\n      {progress === undefined ? null : (\n        <svg viewBox=\"0 0 40 40\" aria-hidden=\"true\" fill=\"none\" className=\"absolute inset-0 -rotate-90\" strokeWidth=\"2\" strokeLinecap=\"round\">\n          <circle cx=\"20\" cy=\"20\" r=\"19\" className=\"stroke-accent\" />\n          <motion.circle cx=\"20\" cy=\"20\" r=\"19\" className=\"stroke-brand\" initial={false} animate={{ pathLength: Math.min(1, Math.max(0.001, progress)) }} transition={spring} />\n        </svg>\n      )}\n      {state ? <motion.span key={state} aria-hidden=\"true\" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={pop} style={{ width: dot, height: dot, left: size * 0.86 - dot / 2, top: size * 0.86 - dot / 2 }} className={cn(\"absolute rounded-full\", DOTS[state])} /> : null}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hold-to-confirm",
+  "type": "registry:ui",
+  "title": "Hold to confirm",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/hold-to-confirm.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@phosphor-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface HoldToConfirmProps {\n  /** Words at rest: \"Hold to delete\". */\n  label: string;\n  /** Words once it is done. */\n  doneLabel?: string;\n  onConfirm: () => void;\n  /** How long to hold, in seconds. */\n  seconds?: number;\n  icon?: React.ReactNode;\n  className?: string;\n}\n\n/** Fills while you hold. Let go early and it drains, and nothing has happened. Works with the space bar too. */\nexport function HoldToConfirm({ label, doneLabel = \"Done\", onConfirm, seconds = 1.2, icon, className }: HoldToConfirmProps) {\n  const [state, setState] = React.useState<\"idle\" | \"holding\" | \"done\">(\"idle\");\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const start = () => {\n    if (state !== \"idle\") return;\n    setState(\"holding\");\n    timer.current = setTimeout(() => {\n      setState(\"done\");\n      onConfirm();\n      timer.current = setTimeout(() => setState(\"idle\"), 1600);\n    }, seconds * 1000);\n  };\n  const stop = () => {\n    if (state !== \"holding\") return;\n    clearTimeout(timer.current);\n    setState(\"idle\");\n  };\n  const words = (\n    <span className=\"flex items-center gap-2\">\n      {state === \"done\" ? <CheckIcon weight=\"bold\" className=\"size-4\" /> : icon}\n      {state === \"done\" ? doneLabel : label}\n    </span>\n  );\n\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"hold-to-confirm\"\n      onPointerDown={(e) => {\n        if (e.button) return;\n        e.currentTarget.setPointerCapture(e.pointerId);\n        start();\n      }}\n      onPointerUp={stop}\n      onPointerCancel={stop}\n      onContextMenu={(e) => e.preventDefault()}\n      onKeyDown={(e) => {\n        if (e.key !== \" \" && e.key !== \"Enter\") return;\n        e.preventDefault();\n        if (!e.repeat) start();\n      }}\n      onKeyUp={stop}\n      onBlur={stop}\n      className={cn(\n        \"relative h-12 cursor-pointer touch-none overflow-hidden rounded-2xl border-0 bg-accent px-6 text-sm font-medium text-fg outline-none transition-[scale] duration-200 select-none focus-visible:shadow-[var(--focus-ring)]\",\n        state === \"holding\" && \"scale-[0.97] motion-reduce:scale-100\",\n        className,\n      )}\n    >\n      {words}\n      {/* The same words again in white, uncovered from the left as it fills. */}\n      <span\n        aria-hidden=\"true\"\n        style={{\n          clipPath: state === \"idle\" ? \"inset(0 100% 0 0)\" : \"inset(0 0% 0 0)\",\n          transition: `clip-path ${state === \"holding\" ? seconds : 0.22}s ${state === \"holding\" ? \"linear\" : \"cubic-bezier(.2,0,0,1)\"}`,\n        }}\n        className={cn(\"absolute inset-0 grid place-items-center text-white transition-colors\", state === \"done\" ? \"bg-success text-bg\" : \"bg-destructive\")}\n      >\n        {words}\n      </span>\n      <span role=\"status\" className=\"sr-only\">{state === \"done\" ? doneLabel : \"\"}</span>\n    </button>\n  );\n}\n"
+    }
+  ]
+}

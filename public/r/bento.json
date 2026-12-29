@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bento",
+  "type": "registry:block",
+  "title": "Bento",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/bento.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface BentoProps {\n  title: string;\n  boxes: {\n    title: string;\n    text: string;\n    /** The feature itself, small and working. */\n    show: React.ReactNode;\n    /** Two columns wide. */\n    wide?: boolean;\n    /** Let the show touch the edges, for pictures. */\n    bleed?: boolean;\n  }[];\n  className?: string;\n}\n\n/** The boxes hold real things to press, not pictures of them. */\nexport function Bento({ title, boxes, className }: BentoProps) {\n  return (\n    <section data-slot=\"bento\" className={cn(\"@container w-full rounded-4xl bg-bg p-3 text-sm text-fg\", className)}>\n      <h2 className=\"m-0 max-w-[16ch] px-5 pt-7 pb-8 text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:px-7 @3xl:pt-10 @3xl:text-4xl\">{title}</h2>\n      <ul className=\"m-0 grid list-none gap-3 p-0 @xl:grid-cols-3\">\n        {boxes.map((b) => (\n          <li key={b.title} className={cn(\"flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-accent\", b.wide && \"@xl:col-span-2\")}>\n            <div className={cn(\"grid h-44 place-items-center overflow-hidden\", !b.bleed && \"p-5\")}>{b.show}</div>\n            <div className=\"p-5 pt-3\">\n              <h3 className=\"m-0 text-[15px] font-semibold tracking-[-0.01em]\">{b.title}</h3>\n              <p className=\"mt-0.5 mb-0 leading-relaxed text-pretty text-body\">{b.text}</p>\n            </div>\n          </li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n"
+    }
+  ]
+}

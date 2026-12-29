@@ -1,11 +1,15 @@
 import type { MetadataRoute } from "next";
-import { COMPONENTS_CATALOG } from "@/lib/components-catalog";
+import { COMPONENTS_CATALOG, LIBRARY } from "@/lib/components-catalog";
 import { SITE_URL } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1.0 },
-    { url: `${SITE_URL}/components`, changeFrequency: "weekly", priority: 0.9 },
+    ...LIBRARY.map(({ href }) => ({
+      url: `${SITE_URL}${href}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
   ];
 
   const componentRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((item) => ({

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "swipe-actions",
+  "type": "registry:ui",
+  "title": "Swipe actions",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json",
+    "https://makeui.xyz/r/kit.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/swipe-actions.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from \"motion/react\";\n\nimport { useSettle } from \"@/components/ui/kit\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SwipeAction {\n  id: string;\n  label: string;\n  icon: React.ReactNode;\n  /** Any CSS colour. */\n  color: string;\n}\n\nexport interface SwipeActionsProps {\n  /** Shown when the row is pulled to the left. The last one also runs on a long pull. */\n  actions: SwipeAction[];\n  /** Called with the id of the action. */\n  onAction: (id: string) => void;\n  /** The row. */\n  children: React.ReactNode;\n  className?: string;\n}\n\nconst EACH = 76;\n\n/** Pull a row aside to act on it. Pull all the way and the last action runs. Tab reaches the buttons too. */\nexport function SwipeActions({ actions, onAction, children, className }: SwipeActionsProps) {\n  const spring = useSettle();\n  const root = React.useRef<HTMLDivElement>(null);\n  const x = useMotionValue(0);\n  const width = useTransform(x, (v) => Math.max(0, -v));\n  const open = EACH * actions.length;\n  const [long, setLong] = React.useState(false);\n  const last = actions.at(-1)!;\n\n  useMotionValueEvent(x, \"change\", (v) => setLong(-v > (root.current?.clientWidth ?? 400) * 0.62));\n  const go = (to: number) => void animate(x, to, spring);\n  const run = (id: string) => {\n    go(0);\n    onAction(id);\n  };\n\n  return (\n    <div ref={root} data-slot=\"swipe-actions\" className={cn(\"relative overflow-hidden\", className)}>\n      <motion.div style={{ width }} className=\"absolute inset-y-0 right-0 flex overflow-hidden\">\n        {actions.map((a) => {\n          const main = a === last;\n          return (\n            <motion.button\n              key={a.id}\n              type=\"button\"\n              onFocus={() => go(-open)}\n              onBlur={(e) => !root.current?.contains(e.relatedTarget) && go(0)}\n              onClick={() => run(a.id)}\n              animate={{ flexGrow: long ? (main ? 1 : 0) : 1, opacity: long && !main ? 0 : 1 }}\n              transition={spring}\n              style={{ backgroundColor: a.color, flexBasis: 0 }}\n              className=\"flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden border-0 p-0 text-xs font-medium whitespace-nowrap text-white outline-none [&_svg]:size-5\"\n            >\n              {a.icon}\n              {a.label}\n            </motion.button>\n          );\n        })}\n      </motion.div>\n      <motion.div\n        drag=\"x\"\n        dragDirectionLock\n        dragConstraints={{ left: -open, right: 0 }}\n        dragElastic={{ left: 0.75, right: 0.04 }}\n        dragMomentum={false}\n        style={{ x }}\n        onDragEnd={(_, info) => {\n          if (long) return run(last.id);\n          go(x.get() + info.velocity.x * 0.15 < -open / 2 ? -open : 0);\n        }}\n        onClickCapture={(e) => {\n          if (x.get() > -2) return;\n          e.preventDefault();\n          e.stopPropagation();\n          go(0);\n        }}\n        className=\"relative cursor-grab touch-pan-y bg-bg active:cursor-grabbing\"\n      >\n        {children}\n      </motion.div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

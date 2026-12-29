@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://makeui.xyz/r/theme.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/accordion.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Accordion as BaseAccordion } from \"@base-ui/react/accordion\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface AccordionItem {\n  id: string;\n  title: string;\n  content: React.ReactNode;\n}\n\nexport interface AccordionProps {\n  items: AccordionItem[];\n  /** Lets more than one stay open. */\n  multiple?: boolean;\n  /** Ids that start open. */\n  defaultOpen?: string[];\n  className?: string;\n}\n\n/** Questions that fold open. The open one gets a little room, so you always see where you are. */\nexport function Accordion({ items, multiple = false, defaultOpen = [], className }: AccordionProps) {\n  return (\n    <BaseAccordion.Root\n      multiple={multiple}\n      defaultValue={defaultOpen}\n      data-slot=\"accordion\"\n      className={cn(\"w-full max-w-xl text-left text-fg\", className)}\n    >\n      {items.map((item) => (\n        <BaseAccordion.Item\n          key={item.id}\n          value={item.id}\n          className=\"group/item rounded-2xl transition-[background-color,margin,box-shadow] duration-300 ease-[cubic-bezier(.2,0,0,1)] data-[open]:my-2 data-[open]:bg-bg data-[open]:shadow-[var(--shadow-tactile-surface)] data-[open]:first:mt-0 data-[open]:last:mb-0\"\n        >\n          <BaseAccordion.Header className=\"m-0\">\n            <BaseAccordion.Trigger className=\"flex w-full cursor-pointer items-center justify-between gap-6 rounded-2xl border-0 bg-transparent px-5 py-4 text-left text-[15px] font-medium text-fg outline-none focus-visible:shadow-[var(--focus-ring)]\">\n              {item.title}\n              <span aria-hidden=\"true\" className=\"relative grid size-4 shrink-0 place-items-center text-muted-foreground transition-colors group-hover/item:text-fg\">\n                <span className=\"absolute h-0.5 w-3 rounded-full bg-current\" />\n                <span className=\"absolute h-3 w-0.5 rounded-full bg-current transition-[rotate,scale] duration-300 ease-[cubic-bezier(.2,0,0,1)] group-data-[open]/item:rotate-90 motion-reduce:transition-none\" />\n              </span>\n            </BaseAccordion.Trigger>\n          </BaseAccordion.Header>\n          <BaseAccordion.Panel className=\"h-[var(--accordion-panel-height)] overflow-hidden text-[15px] leading-relaxed text-body transition-[height,opacity] duration-300 ease-[cubic-bezier(.2,0,0,1)] data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none\">\n            <div className=\"max-w-[58ch] px-5 pb-5\">{item.content}</div>\n          </BaseAccordion.Panel>\n        </BaseAccordion.Item>\n      ))}\n    </BaseAccordion.Root>\n  );\n}\n"
+    }
+  ]
+}
