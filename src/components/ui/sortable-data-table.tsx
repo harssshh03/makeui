@@ -4,7 +4,7 @@ import * as React from "react";
 import { motion } from "motion/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 
-import { useSettle } from "@/components/ui/kit";
+import { useSettle, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 export interface TableColumn<T> {
@@ -34,7 +34,7 @@ export function SortableDataTable<T extends { id: string }>({ columns, rows, lab
     return by.down ? -diff : diff;
   });
   return (
-    <div data-slot="sortable-data-table" className={cn("w-full overflow-x-auto rounded-3xl bg-bg p-2 text-sm text-fg shadow-[var(--shadow-tactile-surface)] [scrollbar-width:thin]", className)}>
+    <div data-slot="sortable-data-table" className={cn("w-full overflow-x-auto rounded-3xl bg-bg p-2 text-sm text-fg shadow-[var(--shadow-tactile-surface)]", scrolls, className)}>
       <table aria-label={label} className="w-full border-separate border-spacing-0">
         <thead>
           <tr>

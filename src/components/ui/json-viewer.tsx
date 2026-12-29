@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 
-import { Fold, useCopy } from "@/components/ui/kit";
+import { Fold, useCopy, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -22,7 +22,7 @@ export function JsonViewer({ data, open = 1, className }: JsonViewerProps) {
   const { copied, copy } = useCopy();
   return (
     <div data-slot="json-viewer" className={cn("w-full rounded-2xl bg-bg p-2 font-mono text-[13px] leading-7 text-fg shadow-[var(--shadow-tactile-surface)]", className)}>
-      <div className="overflow-x-auto [scrollbar-width:thin]">
+      <div className={cn("overflow-x-auto", scrolls)}>
         <Row name="" value={data} path="" depth={0} start={open} onCopy={copy} copied={copied} />
       </div>
       <p aria-live="polite" className="m-0 h-7 truncate px-2 font-sans text-xs leading-7 text-muted-foreground">

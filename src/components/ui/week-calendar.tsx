@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { gloss, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 export interface WeekEvent {
@@ -13,6 +14,8 @@ export interface WeekEvent {
   from: number;
   to: number;
   tone?: 0 | 1 | 2;
+  /** A small icon or logo in the corner, when there is room for it. */
+  mark?: React.ReactNode;
 }
 
 export interface WeekCalendarProps {
@@ -29,8 +32,7 @@ export interface WeekCalendarProps {
 
 const ROW = 52;
 const GUTTER = 48;
-const FILL = ["bg-[color-mix(in_srgb,var(--chart-1)_22%,var(--bg))]", "bg-[color-mix(in_srgb,var(--chart-2)_22%,var(--bg))]", "bg-[color-mix(in_srgb,var(--chart-3)_22%,var(--bg))]"];
-const BAR = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
+const TONE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 const clock = (h: number) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
 
 type Grab = { id: string; kind: "move" | "end" | "new"; x: number; y: number; start: WeekEvent };
@@ -100,7 +102,7 @@ export function WeekCalendar({ events, onChange, monday, now, hours = [8, 19], c
         </h1>
         <span className="text-[13px] text-muted-foreground tabular-nums">{events.reduce((n, e) => n + e.to - e.from, 0)} hours planned</span>
       </header>
-      <div className="mx-3 mb-3 min-h-0 flex-1 overflow-auto rounded-3xl bg-bg shadow-[var(--shadow-tactile-surface)] [scrollbar-width:thin]">
+      <div className={cn("mx-3 mb-3 min-h-0 flex-1 overflow-auto rounded-3xl bg-bg shadow-[var(--shadow-tactile-surface)]", scrolls)}>
         <div className="min-w-[40rem]">
           <div className="sticky top-0 z-20 flex bg-bg pt-2 pb-1" style={{ paddingLeft: GUTTER }}>
             {Array.from({ length: 7 }, (_, d) => (
@@ -169,15 +171,14 @@ export function WeekCalendar({ events, onChange, monday, now, hours = [8, 19], c
                       else if (ev.shiftKey) edit(e.id, { to: Math.min(last, Math.max(e.from + 0.25, e.to + down!)) });
                       else if (e.from + down! >= first && e.to + down! <= last) edit(e.id, { from: e.from + down!, to: e.to + down! });
                     }}
-                    style={{ left: `${((e.day + lane / of) / 7) * 100}%`, width: `calc(${100 / 7 / of}% - 3px)`, top: (e.from - first) * ROW + 1, height: tall - 3 }}
+                    style={{ "--c": TONE[e.tone ?? 0], left: `calc(${((e.day + lane / of) / 7) * 100}% + 2px)`, width: `calc(${100 / 7 / of}% - 6px)`, top: (e.from - first) * ROW + 2, height: tall - 5 } as React.CSSProperties}
                     className={cn(
-                      "absolute touch-none overflow-hidden rounded-[10px] pr-1.5 pl-3 text-xs leading-tight outline-none transition-[top,left,width,height,box-shadow] duration-150 ease-out motion-reduce:transition-none",
-                      FILL[e.tone ?? 0],
-                      held ? "z-20 cursor-grabbing shadow-[var(--shadow-tactile-raised)]" : on === e.id ? "z-10 cursor-grab shadow-[var(--shadow-tactile-surface)]" : "cursor-grab",
-                      tall < 34 ? "flex items-center gap-1.5" : "pt-1.5",
+                      "absolute touch-none overflow-hidden rounded-2xl pr-2 pl-3 text-xs leading-tight outline-none transition-[top,left,width,height,scale,filter] duration-150 ease-out hover:brightness-[1.03] motion-reduce:transition-none",
+                      gloss,
+                      held ? "z-20 scale-[1.03] cursor-grabbing" : on === e.id ? "z-10 cursor-grab" : "cursor-grab",
+                      tall < 34 ? "flex items-center gap-1.5 rounded-full" : "pt-2",
                     )}
                   >
-                    <span className={cn("absolute top-1.5 bottom-1.5 left-1 w-[3px] rounded-full", BAR[e.tone ?? 0])} />
                     {name === e.id ? (
                       <input
                         autoFocus
@@ -207,6 +208,7 @@ export function WeekCalendar({ events, onChange, monday, now, hours = [8, 19], c
                       {clock(e.from)}
                       {tall < 34 ? "" : ` to ${clock(e.to)}`}
                     </span>
+                    {e.mark && of === 1 && tall > 70 ? <span className="pointer-events-none absolute right-1.5 bottom-1.5 grid size-7 place-items-center rounded-full bg-bg shadow-[0_1px_3px_rgb(20_20_50/.14)] [&_svg]:size-4">{e.mark}</span> : null}
                     <span className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize" />
                   </div>
                 );

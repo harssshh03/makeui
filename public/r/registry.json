@@ -23,6 +23,24 @@
       ]
     },
     {
+      "name": "brand-marks",
+      "type": "registry:ui",
+      "title": "Brand marks",
+      "dependencies": [
+        "simple-icons"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/brand-marks.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
@@ -985,12 +1003,12 @@
       "dependencies": [
         "@base-ui/react",
         "@phosphor-icons/react",
-        "motion",
-        "simple-icons"
+        "motion"
       ],
       "registryDependencies": [
         "utils",
-        "https://makeui.xyz/r/theme.json"
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/brand-marks.json"
       ],
       "files": [
         {
@@ -1209,8 +1227,7 @@
       "type": "registry:ui",
       "title": "Expandable card",
       "dependencies": [
-        "@phosphor-icons/react",
-        "motion"
+        "@phosphor-icons/react"
       ],
       "registryDependencies": [
         "utils",
@@ -3371,13 +3388,11 @@
       "type": "registry:ui",
       "title": "Ticket tear",
       "dependencies": [
-        "@phosphor-icons/react",
         "motion"
       ],
       "registryDependencies": [
         "utils",
-        "https://makeui.xyz/r/theme.json",
-        "https://makeui.xyz/r/kit.json"
+        "https://makeui.xyz/r/theme.json"
       ],
       "files": [
         {
@@ -4588,7 +4603,8 @@
       "dependencies": [],
       "registryDependencies": [
         "utils",
-        "https://makeui.xyz/r/theme.json"
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
       ],
       "files": [
         {

@@ -4,7 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowBendUpLeftIcon, ArrowUpIcon, HeartIcon, XIcon } from "@phosphor-icons/react";
 
-import { Btn, Face, Fold, Glow, pop, useSettle } from "@/components/ui/kit";
+import { Btn, Face, Fold, Glow, pop, useSettle, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 export interface ThreadMessage {
@@ -51,7 +51,7 @@ export function ChatThread({ messages, onSend, onMark, typing = [], className }:
   };
   return (
     <div data-slot="chat-thread" className={cn("flex h-[27rem] w-full max-w-sm flex-col overflow-hidden rounded-3xl bg-bg text-sm text-fg shadow-[var(--shadow-tactile-surface)]", className)}>
-      <div ref={list} role="log" aria-label="Messages" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-2 [scrollbar-width:thin]">
+      <div ref={list} role="log" aria-label="Messages" className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-2", scrolls)}>
         <span className="mt-auto" />
         <AnimatePresence initial={false}>
           {messages.map((m, i) => {

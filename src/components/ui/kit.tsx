@@ -17,6 +17,13 @@ export const settle = { type: "spring", duration: 0.35, bounce: 0 } as const;
 export const pop = { type: "spring", duration: 0.45, bounce: 0.35 } as const;
 export const still = { duration: 0 } as const;
 
+/** For anything that scrolls: a thin bar without arrows, there while you are over the area. Put it beside `overflow-auto`. */
+export const scrolls =
+  "[&::-webkit-scrollbar]:size-2.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-track]:mx-3 [&::-webkit-scrollbar-track]:my-3 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-3 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-clip-content hover:[&::-webkit-scrollbar-thumb]:bg-fg/18 [&::-webkit-scrollbar-thumb:hover]:bg-fg/40!";
+/** A soft colour with a thin edge, light along its top and a shadow in its own colour. Set `--c` to the colour. */
+export const gloss =
+  "border-[1.5px] border-solid border-[color-mix(in_oklab,var(--c)_64%,var(--bg))] bg-[color-mix(in_oklab,var(--c)_27%,var(--bg))] shadow-[inset_0_1.5px_0_rgb(255_255_255/.6),0_10px_18px_-9px_color-mix(in_oklab,var(--c)_55%,transparent)] dark:shadow-[inset_0_1.5px_0_rgb(255_255_255/.12),0_10px_18px_-9px_rgb(0_0_0/.6)]";
+
 /** The spring to use, or none for people who asked for less motion. */
 export function useSettle() {
   return useReducedMotion() ? still : settle;

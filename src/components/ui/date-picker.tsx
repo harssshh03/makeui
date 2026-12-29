@@ -11,8 +11,7 @@ import {
   CheckIcon,
   MapPinIcon,
 } from "@phosphor-icons/react";
-import { siGooglemeet, siZoom } from "simple-icons";
-
+import { GoogleMeet, Slack, Zoom } from "@/components/ui/brand-marks";
 import { cn } from "@/lib/utils";
 
 /* Days are plain local dates at noon, so daylight saving never shifts one. */
@@ -314,43 +313,30 @@ export interface MeetingPlace {
   icon: React.ReactNode;
 }
 
-const glyph = (path: string, color: string) => (
-  <svg viewBox="0 0 24 24" fill={color} aria-hidden="true" className="size-5">
-    <path d={path} />
-  </svg>
-);
-
 export const MEETING_PLACES: MeetingPlace[] = [
   {
     id: "meet",
     label: "Google Meet",
     detail: "Meet link in your invite",
-    icon: glyph(siGooglemeet.path, "#00897b"),
+    icon: <GoogleMeet className="size-5" />,
   },
   {
     id: "zoom",
     label: "Zoom",
     detail: "Zoom link in your invite",
-    icon: glyph(siZoom.path, "#0b5cff"),
+    icon: <Zoom className="size-5" />,
   },
   {
     id: "slack",
     label: "Slack huddle",
     detail: "Huddle starts in your shared channel",
-    icon: (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-        <path fill="#e01e5a" d="M5.1 15.2a2.5 2.5 0 1 1-2.5-2.5h2.5zm1.3 0a2.5 2.5 0 0 1 5 0v6.3a2.5 2.5 0 1 1-5 0z" />
-        <path fill="#36c5f0" d="M8.9 5.1a2.5 2.5 0 1 1 2.5-2.5v2.5zm0 1.3a2.5 2.5 0 0 1 0 5H2.6a2.5 2.5 0 1 1 0-5z" />
-        <path fill="#2eb67d" d="M18.9 8.9a2.5 2.5 0 1 1 2.5 2.5h-2.5zm-1.3 0a2.5 2.5 0 0 1-5 0V2.6a2.5 2.5 0 1 1 5 0z" />
-        <path fill="#ecb22e" d="M15.1 18.9a2.5 2.5 0 1 1-2.5 2.5v-2.5zm0-1.3a2.5 2.5 0 0 1 0-5h6.3a2.5 2.5 0 1 1 0 5z" />
-      </svg>
-    ),
+    icon: <Slack className="size-5" />,
   },
   {
     id: "office",
     label: "In person",
     detail: "Address in your invite",
-    icon: <MapPinIcon className="size-5 text-[#e5484d]" aria-hidden="true" />,
+    icon: <MapPinIcon weight="fill" className="size-5 text-[#ea4335]" aria-hidden="true" />,
   },
 ];
 

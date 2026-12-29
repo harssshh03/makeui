@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 export interface MarketTicker {
   sign: string;
   name: string;
+  /** The logo of the coin. */
+  mark?: React.ReactNode;
   price: number;
   /** How restless it is. 0.002 is calm. */
   restless: number;
@@ -37,7 +39,8 @@ const PER = 8;
 /** Always the same numbers for the same seed, so the server and the page agree. */
 const noise = (n: number) => {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return (v - Math.floor(v)) * 2 - 1;
+  // Rounded, because not every machine agrees on the last digits of a sine.
+  return Math.round(((v - Math.floor(v)) * 2 - 1) * 1e6) / 1e6;
 };
 
 function past(t: MarketTicker, seed: number) {
@@ -51,7 +54,14 @@ function past(t: MarketTicker, seed: number) {
   return out;
 }
 
-const cash2 = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Cheap coins need more digits than dear ones. */
+const cash2 = (n: number, whole = false) => {
+  const digits = whole && n >= 1000 ? 0 : n > 0 && n < 1 ? 4 : 2;
+  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
+const coins = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: n >= 100 ? 0 : n >= 1 ? 2 : 4 });
+/** An amount worth about a thousand, as a round number. */
+const start1000 = (price: number) => String(Number((1000 / price).toPrecision(1)));
 
 /** Numbers flash the way they moved and settle again. Pause it when you need to think. */
 export function MarketTerminal({ tickers, cash: start, className }: MarketTerminalProps) {
@@ -64,7 +74,7 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
   const [cash, setCash] = React.useState(start);
   const [held, setHeld] = React.useState<Record<string, number>>({});
   const [side, setSide] = React.useState<"buy" | "sell">("buy");
-  const [amount, setAmount] = React.useState("10");
+  const [amount, setAmount] = React.useState(() => start1000(tickers[0]?.price ?? 1));
   const [orders, setOrders] = React.useState<{ id: number; text: string }[]>([]);
 
   React.useEffect(() => {
@@ -91,21 +101,21 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
   const height = width > 560 ? 340 : 240;
   const top = Math.max(...candles.map((c) => c.high));
   const low = Math.min(...candles.map((c) => c.low));
-  const y = (v: number) => 12 + (1 - (v - low) / (top - low || 1)) * (height - 24);
+  const y = (v: number) => Math.round((12 + (1 - (v - low) / (top - low || 1)) * (height - 24)) * 100) / 100;
   const step = (width - 56) / COUNT;
   const seen = at === null ? null : candles[at];
-  const pieces = Math.max(0, Math.floor(Number(amount) || 0));
+  const pieces = Math.max(0, Number(amount) || 0);
   const cost = pieces * now;
   const mine = held[t.sign] ?? 0;
   const can = pieces > 0 && (side === "buy" ? cost <= cash : pieces <= mine);
-  const book = (dir: 1 | -1) => Array.from({ length: 6 }, (_, i) => ({ price: now * (1 + dir * (i + 1) * t.restless * 0.35), size: Math.round(40 + Math.abs(noise(i * 9 + Math.floor(n / 2) + dir * 40 + on * 5)) * 460) }));
+  const book = (dir: 1 | -1) => Array.from({ length: 6 }, (_, i) => ({ price: now * (1 + dir * (i + 1) * t.restless * 0.35), size: 40 + Math.abs(noise(i * 9 + Math.floor(n / 2) + dir * 40 + on * 5)) * 460 }));
   const up = "text-success";
   const down = "text-destructive";
   const row = (b: { price: number; size: number }, dir: 1 | -1) => (
     <li key={b.price} className="relative flex h-6 items-center justify-between px-3 text-[13px] tabular-nums">
       <span className={cn("absolute inset-y-px right-0 rounded-l-md transition-[width] duration-300", dir > 0 ? "bg-destructive/10" : "bg-success/10")} style={{ width: `${(b.size / 500) * 100}%` }} />
       <span className={cn("relative", dir > 0 ? down : up)}>{cash2(b.price)}</span>
-      <span className="relative text-muted-foreground">{b.size}</span>
+      <span className="relative text-muted-foreground">{coins((b.size * 100) / now)}</span>
     </li>
   );
   const panel = "rounded-3xl bg-bg shadow-[var(--shadow-tactile-surface)]";
@@ -113,17 +123,18 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
   return (
     <div data-slot="market-terminal" className={cn("@container h-full w-full overflow-y-auto bg-ground p-3 text-sm text-fg", className)}>
       <div className="grid min-h-full content-start gap-3 @2xl:grid-cols-[minmax(0,1fr)_15rem] @5xl:h-full @5xl:grid-cols-[13rem_minmax(0,1fr)_16rem] @5xl:content-stretch">
-        <section aria-label="Watching" className={cn(panel, "p-1.5 @2xl:col-span-2 @5xl:col-span-1")}>
-          <h2 className="m-0 hidden px-3 pt-2.5 pb-2 text-[13px] font-normal text-muted-foreground @5xl:block">Watching</h2>
+        <section aria-label="Coins" className={cn(panel, "p-1.5 @2xl:col-span-2 @5xl:col-span-1")}>
+          <h2 className="m-0 hidden px-3 pt-2.5 pb-2 text-[13px] font-normal text-muted-foreground @5xl:block">Coins</h2>
           <ul className="m-0 flex list-none gap-0.5 overflow-x-auto p-0 [scrollbar-width:none] @5xl:flex-col">
             {tickers.map((x, i) => {
               const c = charts[i]!;
               const p = c.at(-1)!.close;
               const d = ((p - c[0]!.open) / c[0]!.open) * 100;
               return (
-                <li key={x.sign} className="min-w-32 flex-1 @5xl:min-w-0">
-                  <button type="button" aria-pressed={on === i} onClick={() => setOn(i)} className={cn("flex w-full cursor-pointer items-center justify-between gap-3 rounded-[18px] border-0 bg-transparent px-3 py-2 text-left text-fg outline-none transition-colors focus-visible:bg-brand/12", on === i ? "bg-accent" : "hover:bg-accent/60")}>
-                    <span className="min-w-0">
+                <li key={x.sign} className="min-w-47 flex-1 @5xl:min-w-0">
+                  <button type="button" aria-pressed={on === i} onClick={() => { setOn(i); setAmount(start1000(p)); }} className={cn("flex w-full cursor-pointer items-center gap-2.5 rounded-[18px] border-0 bg-transparent px-3 py-2 text-left text-fg outline-none transition-colors focus-visible:bg-brand/12", on === i ? "bg-accent" : "hover:bg-accent/60")}>
+                    {x.mark ? <span className="shrink-0 [&_svg]:size-7">{x.mark}</span> : null}
+                    <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{x.sign}</span>
                       <span className="block truncate text-xs text-muted-foreground">{x.name}</span>
                     </span>
@@ -144,8 +155,9 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
         <section aria-label={t.name} className={cn(panel, "flex min-w-0 flex-col p-5")}>
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="m-0 text-[13px] font-normal text-muted-foreground">
-                {t.name}, {t.sign}
+              <h1 className="m-0 flex items-center gap-2 text-[13px] font-normal text-muted-foreground [&_svg]:size-4.5">
+                {t.mark}
+                {t.name}, {t.sign} to US dollar
               </h1>
               <p className="m-0 flex items-baseline gap-2.5">
                 <span className="text-3xl leading-tight font-semibold tracking-[-0.035em] tabular-nums">{cash2(seen?.close ?? now)}</span>
@@ -177,7 +189,7 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
                   <g key={k}>
                     <line x1="0" x2={width - 56} y1={y(v)} y2={y(v)} stroke="var(--line)" />
                     <text x={width} y={y(v)} dy="0.35em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
-                      {cash2(v)}
+                      {cash2(v, true)}
                     </text>
                   </g>
                 );
@@ -196,7 +208,7 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
                 <line x1="0" x2={width - 58} stroke="var(--brand)" strokeWidth="1.5" strokeDasharray="2 5" strokeLinecap="round" />
                 <rect x={width - 56} y="-10" width="56" height="20" rx="6" fill="var(--brand)" />
                 <text x={width - 28} dy="0.35em" textAnchor="middle" fill="#fff" className="text-[11px] font-medium tabular-nums">
-                  {cash2(now)}
+                  {cash2(now, true)}
                 </text>
               </g>
             </svg>
@@ -213,7 +225,7 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
               </span>
             </Tip>
           </div>
-          <h2 className="mt-5 mb-1 text-[13px] font-normal text-muted-foreground">What you did</h2>
+          <h2 className="mt-5 mb-1 text-[13px] font-normal text-muted-foreground">Your trades</h2>
           <ul aria-live="polite" className="m-0 min-h-16 flex-1 list-none p-0">
             <AnimatePresence initial={false}>
               {orders.map((o) => (
@@ -240,7 +252,7 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
               const way = side === "buy" ? 1 : -1;
               setCash(cash - way * cost);
               setHeld({ ...held, [t.sign]: mine + way * pieces });
-              setOrders([{ id: orders.length + 1, text: `${side === "buy" ? "Bought" : "Sold"} ${pieces} ${t.sign} at ${cash2(now)}` }, ...orders].slice(0, 4));
+              setOrders([{ id: orders.length + 1, text: `${side === "buy" ? "Bought" : "Sold"} ${coins(pieces)} ${t.sign} at $${cash2(now)}` }, ...orders].slice(0, 4));
             }}
             className={cn(panel, "flex flex-1 flex-col p-4")}
           >
@@ -255,19 +267,31 @@ export function MarketTerminal({ tickers, cash: start, className }: MarketTermin
               ]}
             />
             <label className="mt-3 flex h-11 items-center rounded-xl bg-accent px-3 transition-colors focus-within:bg-brand/10">
-              <span className="text-muted-foreground">Pieces</span>
-              <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 5))} className="min-w-0 flex-1 border-0 bg-transparent p-0 text-right text-base font-medium text-fg tabular-nums outline-none" />
+              <span className="text-muted-foreground">{t.sign}</span>
+              <input inputMode="decimal" aria-label={`Amount of ${t.name}`} value={amount} onChange={(e) => /^\d{0,9}(\.\d{0,6})?$/.test(e.target.value) && setAmount(e.target.value)} className="min-w-0 flex-1 border-0 bg-transparent p-0 text-right text-base font-medium text-fg tabular-nums outline-none" />
             </label>
+            <div className="mt-2 grid grid-cols-3 gap-1">
+              {[0.25, 0.5, 1].map((part) => {
+                const all = side === "buy" ? (cash * 0.995) / now : mine;
+                return (
+                  <button key={part} type="button" disabled={!all} onClick={() => setAmount(String(Math.floor(all * part * 1e4) / 1e4))} className="h-8 cursor-pointer rounded-lg border-0 bg-transparent text-xs font-medium text-body outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg focus-visible:bg-accent active:scale-94 disabled:cursor-default disabled:opacity-40">
+                    {part === 1 ? "Max" : `${part * 100}%`}
+                  </button>
+                );
+              })}
+            </div>
             <dl className="mx-0 mt-3 mb-4 grid grid-cols-2 gap-y-1 text-[13px] text-muted-foreground tabular-nums">
               <dt>{side === "buy" ? "Costs" : "Gives"}</dt>
-              <dd className="m-0 text-right text-fg">{cash2(cost)}</dd>
+              <dd className="m-0 text-right text-fg">${cash2(cost)}</dd>
               <dt>You own</dt>
-              <dd className="m-0 text-right">{mine}</dd>
-              <dt>Money left</dt>
-              <dd className="m-0 text-right">{cash2(cash)}</dd>
+              <dd className="m-0 text-right">
+                {coins(mine)} {t.sign}
+              </dd>
+              <dt>Cash</dt>
+              <dd className="m-0 text-right">${cash2(cash)}</dd>
             </dl>
             <Btn type="submit" disabled={!can} className={cn("mt-auto h-11 w-full text-sm text-white", side === "buy" ? "bg-[#1a7f4b] hover:bg-[#166d40]" : "bg-[#c92f33] hover:bg-[#b3282c]")}>
-              {pieces > 0 && !can ? (side === "buy" ? "Not enough money" : "You do not own that many") : `${side === "buy" ? "Buy" : "Sell"} ${t.sign}`}
+              {pieces > 0 && !can ? (side === "buy" ? "Not enough cash" : "You do not own that many") : `${side === "buy" ? "Buy" : "Sell"} ${t.sign}`}
             </Btn>
           </form>
         </div>

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { play } from "cuelume";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
-import { ArrowCounterClockwiseIcon, CaretUpDownIcon, FileCodeIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CaretRightIcon, CaretUpDownIcon } from "@phosphor-icons/react";
 
 import { CopyButton } from "@/components/copy-button";
 import { MANAGERS, usePackageManager } from "@/components/docs/install-command";
@@ -23,13 +23,60 @@ interface Piece {
   /** The code on the sheet. Every `$name` is something you can change. */
   code: string;
   knobs: Knobs;
-  /** Shows the piece with these values. */
-  Show: (props: { v: Values }) => React.ReactNode;
+  /** What it stands on in the window. */
+  ground: string;
+  /** Shows the piece with these values. Some of them can be changed on the piece as well. */
+  Show: (props: { v: Values; hot: string | null; set: (key: string, value: string | number) => void }) => React.ReactNode;
 }
 
 /* White text is readable on all of them. */
 const PAINTS = ["#5b5fe6", "#d6336c", "#0b7a5b", "#c2410c"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
+/** Something to hold on the piece itself. It changes the same number as the one in the code. */
+function Handle({ side, value, min, max, by, hot, set, className, style }: {
+  side: "bottom" | "right" | "corner";
+  value: number;
+  min: number;
+  max: number;
+  /** How much a move of the pointer adds. */
+  by: (dx: number, dy: number) => number;
+  hot: boolean;
+  set: (value: number) => void;
+  className: string;
+  style?: React.CSSProperties;
+}) {
+  const from = React.useRef<{ x: number; y: number; value: number } | null>(null);
+  const [held, setHeld] = React.useState(false);
+  const leave = () => {
+    from.current = null;
+    setHeld(false);
+  };
+  return (
+    <span
+      aria-hidden="true"
+      style={style}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        from.current = { x: e.clientX, y: e.clientY, value };
+        setHeld(true);
+      }}
+      onPointerMove={(e) => {
+        const g = from.current;
+        if (!g) return;
+        const next = Math.round(Math.min(max, Math.max(min, g.value + by(e.clientX - g.x, e.clientY - g.y))));
+        if (next !== value) set(next);
+      }}
+      onPointerUp={leave}
+      onPointerCancel={leave}
+      className={cn("group/hold absolute z-1 grid size-9 -translate-1/2 touch-none place-items-center", className)}
+    >
+      <span className={cn("block rounded-full bg-white shadow-[0_1px_3px_rgb(20_20_60/.35),0_4px_10px_-2px_rgb(20_20_60/.3)] transition-[scale] duration-300 ease-[cubic-bezier(.3,1.8,.5,1)] group-hover/hold:scale-120", { bottom: "h-2 w-7", right: "h-7 w-2", corner: "size-2.5" }[side], (held || hot) && "scale-125")} />
+      <span className={cn("pointer-events-none absolute rounded-full bg-[#141418] px-2 py-1 font-mono text-[11px] leading-none text-white tabular-nums opacity-0 transition-[opacity,scale] duration-200", held || hot ? "scale-100 opacity-100" : "scale-75", { bottom: "top-8", right: "left-8", corner: "-top-6" }[side])}>{value}</span>
+    </span>
+  );
+}
 
 const PIECES: Piece[] = [
   {
@@ -52,14 +99,21 @@ const PIECES: Piece[] = [
       paint: { kind: "color", start: PAINTS[0]!, options: PAINTS },
       label: { kind: "text", start: "Make it mine" },
     },
-    Show: ({ v }) => (
-      <Button
-        className="text-lg text-white"
-        style={{ height: Number(v.height), paddingInline: Number(v.padding), borderRadius: Number(v.corners), background: String(v.paint) }}
-      >
-        {v.label || "\u00a0"}
-      </Button>
-    ),
+    ground: "from-[#e3f1ff] to-[#a9d3ff]",
+    Show: ({ v, hot, set }) => {
+      const [height, padding, corners] = [Number(v.height), Number(v.padding), Number(v.corners)];
+      const round = Math.min(corners, height / 2);
+      return (
+        <span className="relative">
+          <Button className="text-lg text-white" style={{ height, paddingInline: padding, borderRadius: corners, background: String(v.paint) }}>
+            {v.label || "\u00a0"}
+          </Button>
+          <Handle side="bottom" value={height} min={32} max={120} by={(_, dy) => dy * 2} hot={hot === "height"} set={(n) => set("height", n)} className="top-full left-1/2 cursor-ns-resize" />
+          <Handle side="right" value={padding} min={12} max={80} by={(dx) => dx} hot={hot === "padding"} set={(n) => set("padding", n)} className="top-1/2 left-full cursor-ew-resize" />
+          <Handle side="corner" value={corners} min={0} max={60} by={(dx, dy) => (dx + dy) / 1.2} hot={hot === "corners"} set={(n) => set("corners", n)} className="cursor-nwse-resize" style={{ left: 7 + round * 0.5, top: 7 + round * 0.5 }} />
+        </span>
+      );
+    },
   },
   {
     slug: "line-chart",
@@ -82,6 +136,7 @@ const PIECES: Piece[] = [
       thu: { kind: "number", start: 8, from: 8, min: 0, max: 12, pull: 8 },
       fri: { kind: "number", start: 6, from: 2, min: 0, max: 12, pull: 8 },
     },
+    ground: "from-[#ffe9df] to-[#ffbd9c]",
     Show: ({ v }) => (
       <div className="w-full max-w-md rounded-2xl bg-bg p-5 pl-3 shadow-[var(--shadow-tactile-surface)]">
         <LineChart
@@ -114,6 +169,7 @@ const PIECES: Piece[] = [
       warm: { kind: "color", start: "#ff9d6c", options: ["#ff9d6c", "#ff7ab8", "#8fe3b0", "#ffd84d"] },
       light: { kind: "color", start: "#fff3dc", options: ["#fff3dc", "#e6ecff", "#ffe3ef"] },
     },
+    ground: "from-[#ecebff] to-[#bfc1ff]",
     Show: ({ v }) => (
       <VoiceOrb
         state={v.state as OrbState}
@@ -141,6 +197,7 @@ const PIECES: Piece[] = [
       size: { kind: "number", start: 16, from: 5, min: 4, max: 18, pull: 9 },
       paint: { kind: "color", start: PAINTS[0]!, options: PAINTS },
     },
+    ground: "from-[#fff4d9] to-[#ffdb85]",
     Show: ({ v }) => (
       // The class name on the sheet is made up while you play, so here the colour comes from around it.
       <span className="grid" style={{ color: String(v.paint) }}>
@@ -188,8 +245,9 @@ function CommandBar({ slug }: { slug: string }) {
   const words = "flex min-w-0 flex-wrap items-center gap-x-[1ch] gap-y-0.5";
 
   return (
-    <div className="mx-auto flex w-fit max-w-full items-center gap-2 rounded-3xl bg-fg py-2 pr-2 pl-3 text-left font-mono text-xs text-bg sm:h-14 sm:rounded-full sm:pl-4 sm:text-[13px]">
-      <div className="relative min-w-0 flex-1">
+    <div className="flex w-full items-center gap-2 py-2 pr-2 pl-3 text-left font-mono text-xs text-fg sm:h-15 sm:pl-5 sm:text-[13px]">
+      <CaretRightIcon weight="bold" aria-hidden="true" className="size-4 shrink-0 text-[#8b8ff9] max-sm:hidden" />
+      <div className="relative min-w-0">
         <div className={cn(words, "px-2 py-1.5")}>
           <span className="flex items-center gap-[1ch] whitespace-nowrap">
             <button
@@ -197,7 +255,7 @@ function CommandBar({ slug }: { slug: string }) {
               aria-label={`Package manager: ${manager.label}. Change it to ${next.label}`}
               onClick={() => pick(next.id)}
               data-cuelume-tap=""
-              className="group/pm -ml-2 inline-flex h-7 cursor-pointer items-center gap-0.5 rounded-full border-0 bg-bg/12 pr-1 pl-2 text-bg outline-none transition-[background-color,scale] hover:bg-bg/22 focus-visible:bg-bg/30 focus-visible:shadow-none active:scale-95 motion-reduce:active:scale-100"
+              className="group/pm -ml-2 inline-flex h-7 cursor-pointer items-center gap-0.5 rounded-full border-0 bg-fg/10 pr-1 pl-2 text-fg outline-none transition-[background-color,scale] hover:bg-fg/18 focus-visible:bg-fg/25 focus-visible:shadow-none active:scale-95 motion-reduce:active:scale-100"
             >
               <Roll>{word}</Roll>
               <CaretUpDownIcon weight="bold" aria-hidden="true" className="size-3.5 opacity-60 transition-opacity group-hover/pm:opacity-100" />
@@ -232,7 +290,7 @@ function CommandBar({ slug }: { slug: string }) {
           clearTimeout(timer.current);
           timer.current = setTimeout(() => setMarked(false), 1500);
         }}
-        className="size-10 rounded-full bg-bg/12 text-bg hover:bg-bg/22 hover:text-bg focus-visible:bg-bg/30 focus-visible:shadow-none [&_.text-success]:text-bg"
+        className="ml-auto size-10 rounded-full bg-fg/10 text-fg hover:bg-fg/18 hover:text-fg focus-visible:bg-fg/25 focus-visible:shadow-none"
       />
     </div>
   );
@@ -276,76 +334,35 @@ export function InstallPanel() {
     }),
   );
 
+  /** The value that changes right now lights up in both places. */
+  const [hot, setHot] = React.useState<string | null>(null);
+  const cool = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  React.useEffect(() => () => clearTimeout(cool.current), []);
   const change = (key: string, value: string | number) => {
     run.current?.stop();
     setIntro(1);
+    setHot(key);
+    clearTimeout(cool.current);
+    cool.current = setTimeout(() => setHot(null), 700);
     if (typeof value === "number") play("tap");
     setEdits((all) => ({ ...all, [slug]: { ...all[slug], [key]: value } }));
   };
 
   return (
     <div>
-      <div className="arrive mb-8 text-center sm:mb-10">
+      <div className="arrive mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
         <h2 className="display m-0 text-[1.75rem] text-fg sm:text-[2.25rem]">
           Now it’s{" "}
           <Marker stroke="highlight" color="#ffd84d" delay={0.2}>
             yours
           </Marker>
         </h2>
-        <p className="mx-auto mt-3 mb-7 max-w-md text-base leading-relaxed text-body max-sm:text-balance">
-          One command puts the code in your project. <br className="max-sm:hidden" />
-          Then drag a number, press a colour, type over a word.
-        </p>
-        <CommandBar slug={slug} />
+        <p className="m-0 max-w-md text-base leading-relaxed text-body">One command puts the code in your project. Pull the button into shape, or change a number in the code. It is the same thing.</p>
       </div>
 
-      <div className="dark relative isolate grid gap-2 rounded-3xl bg-[#141418] p-2.5 text-fg sm:p-6 lg:grid-cols-2 lg:gap-6 lg:p-10">
-        <PaperSheet onFold={fold} className="max-lg:order-2 lg:min-h-[25.5rem]">
-          <div className="flex h-14 items-center gap-2 pr-3 pl-5 text-[13px] text-muted sm:pl-7">
-            <FileCodeIcon weight="bold" aria-hidden="true" className="size-4" />
-            <span className="flex-1 font-mono text-xs">app/page.tsx</span>
-            <AnimatePresence initial={false}>
-              {touched ? (
-                <motion.button
-                  type="button"
-                  aria-label="Undo your changes"
-                  title="Undo your changes"
-                  data-cuelume-tap=""
-                  onClick={() => {
-                    setEdits((all) => ({ ...all, [slug]: {} }));
-                    show();
-                  }}
-                  initial={{ opacity: 0, scale: 0.5, rotate: 90 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.5, rotate: -180 }}
-                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 26 }}
-                  className={iconButton}
-                >
-                  <ArrowCounterClockwiseIcon weight="bold" aria-hidden="true" className="size-4" />
-                </motion.button>
-              ) : null}
-            </AnimatePresence>
-            <CopyButton text={writeOut(piece.code, piece.knobs, values)} label="Copy this code" />
-          </div>
-          <LiveCode key={slug} code={piece.code} knobs={piece.knobs} values={values} mine={mine} onChange={change} className="px-5 pb-6 sm:px-7" />
-        </PaperSheet>
-
-        <div className="flex min-h-76 min-w-0 flex-col">
-          <div className="relative grid min-w-0 flex-1 place-items-center px-2 py-4">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={slug}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 16 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -12, transition: { duration: 0.14 } }}
-                transition={reduced ? { duration: 0.1 } : { type: "spring", stiffness: 320, damping: 24 }}
-                className="flex w-full justify-center"
-              >
-                <piece.Show v={values} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div role="group" aria-label="Piece on the sheet" className="mx-auto mb-4 flex rounded-full bg-bg p-1 shadow-[var(--shadow-tactile-surface)] lg:mb-0">
+      <PaperSheet onFold={fold} className="dark text-fg [--bg:#15151a]">
+        <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
+          <div role="group" aria-label="Piece in the window" className="flex min-w-0 overflow-x-auto [scrollbar-width:none]">
             {PIECES.map(({ slug: pick, name }) => (
               <button
                 key={pick}
@@ -358,23 +375,68 @@ export function InstallPanel() {
                   show();
                 }}
                 className={cn(
-                  "relative isolate h-9 cursor-pointer rounded-full border-0 bg-transparent px-4 text-sm font-medium outline-none transition-[color,scale] max-[350px]:px-3 active:scale-95 focus-visible:shadow-[var(--focus-ring)] motion-reduce:active:scale-100",
-                  pick === slug ? "text-bg" : "text-muted hover:text-fg",
+                  "relative isolate h-9 shrink-0 cursor-pointer rounded-xl border-0 bg-transparent px-3.5 text-[13px] font-medium outline-none transition-[color,scale] active:scale-95 focus-visible:bg-fg/10 motion-reduce:active:scale-100 sm:px-4",
+                  pick === slug ? "text-fg" : "text-muted hover:text-fg",
                 )}
               >
                 {pick === slug ? (
                   <motion.span
                     layoutId="install-pick"
                     transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-fg"
+                    className="absolute inset-0 -z-10 rounded-xl bg-fg/10"
                   />
                 ) : null}
                 {name}
               </button>
             ))}
           </div>
+          <span className="flex-1" />
+          <AnimatePresence initial={false}>
+            {touched ? (
+              <motion.button
+                type="button"
+                aria-label="Undo your changes"
+                title="Undo your changes"
+                data-cuelume-tap=""
+                onClick={() => {
+                  setEdits((all) => ({ ...all, [slug]: {} }));
+                  show();
+                }}
+                initial={{ opacity: 0, scale: 0.5, rotate: 90 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                exit={{ opacity: 0, scale: 0.5, rotate: -180 }}
+                transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 26 }}
+                className={iconButton}
+              >
+                <ArrowCounterClockwiseIcon weight="bold" aria-hidden="true" className="size-4" />
+              </motion.button>
+            ) : null}
+          </AnimatePresence>
+          <CopyButton text={writeOut(piece.code, piece.knobs, values)} label="Copy this code" />
         </div>
-      </div>
+
+        <div className="grid gap-y-5 px-2 sm:px-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+          <LiveCode key={slug} code={piece.code} knobs={piece.knobs} values={values} mine={mine} onChange={change} className="self-center px-3 max-lg:order-2 max-lg:pb-3 sm:px-4 lg:min-h-88 lg:py-6" />
+          <div className="light relative isolate grid min-h-72 min-w-0 place-items-center overflow-hidden rounded-[1.25rem] px-4 py-8 text-fg sm:min-h-88 lg:min-h-104">
+            <AnimatePresence initial={false}>
+              <motion.span key={slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0.99 }} transition={{ duration: reduced ? 0 : 0.35 }} className={cn("absolute inset-0 -z-10 bg-linear-to-br", piece.ground)} />
+            </AnimatePresence>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={slug}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -12, transition: { duration: 0.14 } }}
+                transition={reduced ? { duration: 0.1 } : { type: "spring", stiffness: 320, damping: 24 }}
+                className="flex w-full justify-center"
+              >
+                <piece.Show v={values} hot={hot} set={change} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+        <CommandBar slug={slug} />
+      </PaperSheet>
     </div>
   );
 }

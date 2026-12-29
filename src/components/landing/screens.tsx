@@ -18,6 +18,16 @@ const SCREENS = [
   { slug: "market-terminal", name: "Trading" },
   { slug: "support-conversation", name: "Support" },
 ];
+/** Fetches the other screens while you look at the first one, so none of them opens empty. */
+const fetchAll = () =>
+  Promise.all([
+    import("@/components/demos/week-calendar"),
+    import("@/components/demos/inbox-triage"),
+    import("@/components/demos/kanban-board"),
+    import("@/components/demos/metrics-dashboard"),
+    import("@/components/demos/market-terminal"),
+    import("@/components/demos/support-conversation"),
+  ]);
 const ROOM = 1216;
 const TALL = 740;
 
@@ -26,6 +36,9 @@ export function Screens() {
   const reduced = useReducedMotion();
   const [stage, width] = useWidth<HTMLDivElement>(1100);
   const near = useInView(stage, { once: true, margin: "800px 0px" });
+  React.useEffect(() => {
+    if (near) void fetchAll().catch(() => {});
+  }, [near]);
   /** The screen in use, and the one below it that it opened over. */
   const [[on, before], setPair] = React.useState<[number, number | null]>([0, null]);
   const [from, setFrom] = React.useState(0);

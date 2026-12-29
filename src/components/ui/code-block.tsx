@@ -4,7 +4,7 @@ import * as React from "react";
 import { CheckIcon, CopyIcon, FileCodeIcon } from "@phosphor-icons/react";
 
 import { Line, tint } from "@/components/ui/code-kit";
-import { Btn, Swap, useCopy } from "@/components/ui/kit";
+import { Btn, Swap, useCopy, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 export interface CodeBlockProps {
@@ -42,7 +42,7 @@ export function CodeBlock({ code, name, marks: start = [], added = [], removed =
       <Btn tone="quiet" size="icon" aria-label={copied ? "Copied" : "Copy code"} onClick={() => copy(code)} className="absolute top-1.5 right-1.5 z-10 bg-bg">
         <Swap id={copied ? "yes" : "no"}>{copied ? <CheckIcon weight="bold" className="size-4 text-success" /> : <CopyIcon className="size-4" />}</Swap>
       </Btn>
-      <div className={cn("overflow-x-auto pb-3 [scrollbar-width:thin]", !name && "pt-3")}>
+      <div className={cn("overflow-x-auto pb-3", scrolls, !name && "pt-3")}>
         <pre className="m-0 w-max min-w-full bg-transparent p-0 font-mono text-[13px] leading-6">
           <code>
             {shown.map((bits, i) => {

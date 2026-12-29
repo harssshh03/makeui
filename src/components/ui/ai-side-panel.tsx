@@ -4,7 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpIcon, ChatCircleIcon, XIcon } from "@phosphor-icons/react";
 
-import { Btn, Glow, settle, still, useTyped } from "@/components/ui/kit";
+import { Btn, Glow, settle, still, useTyped, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 export interface PanelContext {
@@ -106,7 +106,7 @@ export function AiSidePanel({ open, onOpenChange, context, onAsk, children, clas
             </Btn>
           </header>
 
-          <div ref={thread} role="log" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-width:thin]">
+          <div ref={thread} role="log" aria-live="polite" className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto p-4", scrolls)}>
             {turns.map((t) => (
               <div key={t.id} className="flex flex-col gap-1.5">
                 <p className="m-0 font-medium">{t.question}</p>

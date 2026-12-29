@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Choice, Face } from "@/components/ui/kit";
+import { Choice, Face, gloss, scrolls } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
 
 export interface GanttTask {
@@ -29,7 +29,7 @@ export interface GanttTimelineProps {
   className?: string;
 }
 
-const HUES = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
+const HUES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 const DAY = 86_400_000;
 
 /** Drag a bar to move it, or its right edge to give it more time. With the keyboard: arrows, and Shift to stretch. */
@@ -62,7 +62,7 @@ export function GanttTimeline({ title, tasks, onChange, from, weeks, today, clas
           ]}
         />
       </header>
-      <div className="mx-3 mb-3 min-h-0 flex-1 overflow-auto rounded-3xl bg-bg shadow-[var(--shadow-tactile-surface)] [scrollbar-width:thin]">
+      <div className={cn("mx-3 mb-3 min-h-0 flex-1 overflow-auto rounded-3xl bg-bg shadow-[var(--shadow-tactile-surface)]", scrolls)}>
         <div className="relative" style={{ width: `calc(var(--names) + ${total * wide}px)`, "--names": "clamp(8rem, 26cqw, 14rem)" } as React.CSSProperties}>
           <div className="sticky top-0 z-20 flex h-11 bg-bg">
             <span className="sticky left-0 z-10 w-(--names) shrink-0 bg-bg" />
@@ -89,7 +89,6 @@ export function GanttTimeline({ title, tasks, onChange, from, weeks, today, clas
                   return (
                     <div key={t.id} className="flex h-11 items-center">
                       <span className="sticky left-0 z-10 flex h-full w-(--names) shrink-0 items-center gap-2.5 bg-bg pr-2 pl-5">
-                        <Face name={t.who} className="size-6 text-[10px]" />
                         <span className="truncate font-medium">{t.name}</span>
                       </span>
                       <span className="relative h-full flex-1">
@@ -121,16 +120,17 @@ export function GanttTimeline({ title, tasks, onChange, from, weeks, today, clas
                             if (e.shiftKey) edit(t.id, t.start, t.days + by);
                             else edit(t.id, t.start + by, t.days);
                           }}
-                          style={{ left: t.start * wide, width: t.days * wide }}
+                          style={{ "--c": HUES[k % 3], left: t.start * wide, width: t.days * wide } as React.CSSProperties}
                           className={cn(
-                            "absolute top-1.5 h-8 touch-none overflow-hidden rounded-[10px] outline-none transition-[left,width,box-shadow] duration-150 ease-out focus-visible:shadow-[var(--focus-ring)] motion-reduce:transition-none",
-                            held ? "z-10 cursor-grabbing shadow-[var(--shadow-tactile-raised)]" : "cursor-grab",
+                            "absolute top-1 h-9 touch-none overflow-hidden rounded-full outline-none transition-[left,width,scale,filter] duration-150 ease-out hover:brightness-[1.03] focus-visible:brightness-95 motion-reduce:transition-none",
+                            gloss,
+                            held ? "z-10 scale-[1.03] cursor-grabbing" : "cursor-grab",
                           )}
                         >
-                          <span className={cn("absolute inset-0 opacity-25", HUES[k % 3])} />
-                          <span className={cn("absolute inset-y-0 left-0 opacity-55", HUES[k % 3])} style={{ width: `${t.done * 100}%` }} />
-                          <span className="absolute inset-y-0 left-2.5 flex items-center text-xs font-medium whitespace-nowrap tabular-nums">{held ? `${say(t.start)}, ${t.days} d` : t.days * wide > 60 ? `${Math.round(t.done * 100)}%` : ""}</span>
-                          <span className="absolute top-2 right-1 bottom-2 w-1 cursor-ew-resize rounded-full bg-fg/25" />
+                          <span className="absolute inset-y-0 left-0 rounded-full bg-(--c) opacity-30" style={{ width: `${t.done * 100}%` }} />
+                          <span className="absolute inset-y-0 left-3.5 flex items-center text-xs font-medium whitespace-nowrap tabular-nums">{held ? `${say(t.start)}, ${t.days} d` : t.days * wide > 60 ? `${Math.round(t.done * 100)}%` : ""}</span>
+                          {t.days * wide > 44 ? <Face name={t.who} className="pointer-events-none absolute top-1/2 right-1 size-6.5 -translate-y-1/2 text-[10px] shadow-[0_0_0_2px_var(--bg)]" /> : null}
+                          <span className="absolute inset-y-0 right-0 w-3 cursor-ew-resize" />
                         </span>
                       </span>
                     </div>

@@ -39,7 +39,7 @@ const PLACE = ["sm:col-start-1", "sm:col-start-2", "sm:max-lg:hidden lg:col-star
 /** The library itself is the picture: every tile runs, right on the first screen. */
 export function Wall() {
   return (
-    <div className="relative">
+    <div>
       <ul className="m-0 grid list-none auto-rows-[8px] grid-flow-dense gap-x-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {COLUMNS.map((tiles, c) =>
           tiles.map(({ span, phone, ...tile }, i) => (
@@ -49,9 +49,8 @@ export function Wall() {
           )),
         )}
       </ul>
-      {/* The wall goes on in the library. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-64 items-end justify-center bg-linear-to-t from-ground via-ground/85 to-transparent pb-4">
-        <Button className="group pointer-events-auto h-11 gap-2 rounded-full px-5" render={<Link href="/components" className="no-underline" />}>
+      <div className="mt-6 flex justify-center">
+        <Button variant="muted" className="group h-11 gap-2 rounded-full px-5" render={<Link href="/components" className="no-underline" />}>
           See all {COMPONENTS_CATALOG.length} pieces
           <ArrowRoll />
         </Button>

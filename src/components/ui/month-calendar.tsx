@@ -27,7 +27,7 @@ export interface MonthCalendarProps {
   className?: string;
 }
 
-const TONES = ["bg-chart-1/16", "bg-chart-2/18", "bg-chart-3/18"];
+const TONES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 const DOTS = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
 const key = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -119,15 +119,17 @@ export function MonthCalendar({ events, onChange, calendars, today, className }:
                           e.preventDefault();
                           go(key(new Date(new Date(`${day}T00:00:00Z`).getTime() + by * 86_400_000)), true);
                         }}
-                        className={cn("flex min-h-0 min-w-0 cursor-pointer flex-col items-stretch gap-0.5 overflow-hidden rounded-2xl border-0 bg-transparent p-1 text-left text-fg outline-none transition-colors focus-visible:bg-brand/14", day === on ? "bg-brand/12" : "hover:bg-accent", !here && "opacity-35")}
+                        className={cn("relative flex min-h-0 min-w-0 cursor-pointer flex-col items-stretch gap-0.5 overflow-hidden rounded-2xl border-0 bg-transparent p-1 text-left text-fg outline-none transition-colors focus-visible:bg-brand/14", day === on ? "bg-brand/12" : "hover:bg-accent", !here && "opacity-35")}
                       >
                         <span className={cn("grid size-6 shrink-0 place-items-center self-center rounded-full text-xs tabular-nums @3xl:self-start", day === today ? "bg-fg font-semibold text-bg" : "text-body")}>{Number(day.slice(8))}</span>
-                        {mine.slice(0, 2).map((e) => (
-                          <span key={e.id} className={cn("hidden truncate rounded-md px-1.5 text-xs leading-5 @lg:block", TONES[e.tone ?? 0])}>
+                        {mine.slice(0, 2).map((e, i) => (
+                          <span key={e.id} style={{ "--c": TONES[e.tone ?? 0] } as React.CSSProperties} className={cn("hidden shrink-0 truncate rounded-full border border-solid border-[color-mix(in_oklab,var(--c)_52%,var(--bg))] bg-[color-mix(in_oklab,var(--c)_24%,var(--bg))] px-2 text-xs leading-[1.15rem] shadow-[inset_0_1px_0_rgb(255_255_255/.6)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/.1)]", i ? "@3xl:block" : "@lg:block")}>
                             {e.title}
                           </span>
                         ))}
-                        {mine.length > 2 ? <span className="hidden px-1.5 text-xs text-muted-foreground @lg:block">{mine.length - 2} more</span> : null}
+                        {mine.length > 2 ? <span className="hidden px-1.5 text-xs text-muted-foreground @3xl:block">{mine.length - 2} more</span> : null}
+                        {/* The rows are low while the day stands under the month. */}
+                        {mine.length > 1 ? <span className="absolute top-2 right-2.5 hidden text-xs text-muted-foreground tabular-nums @lg:block @3xl:hidden">+{mine.length - 1}</span> : null}
                         <span className="flex justify-center gap-0.5 @lg:hidden">
                           {mine.slice(0, 3).map((e) => (
                             <span key={e.id} className={cn("size-1.5 rounded-full", DOTS[e.tone ?? 0])} />

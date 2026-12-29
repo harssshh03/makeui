@@ -1,15 +1,17 @@
 "use client";
 
+import { Bitcoin, Dogecoin, Ethereum, Solana, Xrp } from "@/components/ui/brand-marks";
 import { MarketTerminal } from "@/components/ui/market-terminal";
 
-const TICKERS = [
-  { sign: "CEDR", name: "Cedar Timber", price: 184.2, restless: 0.004 },
-  { sign: "FJRD", name: "Fjord Ferries", price: 62.75, restless: 0.006 },
-  { sign: "HERN", name: "Heron Maps", price: 311.4, restless: 0.005 },
-  { sign: "MOSS", name: "Moss Energy", price: 27.9, restless: 0.009 },
-  { sign: "BSLT", name: "Basalt Stone", price: 95.1, restless: 0.003 },
+/* Sample prices. Put your own feed here. */
+const COINS = [
+  { sign: "BTC", name: "Bitcoin", mark: <Bitcoin />, price: 96_420, restless: 0.0022 },
+  { sign: "ETH", name: "Ethereum", mark: <Ethereum />, price: 3_384.5, restless: 0.003 },
+  { sign: "SOL", name: "Solana", mark: <Solana />, price: 188.4, restless: 0.0045 },
+  { sign: "XRP", name: "XRP", mark: <Xrp />, price: 2.31, restless: 0.005 },
+  { sign: "DOGE", name: "Dogecoin", mark: <Dogecoin />, price: 0.318, restless: 0.007 },
 ];
 
 export default function Demo() {
-  return <MarketTerminal tickers={TICKERS} cash={10_000} />;
+  return <MarketTerminal tickers={COINS} cash={25_000} />;
 }

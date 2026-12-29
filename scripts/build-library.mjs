@@ -87,7 +87,10 @@ const details = {};
 const waiting = [];
 const silent = [];
 const extra = { "@/components/theme-toggle": "src/components/theme-toggle.tsx" };
-const items = [{ slug: "kit", name: "Kit", kind: "component" }];
+const items = [
+  { slug: "kit", name: "Kit", kind: "component" },
+  { slug: "brand-marks", name: "Brand marks", kind: "component" },
+];
 
 for (const [kind, list] of Object.entries(shelves)) {
   for (const { slug, name, category, summary, use, avoid, pairs, isNew } of list) {
