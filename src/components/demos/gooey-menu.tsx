@@ -6,7 +6,7 @@ import { ImageIcon, MicrophoneIcon, PencilSimpleIcon } from "@phosphor-icons/rea
 import { GooeyMenu } from "@/components/ui/gooey-menu";
 
 export default function Demo() {
-  const [last, setLast] = React.useState("Press the plus");
+  const [last, setLast] = React.useState("Pick one to add");
   const add = (what: string) => () => setLast(`Added a ${what}`);
   return (
     <div className="flex flex-col items-center gap-2">

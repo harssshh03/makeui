@@ -5,6 +5,8 @@ export interface Glide {
   at: (y: number) => number;
   /** Fly to this far along. The second argument skips the flight. */
   go: (length: number, jump?: boolean) => void;
+  /** The spot this far along the path. */
+  point: (length: number) => readonly [x: number, y: number];
   stop: () => void;
 }
 
@@ -89,6 +91,7 @@ export function glide(
 
   return {
     total,
+    point,
     at: (y) => {
       const i = points.findIndex((p) => p.y >= y);
       return i < 0 ? total : i * every;
