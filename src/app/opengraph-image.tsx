@@ -1,6 +1,6 @@
 import { ogHome, ogSize } from "@/lib/og";
 
-export const alt = "A white plastic model kit on violet. The letters a, k, e, u and i still hang in the frame between a heart, a star, a smile and a mouse pointer; the makeui logo tile has just been taken out and floats in front.";
+export const alt = "A mouse pointer with a long pink tail has come out of a mouse hole in a white wall and sneaks up on the makeui logo tile. The name makeui is on the wall in big black letters.";
 export const size = ogSize;
 export const contentType = "image/jpeg";
 

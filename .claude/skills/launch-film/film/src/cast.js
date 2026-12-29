@@ -46,8 +46,9 @@ function distance(cover, w, h) {
 }
 
 /** `draw(pen)` fills a shape around the middle, in units, with y going up. It becomes `tall` thick, with its top at z = 0.
- * `side` and `up` are how far the soft edge reaches in and down. No part of the drawing may be thinner than twice `side`. */
-export function cast(draw, { room = 2.6, tall = 0.26, side = 0.09, up = 0.09, steps = 12, px = 240 } = {}) {
+ * `side` and `up` are how far the soft edge reaches in and down. No part of the drawing may be thinner than twice `side`.
+ * `calm` is how often the outline is smoothed: more for long lines that are nearly level. */
+export function cast(draw, { room = 2.6, tall = 0.26, side = 0.09, up = 0.09, steps = 12, px = 240, calm = 10 } = {}) {
   const n = Math.ceil(room * px);
   const canvas = Object.assign(document.createElement("canvas"), { width: n, height: n });
   const pen = canvas.getContext("2d", { willReadFrequently: true });
@@ -57,7 +58,10 @@ export function cast(draw, { room = 2.6, tall = 0.26, side = 0.09, up = 0.09, st
   // Everything that is further in than `side`, and then `side` out again: that rounds every corner.
   const r = side * px;
   const first = distance(Float64Array.from({ length: n * n }, (_, i) => data[i * 4 + 3] / 255), n, n);
-  const core = distance(first.map((a) => Math.min(1, Math.max(0, 0.5 - (a + r)))), n, n);
+  // The same for the hollows between two strokes: out a little, and back in.
+  const q = r * 0.6;
+  const wide = distance(first.map((a) => Math.min(1, Math.max(0, 0.5 - (a - q)))), n, n);
+  const core = distance(wide.map((a) => Math.min(1, Math.max(0, 0.5 - (a + q + r)))), n, n);
   const at = (x, y) => core[y * n + x];
   const value = (x, y) => {
     const [i, j] = [Math.floor(x), Math.floor(y)];
@@ -103,7 +107,7 @@ export function cast(draw, { room = 2.6, tall = 0.26, side = 0.09, up = 0.09, st
       return { x: (x - n / 2 + 0.5) / px, y: (n / 2 - y - 0.5) / px, nx: gx / long, ny: -gy / long };
     });
     // The grid leaves tiny steps. Each point moves to the middle of its neighbours a few times, and they are gone.
-    for (let pass = 0; pass < 10; pass++) points = points.map((p, i) => {
+    for (let pass = 0; pass < calm; pass++) points = points.map((p, i) => {
       const [a, b] = [points.at(i - 1), points[(i + 1) % points.length]];
       return Object.fromEntries(["x", "y", "nx", "ny"].map((key) => [key, p[key] / 2 + (a[key] + b[key]) / 4]));
     });
