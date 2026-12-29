@@ -181,7 +181,7 @@ function Letter({ size, r, paint, ink }: { size: number; r: number; paint: strin
 /** Two halves of a sentence shoot out from behind the tile. Fast things are smeared along their way. */
 function Words({ words, u, ink }: { words: [string, string]; u: number; ink: [string, string] }) {
   const long = Math.max(...words.map((w) => w.length));
-  const size = long > 8 ? 148 : 172;
+  const size = long > 8 ? 148 : long > 7 ? 156 : 172;
   const far = (at: number) => (1 - out(at / 0.24)) * 620;
   const blur = clamp((far(u - 1 / 60) - far(u)) * 0.32, 0, 46);
   return (
