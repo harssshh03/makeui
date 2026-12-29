@@ -106,11 +106,12 @@ export function Flight() {
     const flight = glide(path, spot.current, nose.current, {
       every: 3,
       pull: 9,
-      onMove: (at, _x, y) => {
+      onMove: (_at, _x, at) => {
+        // A hair above the plane, or a flat stretch would be half coloured before it gets there.
+        const y = at - 2;
         // Two layers slide against each other, so the coloured part grows without drawing anything again.
         if (shade.current) shade.current.style.transform = `translate3d(0, ${(y - way.height).toFixed(1)}px, 0)`;
         if (flown.current) flown.current.style.transform = `translate3d(0, ${(way.height - y).toFixed(1)}px, 0)`;
-        nose.current?.style.setProperty("--plane", (1 - 0.4 * Math.min(1, at / 700)).toFixed(3));
       },
     });
     const top = root.getBoundingClientRect().top + window.scrollY;
@@ -139,9 +140,9 @@ export function Flight() {
   const trail = {
     d: way?.d,
     fill: "none",
-    strokeWidth: 2,
+    strokeWidth: 1.75,
     strokeLinecap: "round",
-    strokeDasharray: "6 10",
+    strokeDasharray: "4 9",
   } as const;
   const wide = Boolean(way?.marks.length);
 
@@ -166,7 +167,7 @@ export function Flight() {
         ) : null}
       </div>
       <div className="pointer-events-none absolute inset-0 z-20 overflow-clip">
-        {way ? <PaperPlane spot={spot} nose={nose} arrives className="w-[clamp(1.9rem,5vw,4.25rem)] scale-(--plane)" /> : null}
+        {way ? <PaperPlane spot={spot} nose={nose} className="w-[clamp(1.3rem,2.3vw,2rem)]" /> : null}
       </div>
     </>
   );

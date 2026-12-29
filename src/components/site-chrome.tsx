@@ -65,8 +65,19 @@ function LibraryPanel() {
   );
 }
 
-const NAV_LINKS: NavbarLink[] = [
-  { label: "Library", href: "/components", panel: <LibraryPanel /> },
+const navLinks = (pathname: string): NavbarLink[] => [
+  {
+    label: "Library",
+    href: "/components",
+    panel: <LibraryPanel />,
+    pages: LIBRARY.map((shelf) => ({
+      label: shelf.label,
+      href: shelf.href,
+      icon: <ShelfIcon kind={shelf.kind} />,
+      note: itemsOf(shelf.kind).length,
+      current: shelf.href === pathname,
+    })),
+  },
   { label: "Saved", href: "/saved" },
   { label: "GitHub", href: GITHUB_URL, external: true },
   { label: "Support", href: SUPPORT_URL, external: true },
@@ -88,7 +99,7 @@ export function SiteHeader() {
           <Logo />
         </Link>
       }
-      links={NAV_LINKS}
+      links={navLinks(pathname)}
       actions={
         <>
           <SiteSearch />

@@ -61,16 +61,18 @@ export function CelebrateButton({
             <path d={HEART} />
           </clipPath>
           <path d={HEART} fill="none" strokeWidth="1.9" strokeLinejoin="round" className={cn("transition-[stroke] duration-200", on ? "stroke-[#ff4d70]" : "stroke-current")} />
-          <motion.rect
-            x="0"
-            width="24"
-            height="24"
-            clipPath={`url(#${clip})`}
-            initial={false}
-            animate={{ y: on ? 0 : 24 }}
-            transition={reduced ? still : { duration: 0.32, ease: [0.2, 0, 0, 1] }}
-            fill="#ff4d70"
-          />
+          {/* The clip sits on the group, so it stays put while the colour rises inside it. */}
+          <g clipPath={`url(#${clip})`}>
+            <motion.rect
+              x="0"
+              width="24"
+              height="24"
+              initial={false}
+              animate={{ y: on ? 0 : 24 }}
+              transition={reduced ? still : { duration: 0.32, ease: [0.2, 0, 0, 1] }}
+              fill="#ff4d70"
+            />
+          </g>
         </motion.svg>
         {party && on && !reduced
           ? Array.from({ length: 14 }, (_, i) => {

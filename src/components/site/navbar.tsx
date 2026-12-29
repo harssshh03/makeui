@@ -12,11 +12,23 @@ const PILL = { type: "spring", stiffness: 480, damping: 36 } as const;
 
 export interface NavbarLink {
   label: string;
-  /** Where it goes. On small screens, a link with a panel goes here too. */
+  /** Where it goes. */
   href: string;
   external?: boolean;
   /** Opens inside the bar, which grows to fit it. */
   panel?: React.ReactNode;
+  /** The pages behind this link. Small screens show these in its place. */
+  pages?: NavbarPage[];
+}
+
+export interface NavbarPage {
+  label: string;
+  href: string;
+  icon?: React.ReactNode;
+  /** A quiet word after the label, like how many there are. */
+  note?: React.ReactNode;
+  /** This is the page you are on. */
+  current?: boolean;
 }
 
 export interface NavbarProps {
@@ -96,6 +108,13 @@ export function Navbar({
     },
     onFocus: () => setHovered(link.label),
     onBlur: () => setHovered(null),
+  });
+
+  /** Entries of the small-screen menu come in one after the other. */
+  const enter = (i: number) => ({
+    initial: reduced ? false : { opacity: 0, y: -8 },
+    animate: { opacity: 1, y: 0 },
+    transition: { delay: reduced ? 0 : 0.03 * i },
   });
 
   const itemClass = (label: string) =>
@@ -228,57 +247,73 @@ export function Navbar({
             </div>
           </div>
 
-          <AnimatePresence initial={false}>
-            {open ? (
-              <motion.div
-                id={`${id}-panel`}
-                key="panel"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={spring}
-                className="overflow-hidden"
-              >
-                {open === "menu" ? (
-                  <nav aria-label="Menu" className="px-2 pb-3 md:hidden">
-                    <ul className="m-0 list-none p-0">
-                      {links.map((link, i) => (
-                        <motion.li
-                          key={link.label}
-                          initial={reduced ? false : { opacity: 0, y: -8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: reduced ? 0 : 0.04 * i }}
-                        >
-                          <Link
-                            href={link.href}
-                            target={link.external ? "_blank" : undefined}
-                            rel={link.external ? "noopener noreferrer" : undefined}
-                            onClick={() => setOpen(null)}
-                            className="flex h-12 items-center rounded-2xl px-4 text-lg font-medium text-fg no-underline outline-none hover:bg-accent"
-                          >
-                            {link.label}
-                          </Link>
-                        </motion.li>
-                      ))}
-                    </ul>
-                  </nav>
-                ) : (
-                  <motion.div
-                    key={open}
-                    initial={reduced ? false : { opacity: 0, filter: "blur(4px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    transition={{ duration: 0.2 }}
-                    onClick={(e) => {
-                      if ((e.target as HTMLElement).closest("a")) setOpen(null);
-                    }}
-                    className="p-2 pt-0"
-                  >
-                    {panel}
-                  </motion.div>
-                )}
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
+          {/* Closed means out of reach, also when a page change cuts the closing animation short. */}
+          <div inert={open === null}>
+            <AnimatePresence initial={false}>
+              {open ? (
+                <motion.div
+                  id={`${id}-panel`}
+                  key="panel"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={spring}
+                  className="overflow-hidden"
+                >
+                  {open === "menu" ? (
+                    <nav aria-label="Menu" className="px-2 pt-1 pb-2 md:hidden">
+                      <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0">
+                        {links.flatMap((link) => link.pages ?? []).map((page, i) => (
+                          <motion.li key={page.href} {...enter(i)}>
+                            <Link
+                              href={page.href}
+                              aria-current={page.current ? "page" : undefined}
+                              onClick={() => setOpen(null)}
+                              className="flex h-20 flex-col justify-between rounded-[1.15rem] bg-accent p-3 text-[15px] font-medium text-fg no-underline outline-none transition-[background-color,scale] duration-150 hover:bg-line-strong focus-visible:bg-line-strong active:scale-[0.97] motion-reduce:transition-none"
+                            >
+                              <span className={page.current ? "text-brand" : "text-muted"}>{page.icon}</span>
+                              <span className="flex items-baseline justify-between gap-2">
+                                {page.label}
+                                <span className="text-[13px] font-normal text-muted tabular-nums">{page.note}</span>
+                              </span>
+                            </Link>
+                          </motion.li>
+                        ))}
+                      </ul>
+                      <ul className="m-0 mt-1.5 flex list-none gap-1.5 p-0">
+                        {links.filter((link) => !link.pages).map((link, i) => (
+                          <motion.li key={link.label} className="flex-1" {...enter(4 + i)}>
+                            <Link
+                              href={link.href}
+                              target={link.external ? "_blank" : undefined}
+                              rel={link.external ? "noopener noreferrer" : undefined}
+                              onClick={() => setOpen(null)}
+                              className="flex h-11 items-center justify-center rounded-[1.15rem] text-[15px] font-medium text-body no-underline outline-none transition-colors hover:bg-accent hover:text-fg focus-visible:bg-accent focus-visible:shadow-none"
+                            >
+                              {link.label}
+                            </Link>
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </nav>
+                  ) : (
+                    <motion.div
+                      key={open}
+                      initial={reduced ? false : { opacity: 0, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, filter: "blur(0px)" }}
+                      transition={{ duration: 0.2 }}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest("a")) setOpen(null);
+                      }}
+                      className="p-2 pt-0"
+                    >
+                      {panel}
+                    </motion.div>
+                  )}
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
         </div>
       </motion.div>
     </header>

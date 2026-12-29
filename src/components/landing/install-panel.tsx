@@ -21,13 +21,13 @@ export function InstallPanel() {
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div className="min-w-0">
-        <h2 data-land="" className="display m-0 text-[2.5rem] text-fg sm:text-6xl">
+        <h2 data-land="" className="display m-0 text-[1.75rem] text-fg sm:text-[2.25rem]">
           Now it’s{" "}
           <Marker stroke="highlight" color="#ffd84d" delay={0.2}>
             yours
           </Marker>
         </h2>
-        <p className="mt-4 mb-8 max-w-md text-base leading-relaxed text-body sm:text-lg">
+        <p className="mt-3 mb-7 max-w-md text-base leading-relaxed text-body">
           One command brings the source file, its packages and the MakeUI colours. From then on it’s
           yours to change.
         </p>

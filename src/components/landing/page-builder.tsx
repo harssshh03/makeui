@@ -73,7 +73,7 @@ export function PageBuilder({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+    <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <div className="flex flex-col">
         {children}
         <div role="group" aria-label="Sections of the page" className="-mx-3 mt-6 flex flex-wrap gap-1 lg:mt-auto lg:flex-col lg:gap-0.5">
@@ -87,11 +87,11 @@ export function PageBuilder({ children }: { children: React.ReactNode }) {
               onPointerEnter={(e) => e.pointerType === "mouse" && on[i] && show(i)}
               onFocus={() => on[i] && show(i)}
               className={cn(
-                "flex h-11 cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-3 text-left text-[15px] font-medium outline-none transition-[background-color,color,scale] duration-150 hover:bg-tray focus-visible:shadow-[var(--focus-ring)] active:scale-[0.98]",
+                "flex h-10 cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-3 text-left text-sm font-medium outline-none transition-[background-color,color,scale] duration-150 hover:bg-tray focus-visible:shadow-[var(--focus-ring)] active:scale-[0.98]",
                 on[i] ? "text-fg" : "text-muted",
               )}
             >
-              <span className={cn("relative grid size-6 place-items-center rounded-full transition-colors duration-200", on[i] ? "bg-brand text-white" : "bg-accent")}>
+              <span className={cn("relative grid size-5 place-items-center rounded-full transition-colors duration-200", on[i] ? "bg-brand text-white" : "bg-accent")}>
                 <PlusIcon weight="bold" className={cn("col-start-1 row-start-1 size-3 transition-[opacity,scale] duration-200", on[i] && "scale-50 opacity-0")} />
                 <CheckIcon weight="bold" className={cn("col-start-1 row-start-1 size-3 transition-[opacity,scale] duration-200", !on[i] && "scale-50 opacity-0")} />
               </span>
@@ -100,8 +100,8 @@ export function PageBuilder({ children }: { children: React.ReactNode }) {
           ))}
         </div>
       </div>
-      <div className="h-[30rem] overflow-hidden rounded-[2rem] bg-tray px-5 pt-5 sm:h-[44rem] sm:px-10 sm:pt-10">
-        <div ref={frame} aria-hidden="true" inert className="h-full overflow-hidden rounded-t-[1.25rem] bg-bg shadow-[var(--shadow-tactile-raised)]">
+      <div className="h-[28rem] overflow-hidden rounded-3xl bg-tray px-5 pt-5 sm:h-[38rem] sm:px-8 sm:pt-8">
+        <div ref={frame} aria-hidden="true" inert className="h-full overflow-hidden rounded-t-2xl bg-bg shadow-[var(--shadow-tactile-raised)]">
           <motion.div initial={false} animate={{ y }} transition={reduced ? { duration: 0 } : { type: "spring", duration: 0.7, bounce: 0.08 }}>
             {near
               ? PARTS.map(({ slug, Piece }, i) => (

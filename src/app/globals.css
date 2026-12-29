@@ -353,6 +353,24 @@
   }
 }
 
+/* Section titles and tiles come up a little as they enter the window. The scroll drives it, there is no script. */
+@utility arrive {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: makeui-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 220px;
+    }
+  }
+}
+
+@keyframes makeui-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
 @keyframes makeui-rise {
   from {
     opacity: 0;

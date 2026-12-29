@@ -46,7 +46,7 @@ export function ScreenStage() {
               (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
             }}
             className={cn(
-              "relative isolate h-10 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-4.5 text-[15px] font-medium outline-none transition-colors focus-visible:shadow-[var(--focus-ring)]",
+              "relative isolate h-9 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-4 text-sm font-medium outline-none transition-colors focus-visible:shadow-[var(--focus-ring)]",
               i === on ? "text-bg" : "text-muted hover:text-fg",
             )}
           >
@@ -55,8 +55,8 @@ export function ScreenStage() {
           </button>
         ))}
       </div>
-      <div ref={stage} id={`${id}-stage`} role="tabpanel" aria-labelledby={`${id}-${on}`} className="h-[40rem] rounded-[2rem] bg-tray p-2 sm:h-[48rem] sm:p-3">
-        <div className="relative h-full overflow-hidden rounded-[1.5rem] bg-ground">
+      <div ref={stage} id={`${id}-stage`} role="tabpanel" aria-labelledby={`${id}-${on}`} className="h-[36rem] rounded-3xl bg-tray p-2 sm:h-[42rem]">
+        <div className="relative h-full overflow-hidden rounded-2xl bg-ground">
           <AnimatePresence initial={false} mode="popLayout">
             {near ? (
               <motion.div
