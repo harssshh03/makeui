@@ -4,6 +4,7 @@ import * as React from "react";
 import { useReducedMotion } from "motion/react";
 
 import { PaperPlane } from "@/components/docs/paper-plane";
+import { sendPaper } from "@/components/landing/paper-sheet";
 import { glide, type Glide } from "@/lib/glide";
 
 /** Below this the page has no margin left for the trail. The plane stays in the headline then. */
@@ -15,6 +16,8 @@ interface Way {
   d: string;
   /** Height on the trail, and how far down the screen it should be when the plane gets there. */
   marks: [y: number, screen: number][];
+  /** The middle of the sheet the plane turns into, and its top edge. */
+  land: { x: number; y: number; top: number };
 }
 
 /** Where something is inside the page, whatever it is animating at the moment. */
@@ -27,7 +30,7 @@ function place(el: HTMLElement, root: HTMLElement) {
   return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight };
 }
 
-/** From the full stop of the headline, down one margin, across, down the other, and on to the last stop. */
+/** From the full stop of the headline, down one margin, across, down the other, and into the middle of the sheet it unfolds to. */
 function route(root: HTMLElement): Way | null {
   const from = root.querySelector<HTMLElement>("[data-plane]");
   const to = root.querySelector<HTMLElement>("[data-land]");
@@ -36,7 +39,10 @@ function route(root: HTMLElement): Way | null {
   const width = root.offsetWidth;
   const slot = place(from, root);
   const [sx, sy] = [(slot.left + slot.right) / 2, (slot.top + slot.bottom) / 2];
-  if (width < ROOM) return { d: `M${sx} ${sy}h40`, marks: [] };
+  const last = place(to, root);
+  const [ex, ey] = [(last.left + last.right) / 2, (last.top + last.bottom) / 2];
+  const land = { x: ex, y: ey, top: last.top };
+  if (width < ROOM) return { d: `M${sx} ${sy}h40`, marks: [], land };
 
   const sides = [(width + stops[0].right) / 2, stops[0].left / 2];
   let x = sides[0]!;
@@ -67,12 +73,10 @@ function route(root: HTMLElement): Way | null {
     down(stop.bottom);
     marks.push([stop.bottom, 0.68]);
   });
-  const last = place(to, root);
-  const [ex, ey] = [last.left - 32, (last.top + last.bottom) / 2];
-  down(ey - 90);
-  d += `C${x + bend * LEAN * 60} ${ey - 30} ${x + 2} ${ey} ${ex} ${ey}`;
-  marks.push([ey, 0.6]);
-  return { d, marks };
+  down(ey - 150);
+  d += `C${x + bend * LEAN * 110} ${ey - 40} ${x + (ex - x) * 0.35} ${ey} ${ex} ${ey}`;
+  marks.push([ey, 0.86]);
+  return { d, marks, land };
 }
 
 /** Where the wing tips are, counted from the middle of the plane, and the colour each wing leaves behind. */
@@ -120,7 +124,7 @@ function wake(point: Glide["point"], at: number, end: number, turn: number, { ba
   return { d: `M${left.join("L")}L${right.join("L")}Z`, head, tail };
 }
 
-/** The paper plane leaves the headline when you scroll and lands at the install command. Each wing draws a line behind it. */
+/** The paper plane leaves the headline when you scroll, draws a line with each wing, and unfolds into the sheet at the end. */
 export function Flight() {
   const reduced = useReducedMotion();
   const id = React.useId();
@@ -149,7 +153,21 @@ export function Flight() {
   React.useLayoutEffect(() => {
     const path = line.current;
     const root = box.current?.parentElement;
-    if (!path || !root || !way) return;
+    const sheet = root?.querySelector<HTMLElement>("[data-land]");
+    if (!path || !root || !sheet || !way) return;
+    const top = root.getBoundingClientRect().top + window.scrollY;
+    /** The sheet is still below the screen, or only just peeks in. */
+    const below = () => top + way.land.top - window.scrollY > window.innerHeight * 0.92;
+
+    if (!way.marks.length) {
+      // No room to fly here. The sheet unfolds by itself when you get to it.
+      if (reduced || !below()) return sendPaper(sheet, { open: true });
+      sendPaper(sheet, { open: false });
+      const [x, y] = [sheet.offsetWidth * -0.3, sheet.offsetHeight * -0.3];
+      const watch = new IntersectionObserver(([entry]) => entry?.isIntersecting && sendPaper(sheet, { open: true, x, y, turn: 40 }), { threshold: 0.3 });
+      watch.observe(sheet);
+      return () => watch.disconnect();
+    }
 
     /** The plane, and the far end of its lines. */
     let at = -1;
@@ -158,6 +176,17 @@ export function Flight() {
     let before = 0;
     let frame = 0;
     let moved = false;
+    /** Where the plane is going, and whether it is a sheet of paper right now. */
+    let target = 0;
+    let landed = !below();
+    const turnInto = (paper: boolean) => {
+      landed = paper;
+      const [x, y] = at < 0 ? [way.land.x, way.land.y] : flight.point(at);
+      const turn = Number(nose.current?.dataset.turn ?? 0);
+      if (!reduced) sendPaper(sheet, { open: paper, x: x - way.land.x, y: y - way.land.y, turn });
+      if (spot.current) spot.current.style.visibility = paper ? "hidden" : "";
+      if (wakes.current) wakes.current.style.opacity = paper ? "0" : "1";
+    };
     const draw = () => {
       const short = Math.abs(at - end) < 18;
       const turn = (Number(nose.current?.dataset.turn ?? 0) * Math.PI) / 180;
@@ -192,7 +221,6 @@ export function Flight() {
       every: 3,
       pull: 9,
       onMove: (length) => {
-        if (!way.marks.length) return;
         if (at < 0) at = end = length;
         if (Math.abs(length - at) > 0.4) forward = Math.sign(length - at);
         at = length;
@@ -203,9 +231,10 @@ export function Flight() {
         }
         // Drawn together with the plane, so the lines never come off the wings.
         follow();
+        if (!landed && target === flight.total && target - length < 70) turnInto(true);
       },
     });
-    const top = root.getBoundingClientRect().top + window.scrollY;
+    turnInto(landed);
     const last = document.documentElement.scrollHeight - window.innerHeight;
     const stops: [scroll: number, length: number][] = [[0, 0]];
     for (const [i, [y, screen]] of way.marks.entries()) {
@@ -215,10 +244,15 @@ export function Flight() {
     }
     const update = () => {
       const y = window.scrollY;
-      const i = stops.findIndex(([scroll]) => scroll > y);
-      if (i < 1) return flight.go(stops.at(-1)![1], reduced ?? false);
-      const [[a, from], [b, to]] = [stops[i - 1]!, stops[i]!];
-      flight.go(from + ((y - a) / (b - a)) * (to - from), reduced ?? false);
+      // Once it is a sheet it stays one while you can see it, so it never folds up under your hands.
+      if (landed && !below()) target = flight.total;
+      else {
+        const i = stops.findIndex(([scroll]) => scroll > y);
+        const [[a, from], [b, to]] = i < 1 ? [stops.at(-1)!, stops.at(-1)!] : [stops[i - 1]!, stops[i]!];
+        target = i < 1 ? flight.total : from + ((y - a) / (b - a)) * (to - from);
+        if (landed) turnInto(false);
+      }
+      flight.go(target, reduced ?? false);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -230,32 +264,28 @@ export function Flight() {
   }, [reduced, way]);
 
   return (
-    <>
-      <div ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        {way ? (
-          <>
-            {/* The way itself is never shown. The plane only reads it. */}
-            <svg className="absolute size-0">
-              <path ref={line} d={way.d} fill="none" />
-            </svg>
-            <svg ref={wakes} className="absolute top-0 left-0 size-px overflow-visible">
-              {WINGS.map(({ ink }, i) => (
-                <React.Fragment key={ink}>
-                  <linearGradient id={`${id}-${i}`} gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stopColor={ink} />
-                    <stop offset="0.35" stopColor={ink} stopOpacity="0.6" />
-                    <stop offset="1" stopColor={ink} stopOpacity="0" />
-                  </linearGradient>
-                  <path fill={`url(#${id}-${i})`} />
-                </React.Fragment>
-              ))}
-            </svg>
-          </>
-        ) : null}
-      </div>
-      <div className="pointer-events-none absolute inset-0 z-20 overflow-clip">
-        {way ? <PaperPlane spot={spot} nose={nose} className="w-[clamp(1.3rem,2.3vw,2rem)]" /> : null}
-      </div>
-    </>
+    <div ref={box} aria-hidden={way ? undefined : true} className="pointer-events-none absolute inset-0 z-20 overflow-clip">
+      {way ? (
+        <>
+          {/* The way itself is never shown. The plane only reads it. */}
+          <svg aria-hidden="true" className="absolute size-0">
+            <path ref={line} d={way.d} fill="none" />
+          </svg>
+          <svg aria-hidden="true" ref={wakes} className="absolute top-0 left-0 size-px overflow-visible transition-opacity duration-300">
+            {WINGS.map(({ ink }, i) => (
+              <React.Fragment key={ink}>
+                <linearGradient id={`${id}-${i}`} gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor={ink} />
+                  <stop offset="0.35" stopColor={ink} stopOpacity="0.6" />
+                  <stop offset="1" stopColor={ink} stopOpacity="0" />
+                </linearGradient>
+                <path fill={`url(#${id}-${i})`} />
+              </React.Fragment>
+            ))}
+          </svg>
+          <PaperPlane spot={spot} nose={nose} className="w-[clamp(1.3rem,2.3vw,2rem)]" />
+        </>
+      ) : null}
+    </div>
   );
 }

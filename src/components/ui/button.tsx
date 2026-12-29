@@ -66,7 +66,7 @@ function Button({
         <motion.span
           key="loading"
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.92 }}
-          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.92 }}
           transition={prefersReducedMotion ? { duration: 0.12 } : STATE_SPRING}
           className="inline-flex items-center justify-center gap-1.5"
@@ -81,7 +81,7 @@ function Button({
         <motion.span
           key="success"
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.9 }}
-          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.92 }}
           transition={prefersReducedMotion ? { duration: 0.12 } : STATE_SPRING}
           className="inline-flex items-center justify-center gap-1.5"
@@ -93,7 +93,7 @@ function Button({
         <motion.span
           key="idle"
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
-          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
           transition={prefersReducedMotion ? { duration: 0.12 } : STATE_SPRING}
           className="inline-flex items-center justify-center gap-1.5"

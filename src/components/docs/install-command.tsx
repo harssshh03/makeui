@@ -10,7 +10,7 @@ type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 const STORAGE_KEY = "makeui-pkg-manager";
 const PM_EVENT = "makeui-pkg-manager-change";
 
-const MANAGERS: { id: PackageManager; label: string; prefix: string }[] = [
+export const MANAGERS: { id: PackageManager; label: string; prefix: string }[] = [
   { id: "pnpm", label: "pnpm", prefix: "pnpm dlx shadcn@latest add" },
   { id: "npm", label: "npm", prefix: "npx shadcn@latest add" },
   { id: "yarn", label: "yarn", prefix: "yarn dlx shadcn@latest add" },
@@ -38,6 +38,20 @@ function getPmSnapshot(): PackageManager {
   return "pnpm";
 }
 
+/** The package manager you picked last, on any page, and a way to pick another. */
+export function usePackageManager() {
+  const pm = React.useSyncExternalStore(subscribePm, getPmSnapshot, () => "pnpm" as const);
+  const pick = (next: PackageManager) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+    window.dispatchEvent(new Event(PM_EVENT));
+  };
+  return [MANAGERS.find((m) => m.id === pm) ?? MANAGERS[0]!, pick] as const;
+}
+
 export function InstallCommand({
   url,
   className,
@@ -47,18 +61,7 @@ export function InstallCommand({
 }) {
   const id = React.useId();
   const prefersReducedMotion = useReducedMotion();
-  const pm = React.useSyncExternalStore(subscribePm, getPmSnapshot, () => "pnpm");
-
-  const selectPm = (next: PackageManager) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* ignore */
-    }
-    window.dispatchEvent(new Event(PM_EVENT));
-  };
-
-  const current = MANAGERS.find((m) => m.id === pm) ?? MANAGERS[0]!;
+  const [current, selectPm] = usePackageManager();
   const command = `${current.prefix} ${url}`;
 
   return (
@@ -71,7 +74,7 @@ export function InstallCommand({
       <div className="flex items-center gap-1 px-2 pt-1">
         <div role="tablist" aria-label="Package manager" className="flex items-center gap-1">
           {MANAGERS.map((m) => {
-            const active = m.id === pm;
+            const active = m.id === current.id;
             return (
               <button
                 key={m.id}

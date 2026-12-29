@@ -12,11 +12,13 @@ export function CopyButton({
   text,
   label,
   className,
+  onCopied,
 }: {
   text: string;
   /** What gets copied, for screen readers: "Copy install command". */
   label: string;
   className?: string;
+  onCopied?: () => void;
 }) {
   const [copied, setCopied] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -26,6 +28,7 @@ export function CopyButton({
     navigator.clipboard.writeText(text).then(
       () => {
         setCopied(true);
+        onCopied?.();
         clearTimeout(timer.current);
         timer.current = setTimeout(() => setCopied(false), 1600);
       },
