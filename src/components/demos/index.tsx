@@ -45,7 +45,6 @@ export const DEMOS: Record<string, React.ComponentType> = {
   "chord-diagram": dynamic(() => import("./chord-diagram"), { loading: wait }),
   "code-block": dynamic(() => import("./code-block"), { loading: wait }),
   "code-magic-move": dynamic(() => import("./code-magic-move"), { loading: wait }),
-  "color-picker": dynamic(() => import("./color-picker"), { loading: wait }),
   "combobox": dynamic(() => import("./combobox"), { loading: wait }),
   "confirm-morph": dynamic(() => import("./confirm-morph"), { loading: wait }),
   "confirm-popover": dynamic(() => import("./confirm-popover"), { loading: wait }),

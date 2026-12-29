@@ -68,9 +68,9 @@ const nextConfig: NextConfig = {
         destination: `/components/${to}`,
         permanent: true,
       })),
-      // These two have no successor.
+      // These have no successor.
       {
-        source: "/:shelf(docs|components)/:gone(otp-input|side-nav)",
+        source: "/:shelf(docs|components)/:gone(color-picker|otp-input|side-nav)",
         destination: "/components",
         permanent: false,
       },

@@ -752,25 +752,6 @@
       ]
     },
     {
-      "name": "color-picker",
-      "type": "registry:ui",
-      "title": "Color picker",
-      "dependencies": [
-        "@phosphor-icons/react"
-      ],
-      "registryDependencies": [
-        "utils",
-        "https://makeui.xyz/r/theme.json",
-        "https://makeui.xyz/r/kit.json"
-      ],
-      "files": [
-        {
-          "path": "components/ui/color-picker.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
@@ -3754,8 +3735,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://makeui.xyz/r/theme.json",
-        "https://makeui.xyz/r/kit.json"
+        "https://makeui.xyz/r/theme.json"
       ],
       "files": [
         {

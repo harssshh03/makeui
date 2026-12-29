@@ -6,7 +6,7 @@
 "use client";
 
 import MarketTerminal from "@/components/demos/market-terminal";
-import { ColorPicker } from "@/components/ui/color-picker";
+import WalletDemo from "@/components/demos/wallet-stack";
 import { TicketTear } from "@/components/ui/ticket-tear";
 import { gloss } from "@/components/ui/kit";
 import { GoogleMeet } from "@/components/ui/brand-marks";
@@ -54,8 +54,8 @@ export default function Page() {
           <TicketTear title="Stars, from the roof" place="Old lighthouse" when="Fri 18 Sep, 21:30" seat="4B" used={false} onUsedChange={nothing} />
         </div>
       </div>
-      <div className="absolute top-[250px] left-[930px] rotate-5 rounded-[2rem] bg-white p-6 shadow-[0_40px_70px_-20px_rgb(20_20_90/.55)]">
-        <ColorPicker value="#6c70f1" onValueChange={nothing} className="w-52" />
+      <div className="absolute top-[176px] left-[868px] rotate-6">
+        <WalletDemo />
       </div>
       <Bar tone="#ff7a45" title="Design review" time="10:30" mark={<GoogleMeet />} className="top-[524px] left-[600px] w-78 rotate-3" />
     </div>
