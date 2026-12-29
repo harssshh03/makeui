@@ -23,8 +23,6 @@ interface Piece {
   /** The code on the sheet. Every `$name` is something you can change. */
   code: string;
   knobs: Knobs;
-  /** The colour that the stage takes on. */
-  tint: (v: Values) => string;
   /** Shows the piece with these values. */
   Show: (props: { v: Values }) => React.ReactNode;
 }
@@ -54,7 +52,6 @@ const PIECES: Piece[] = [
       paint: { kind: "color", start: PAINTS[0]!, options: PAINTS },
       label: { kind: "text", start: "Make it mine" },
     },
-    tint: (v) => String(v.paint),
     Show: ({ v }) => (
       <Button
         className="text-lg text-white"
@@ -85,7 +82,6 @@ const PIECES: Piece[] = [
       thu: { kind: "number", start: 8, from: 8, min: 0, max: 12, pull: 8 },
       fri: { kind: "number", start: 6, from: 2, min: 0, max: 12, pull: 8 },
     },
-    tint: () => "#6c70f1",
     Show: ({ v }) => (
       <div className="w-full max-w-md rounded-2xl bg-bg p-5 pl-3 shadow-[var(--shadow-tactile-surface)]">
         <LineChart
@@ -118,7 +114,6 @@ const PIECES: Piece[] = [
       warm: { kind: "color", start: "#ff9d6c", options: ["#ff9d6c", "#ff7ab8", "#8fe3b0", "#ffd84d"] },
       light: { kind: "color", start: "#fff3dc", options: ["#fff3dc", "#e6ecff", "#ffe3ef"] },
     },
-    tint: (v) => String(v.deep),
     Show: ({ v }) => (
       <VoiceOrb
         state={v.state as OrbState}
@@ -146,7 +141,6 @@ const PIECES: Piece[] = [
       size: { kind: "number", start: 16, from: 5, min: 4, max: 18, pull: 9 },
       paint: { kind: "color", start: PAINTS[0]!, options: PAINTS },
     },
-    tint: (v) => String(v.paint),
     Show: ({ v }) => (
       // The class name on the sheet is made up while you play, so here the colour comes from around it.
       <span className="grid" style={{ color: String(v.paint) }}>
@@ -244,26 +238,6 @@ function CommandBar({ slug }: { slug: string }) {
   );
 }
 
-/** A new colour spreads over the stage from behind the piece. */
-function Flood({ color }: { color: string }) {
-  const reduced = useReducedMotion();
-  return (
-    <AnimatePresence initial={false}>
-      <motion.span
-        key={color}
-        aria-hidden="true"
-        initial={{ clipPath: "circle(0% at var(--from))" }}
-        animate={{ clipPath: "circle(120% at var(--from))" }}
-        // The old colour waits until it is covered.
-        exit={{ opacity: 0.99, transition: { duration: reduced ? 0 : 0.8 } }}
-        transition={{ duration: reduced ? 0 : 0.8, ease: [0.3, 0, 0.1, 1] }}
-        style={{ background: `color-mix(in srgb, ${color} 17%, var(--tray))` }}
-        className="absolute inset-0 [--from:50%_20%] lg:[--from:74%_44%]"
-      />
-    </AnimatePresence>
-  );
-}
-
 /** The plane arrives as a sheet with your code on it. Whatever you change on the sheet changes the piece beside it. */
 export function InstallPanel() {
   const reduced = useReducedMotion();
@@ -325,10 +299,7 @@ export function InstallPanel() {
         <CommandBar slug={slug} />
       </div>
 
-      <div className="relative isolate grid gap-2 rounded-3xl p-2.5 sm:p-6 lg:grid-cols-2 lg:gap-6 lg:p-10">
-        <div className="absolute inset-0 -z-10 overflow-hidden rounded-3xl bg-tray">
-          <Flood color={piece.tint(values)} />
-        </div>
+      <div className="dark relative isolate grid gap-2 rounded-3xl bg-[#141418] p-2.5 text-fg sm:p-6 lg:grid-cols-2 lg:gap-6 lg:p-10">
         <PaperSheet onFold={fold} className="max-lg:order-2 lg:min-h-[25.5rem]">
           <div className="flex h-14 items-center gap-2 pr-3 pl-5 text-[13px] text-muted sm:pl-7">
             <FileCodeIcon weight="bold" aria-hidden="true" className="size-4" />

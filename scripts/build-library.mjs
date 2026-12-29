@@ -150,6 +150,7 @@ if (process.argv.includes("--install-files")) {
   const css = read("src/app/globals.css");
   const tokens = (selector) => {
     const start = css.indexOf(`\n${selector} {`);
+    if (start < 0) throw new Error(`No ${selector} block in globals.css`);
     const block = css.slice(start, css.indexOf("\n}", start));
     return Object.fromEntries(
       SHARED.flatMap((name) => {
@@ -169,7 +170,7 @@ if (process.argv.includes("--install-files")) {
         title: "MakeUI Theme",
         cssVars: {
           theme: Object.fromEntries(SHARED.filter((n) => !n.startsWith("shadow")).map((n) => [`color-${n}`, `var(--${n})`])),
-          light: tokens(":root"),
+          light: tokens(":root, .light"),
           dark: tokens(".dark"),
         },
       },

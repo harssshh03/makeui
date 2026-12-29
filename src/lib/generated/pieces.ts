@@ -111,6 +111,7 @@ export const PIECES: ComponentMeta[] = [
   {"slug":"orbit-logos","kind":"component","name":"Orbit logos","category":"Media","summary":"Logos circling the thing that joins them."},
   {"slug":"orbit-menu","kind":"component","name":"Orbit menu","category":"Navigation","summary":"Actions on a ring you can turn."},
   {"slug":"pagination","kind":"component","name":"Pagination","category":"Navigation","summary":"Page by page, with the numbers rolling along."},
+  {"slug":"paper-fold","kind":"component","name":"Paper fold","category":"Media","summary":"Anything on your page, folded like paper. Take a corner and pull.","isNew":true},
   {"slug":"password-field","kind":"component","name":"Password field","category":"Inputs","summary":"Shows what is missing while you type."},
   {"slug":"password-strength","kind":"component","name":"Password strength","category":"Feedback","summary":"How long a password would hold, said in plain words."},
   {"slug":"phone-input","kind":"component","name":"Phone input","category":"Inputs","summary":"Knows the country and puts the spaces where they belong."},

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useReducedMotion } from "motion/react";
 
 import { Choice } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
@@ -21,13 +20,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Turn the long hand past twelve and the hour goes with it, as on a real clock. */
 export function TimeDial({ value, onValueChange, step = 5, size = 224, className }: TimeDialProps) {
-  const reduced = useReducedMotion();
   const [held, setHeld] = React.useState<"hour" | "minute" | null>(null);
   const last = React.useRef(0);
   const hour = Math.floor(value / 60);
   const minute = value % 60;
   const wrap = (n: number) => ((n % 1440) + 1440) % 1440;
-  const transition = held || reduced ? "none" : "transform 300ms cubic-bezier(.2,0,0,1)";
+  const ease = cn("motion-reduce:transition-none", !held && "transition-transform duration-300 ease-[cubic-bezier(.2,0,0,1)]");
   // Keep turning the same way instead of running back past twelve.
   const [turns, setTurns] = React.useState({ m: minute * 6, h: ((value % 720) / 720) * 360 });
   const near = (from: number, to: number) => from + ((((to - from) % 360) + 540) % 360) - 180;
@@ -118,10 +116,10 @@ export function TimeDial({ value, onValueChange, step = 5, size = 224, className
             </text>
           );
         })}
-        <g style={{ transform: `rotate(${goal.h}deg)`, transition }}>
+        <g style={{ transform: `rotate(${goal.h}deg)` }} className={ease}>
           <rect x="-3" y="-46" width="6" height="54" rx="3" fill="var(--fg)" />
         </g>
-        <g style={{ transform: `rotate(${goal.m}deg)`, transition }}>
+        <g style={{ transform: `rotate(${goal.m}deg)` }} className={ease}>
           <rect x="-1.75" y="-68" width="3.5" height="78" rx="1.75" fill="var(--brand)" />
           <circle cy="-62" r={held === "minute" ? 9 : 7} fill="var(--brand)" className="transition-[r] duration-150" />
         </g>

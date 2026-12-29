@@ -1,6 +1,6 @@
 # MakeUI
 
-293 React pieces, from a button to a whole screen, plus the site at `makeui.xyz` that shows them.
+294 React pieces, from a button to a whole screen, plus the site at `makeui.xyz` that shows them.
 
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript strict

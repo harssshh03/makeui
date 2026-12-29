@@ -1406,9 +1406,7 @@
       "name": "gauge",
       "type": "registry:ui",
       "title": "Gauge",
-      "dependencies": [
-        "motion"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "utils",
         "https://makeui.xyz/r/theme.json",
@@ -2091,6 +2089,24 @@
       "files": [
         {
           "path": "components/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "paper-fold",
+      "type": "registry:ui",
+      "title": "Paper fold",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/paper-fold.tsx",
           "type": "registry:ui"
         }
       ]
@@ -3374,9 +3390,7 @@
       "name": "time-dial",
       "type": "registry:ui",
       "title": "Time dial",
-      "dependencies": [
-        "motion"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "utils",
         "https://makeui.xyz/r/theme.json",

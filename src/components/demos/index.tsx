@@ -117,6 +117,7 @@ export const DEMOS: Record<string, React.ComponentType> = {
   "orbit-logos": dynamic(() => import("./orbit-logos"), { loading: wait }),
   "orbit-menu": dynamic(() => import("./orbit-menu"), { loading: wait }),
   "pagination": dynamic(() => import("./pagination"), { loading: wait }),
+  "paper-fold": dynamic(() => import("./paper-fold"), { loading: wait }),
   "password-field": dynamic(() => import("./password-field"), { loading: wait }),
   "password-strength": dynamic(() => import("./password-strength"), { loading: wait }),
   "phone-input": dynamic(() => import("./phone-input"), { loading: wait }),

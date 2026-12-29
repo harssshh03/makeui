@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 
-import { COMPONENTS_CATALOG, LIBRARY, type LibraryKind } from "@/lib/components-catalog";
+import { LIBRARY, type LibraryKind } from "@/lib/components-catalog";
 
 /*
  * The pictures people see when they share a link.
- * The front page shows the headline with its parts in it. Every other page shows its shelf and its name.
- * The paper plane is on all of them. Shapes match components/landing/headline.tsx, brand/ and docs/paper-plane.tsx.
+ * The front page shows its headline and its wall of pieces. Every other page shows its shelf and its name.
+ * The paper plane is on all of them. Shapes match components/landing, brand/ and docs/paper-plane.tsx.
  */
 
 export const ogSize = { width: 1200, height: 630 };
 
-const INK = { ground: "#fdfdfe", fg: "#1b1b1f", body: "#55555e", brand: "#6c70f1", trail: "#c9cbf9", line: "#dfdfe5" };
+const INK = { ground: "#fdfdfe", fg: "#1b1b1f", body: "#55555e", brand: "#6c70f1", trail: "#c9cbf9" };
 
 const Logo = (
   <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 36, letterSpacing: -1.4 }}>
@@ -46,44 +46,6 @@ function plane(x: number, y: number, turn: number, size: number) {
 }
 
 const trail = (d: string) => <path d={d} fill="none" stroke={INK.trail} strokeWidth="6" strokeLinecap="round" strokeDasharray="0.1 17" />;
-
-const Sky = (
-  <svg width="148" height="70" viewBox="0 0 168 80">
-    <defs>
-      <clipPath id="pill">
-        <rect width="168" height="80" rx="40" />
-      </clipPath>
-    </defs>
-    <g clipPath="url(#pill)">
-      <rect width="168" height="80" fill="#8fd0ff" />
-      <circle cx="40" cy="40" r="32" fill="#ffcf4a" />
-      <path d="M72 80a36 32 0 0 1 24-30 20 20 0 0 1 38-2 30 30 0 0 1 22 32Z" fill="#fff" />
-    </g>
-  </svg>
-);
-
-const Slide = (
-  <svg width="220" height="70" viewBox="0 0 250 80">
-    <rect y="31" width="250" height="18" rx="9" fill={INK.line} />
-    <rect y="31" width="150" height="18" rx="9" fill={INK.brand} />
-    <circle cx="150" cy="44" r="31" fill="#1b1b1f" opacity="0.06" />
-    <circle cx="150" cy="42" r="30" fill="#1b1b1f" opacity="0.08" />
-    <circle cx="150" cy="40" r="29" fill="#fff" />
-  </svg>
-);
-
-const Orb = (
-  <svg width="94" height="94" viewBox="0 0 104 104">
-    <defs>
-      <radialGradient id="deep" cx="0.5" cy="0.28" r="0.78">
-        <stop offset="0" stopColor="#fff3dc" />
-        <stop offset="0.42" stopColor="#ff9d6c" />
-        <stop offset="1" stopColor="#1f5fa8" />
-      </radialGradient>
-    </defs>
-    <circle cx="52" cy="52" r="48" fill="url(#deep)" />
-  </svg>
-);
 
 /** The marks of components/brand/shelf-icons.tsx. */
 const MARKS: Record<LibraryKind, React.ReactNode> = {
@@ -137,32 +99,45 @@ async function draw(children: React.ReactNode, flight: React.ReactNode, corner: 
   );
 }
 
-/** The front page: the first sentence of the site, with the parts in it. */
+/** The wall from the front page, in simple shapes: x, y, height, colour. */
+const WALL: [number, number, number, string][] = [
+  [716, -40, 236, "#17171d"],
+  [716, 212, 168, "#ffcbb1"],
+  [716, 396, 280, "#c6c7ff"],
+  [974, -70, 190, "#b4d9ff"],
+  [974, 136, 290, "#f1f1f4"],
+  [974, 442, 220, "#ffdf93"],
+];
+
+/** The front page: the first sentence of the site, beside its wall of pieces. */
 export function ogHome() {
-  const line = { display: "flex", alignItems: "center", gap: 23, height: 112, whiteSpace: "nowrap" } as const;
   return draw(
-    <div style={{ display: "flex", flexDirection: "column", marginTop: 84, fontSize: 92, letterSpacing: -4.8 }}>
-      <div style={line}>
-        <span>Switches</span>
-        {Sky}
-        <span>that click,</span>
-      </div>
-      <div style={line}>
-        <span>sliders</span>
-        {Slide}
-        <span>that glide,</span>
-      </div>
-      <div style={line}>
-        <span>a voice</span>
-        {Orb}
-        <span>that listens</span>
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", marginTop: 150, fontSize: 88, lineHeight: 1.05, letterSpacing: -4.6 }}>
+      <div style={{ display: "flex" }}>Interfaces that</div>
+      <div style={{ display: "flex" }}>feel finished</div>
     </div>,
     <g>
-      {trail("M972 512C1040 540 1116 506 1118 436S1058 340 1088 270")}
-      {plane(1106, 228, -66, 88)}
+      {WALL.map(([x, y, h, color]) => (
+        <rect key={color} x={x} y={y} width="242" height={h} rx="34" fill={color} />
+      ))}
+      {/* An orb, a switch, two rings, a chart and a rating. */}
+      <circle cx="837" cy="92" r="62" fill="#6c70f1" />
+      <circle cx="818" cy="72" r="22" fill="#ffffff" opacity="0.35" />
+      <rect x="777" y="262" width="120" height="68" rx="34" fill="#ff6a3d" />
+      <circle cx="863" cy="296" r="26" fill="#fff" />
+      <circle cx="837" cy="530" r="70" fill="none" stroke="#6c70f1" strokeWidth="20" strokeDasharray="330 440" strokeLinecap="round" />
+      <circle cx="837" cy="530" r="40" fill="none" stroke="#1b1b1f" strokeWidth="20" strokeDasharray="170 252" strokeLinecap="round" />
+      <rect x="1018" y="44" width="154" height="30" rx="15" fill="#fff" />
+      <rect x="1018" y="44" width="92" height="30" rx="15" fill="#2f7fe0" />
+      {[86, 132, 108, 168, 200].map((h, k) => (
+        <rect key={h} x={1012 + k * 35} y={390 - h} width="24" height={h} rx="10" fill={k === 4 ? "#6c70f1" : "#d3d3dc"} />
+      ))}
+      {[0, 1, 2, 3].map((k) => (
+        <path key={k} d="M0-15 4.6-5 15.5-3.8 7.4 3.6 9.7 14.4 0 9-9.7 14.4-7.4 3.6-15.5-3.8-4.6-5Z" transform={`translate(${1034 + k * 42} 532) scale(1.15)`} fill="#1f1a14" />
+      ))}
+      {plane(596, 404, 0, 58)}
     </g>,
-    `${COMPONENTS_CATALOG.length} React pieces`,
+    "",
   );
 }
 

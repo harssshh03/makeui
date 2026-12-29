@@ -160,6 +160,9 @@ export function Flight() {
     const below = () => top + way.land.top - window.scrollY > window.innerHeight * 0.92;
 
     if (!way.marks.length) {
+      // The plane stays behind the last word.
+      const rest = path.getPointAtLength(0);
+      if (spot.current) spot.current.style.transform = `translate3d(${rest.x}px, ${rest.y}px, 0)`;
       // No room to fly here. The sheet unfolds by itself when you get to it.
       if (reduced || !below()) return sendPaper(sheet, { open: true });
       sendPaper(sheet, { open: false });

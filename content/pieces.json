@@ -109,6 +109,7 @@
     {"slug":"orbit-logos","name":"Orbit logos","category":"Media","summary":"Logos circling the thing that joins them."},
     {"slug":"orbit-menu","name":"Orbit menu","category":"Navigation","summary":"Actions on a ring you can turn."},
     {"slug":"pagination","name":"Pagination","category":"Navigation","summary":"Page by page, with the numbers rolling along."},
+    {"slug":"paper-fold","name":"Paper fold","category":"Media","isNew":true,"summary":"Anything on your page, folded like paper. Take a corner and pull."},
     {"slug":"password-field","name":"Password field","category":"Inputs","summary":"Shows what is missing while you type."},
     {"slug":"password-strength","name":"Password strength","category":"Feedback","summary":"How long a password would hold, said in plain words."},
     {"slug":"phone-input","name":"Phone input","category":"Inputs","summary":"Knows the country and puts the spaces where they belong."},

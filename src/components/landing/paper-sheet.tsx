@@ -18,8 +18,8 @@ export function sendPaper(sheet: HTMLElement, detail: PaperEvent) {
   sheet.dispatchEvent(new CustomEvent("paper", { detail }));
 }
 
-/** Degrees the sheet lies askew, until you reach for it. */
-const TILT = -1.5;
+/** Degrees the sheet lies askew, until you reach for it. It lies straight. */
+const TILT = 0;
 /** Where the folds of the corners start, as a part of the width. */
 const FOLD = 0.62;
 
@@ -138,11 +138,6 @@ export function PaperSheet({ children, className, onFold }: { children: React.Re
         className="h-full rotate-(--tilt) transition-[rotate] duration-500 ease-[cubic-bezier(.34,1.5,.64,1)] focus-within:rotate-0 hover:rotate-0 motion-reduce:transition-none"
       >
         <div className="relative h-full rounded-2xl bg-bg opacity-0 shadow-[var(--shadow-tactile-raised)] group-data-open/paper:opacity-100">
-          {/* The paper remembers how it was folded. */}
-          {["0 0, 100% 0, 100% 50%", "100% 50%, 100% 100%, 0 100%"].map((points) => (
-            <span key={points} aria-hidden="true" style={{ left: `${FOLD * 100}%`, clipPath: `polygon(${points})` }} className="pointer-events-none absolute inset-y-0 right-0 rounded-r-2xl bg-fg/[.022]" />
-          ))}
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-fg/[.028]" />
           <div className="relative">{children}</div>
         </div>
         <svg ref={folds} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible opacity-0">

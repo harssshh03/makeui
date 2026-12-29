@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 
 import { Swap } from "@/components/ui/kit";
 import { cn } from "@/lib/utils";
@@ -23,7 +22,6 @@ const SWEEP = 240;
 
 /** The green stretch is where it should be. The words say it too. */
 export function Gauge({ value, min = 0, max = 100, good, label, unit, size = 208, className }: GaugeProps) {
-  const reduced = useReducedMotion();
   const share = (v: number) => (Math.min(max, Math.max(min, v)) - min) / (max - min);
   const ok = !good || (value >= good[0] && value <= good[1]);
   const at = (part: number, r: number) => {
@@ -49,7 +47,7 @@ export function Gauge({ value, min = 0, max = 100, good, label, unit, size = 208
         {Array.from({ length: 25 }, (_, i) => (
           <path key={i} d={`M${at(i / 24, 33)}L${at(i / 24, i % 6 ? 31 : 29)}`} stroke={i % 6 ? "var(--line-strong)" : "var(--muted)"} strokeWidth="1" strokeLinecap="round" />
         ))}
-        <g style={{ transform: `rotate(${START + share(value) * SWEEP}deg)`, transition: reduced ? "none" : "transform 600ms cubic-bezier(.3,1.35,.5,1)" }}>
+        <g style={{ transform: `rotate(${START + share(value) * SWEEP}deg)` }} className="transition-transform duration-600 ease-[cubic-bezier(.3,1.35,.5,1)] motion-reduce:transition-none">
           <rect x="-1.75" y="-48.5" width="3.5" height="13" rx="1.75" fill="var(--fg)" />
         </g>
       </svg>

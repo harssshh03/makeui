@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* A .light area keeps its light colours on a dark page. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 /*
  * MakeUI design tokens
@@ -8,7 +9,7 @@
  * Depth comes from tone and soft shadow. Cards and controls are never outlined.
  * --line is only for dividers and table rows.
  */
-:root {
+:root, .light {
   color-scheme: light;
 
   /* ground: the page. tray: a quiet area on the page. bg: a card. surface: a fill inside a card. */
@@ -434,5 +435,12 @@ html[data-sidebar="closed"] .docs-sidebar [data-wide] {
     opacity: 0;
     filter: blur(4px);
     transform: translateY(4px);
+  }
+}
+
+/* How long a block stays in the page window. */
+@keyframes fill-up {
+  from {
+    transform: scaleX(0);
   }
 }

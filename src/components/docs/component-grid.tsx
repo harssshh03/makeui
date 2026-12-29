@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 /** Room each kind of piece is laid out in before it is scaled to the card. */
 const ROOM = { component: 440, ai: 500, block: 1120, screen: 1280 };
 
-/** The real piece, switched off and scaled to fit. It only runs while it is near the screen. */
-export function Thumbnail({ slug, className }: { slug: string; className?: string }) {
+/** The real piece, scaled to fit. It only runs while it is near the screen, and it is switched off unless you ask for a live one. */
+export function Thumbnail({ slug, live = false, className }: { slug: string; live?: boolean; className?: string }) {
   const box = React.useRef<HTMLDivElement>(null);
   const piece = React.useRef<HTMLDivElement>(null);
   const near = useInView(box, { margin: "400px 0px" });
@@ -21,6 +21,7 @@ export function Thumbnail({ slug, className }: { slug: string; className?: strin
   const room = ROOM[kind];
   const page = kind === "block" || kind === "screen";
   const [fit, setFit] = React.useState<number | null>(null);
+  const [drop, setDrop] = React.useState(0);
 
   // Small things stay life size. Big ones shrink until they fit, and very tall ones run off the bottom edge.
   React.useEffect(() => {
@@ -31,19 +32,21 @@ export function Thumbnail({ slug, className }: { slug: string; className?: strin
       const pad = page ? 0 : 32;
       const wide = (outer.clientWidth - pad) / room;
       const tall = (outer.clientHeight - pad) / inner.offsetHeight;
-      setFit(page ? wide : Math.max(Math.min(1, tall, wide * 1.15), Math.min(0.5, wide)));
+      // A live block that is lower than its place sits in the middle of it.
+      setDrop(live && page ? Math.max(0, (outer.clientHeight - inner.offsetHeight * wide) / 2) : 0);
+      setFit(page ? wide : Math.max(Math.min(1, tall, live ? wide : wide * 1.15), Math.min(0.5, wide)));
     });
     watch.observe(box.current);
     watch.observe(piece.current);
     return () => watch.disconnect();
-  }, [near, page, room]);
+  }, [near, page, room, live]);
 
   return (
     <div
       ref={box}
-      aria-hidden="true"
-      inert
-      className={cn("pointer-events-none relative h-52 overflow-hidden rounded-2xl bg-tray", className)}
+      aria-hidden={!live || undefined}
+      inert={!live}
+      className={cn("relative h-52 overflow-hidden rounded-2xl bg-tray", !live && "pointer-events-none", className)}
     >
       {near ? (
         <div
@@ -55,7 +58,7 @@ export function Thumbnail({ slug, className }: { slug: string; className?: strin
         >
           <div
             ref={piece}
-            style={{ width: room, height: kind === "screen" ? 800 : undefined, scale: fit ?? 0.5 }}
+            style={{ width: room, height: kind === "screen" ? 800 : undefined, scale: fit ?? 0.5, translate: drop ? `0 ${drop}px` : undefined }}
             className={cn("flex shrink-0 justify-center", page ? "origin-top" : "origin-center")}
           >
             <ComponentPreview slug={slug} />
