@@ -78,7 +78,7 @@ export function Reactions({ value, onValueChange, me = "You", choices = COMMON, 
               <Swap id={r.people.length}>{r.people.length}</Swap>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-full left-1/2 mb-2 max-w-52 -translate-x-1/2 translate-y-1 truncate rounded-lg bg-fg px-2.5 py-1 text-xs whitespace-nowrap text-bg opacity-0 transition-[opacity,translate] duration-150 group-hover/r:translate-y-0 group-hover/r:opacity-100 group-hover/r:delay-300"
+                className="pointer-events-none absolute bottom-full left-1/2 mb-2 max-w-52 -translate-x-1/2 translate-y-1 truncate rounded-lg bg-bg px-2.5 py-1 text-xs whitespace-nowrap text-fg opacity-0 shadow-[var(--shadow-tactile-raised)] dark:bg-surface transition-[opacity,translate] duration-150 group-hover/r:translate-y-0 group-hover/r:opacity-100 group-hover/r:delay-300"
               >
                 {r.people.join(", ")}
               </span>

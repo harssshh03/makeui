@@ -82,7 +82,7 @@ export function AiAnswer({ question, text, sources, streaming = false, followUps
                       {...point(c)}
                       className={cn(
                         "mr-0.5 ml-1 inline-grid size-[18px] place-items-center rounded-full align-[2px] text-[11px] leading-none font-medium no-underline tabular-nums outline-none transition-colors focus-visible:shadow-[var(--focus-ring)]",
-                        active === c ? "bg-brand text-white" : "bg-accent text-body",
+                        active === c ? "bg-[oklch(from_var(--brand)_0.54_c_h)] text-white" : "bg-accent text-body",
                       )}
                     >
                       {c + 1}

@@ -22,7 +22,7 @@ export interface WalletCard {
 export interface WalletStackProps {
   /** Up to three, from the back to the front. */
   cards: WalletCard[];
-  /** The colour of the leather. */
+  /** The colour of the leather. Without one it is white, with a touch of your brand colour. */
   leather?: string;
   /** A few letters pressed into the leather. */
   stamp?: string;
@@ -40,9 +40,9 @@ const ABOVE = 100;
 
 const slot = (i: number) => 17 + i * STEP;
 
-/* Small bumps, lit from the top left. */
+/* Small pits, lit from the top left. They only darken, so white leather stays white. */
 const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' stitchTiles='stitch'/><feDiffuseLighting lighting-color='#fff' surfaceScale='1.5'><feDistantLight azimuth='235' elevation='56'/></feDiffuseLighting></filter><rect width='220' height='220' filter='url(#g)'/></svg>",
+  "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' stitchTiles='stitch'/><feDiffuseLighting lighting-color='#fff' surfaceScale='1.5'><feDistantLight azimuth='235' elevation='56'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='1.17'/><feFuncG type='linear' slope='1.17'/><feFuncB type='linear' slope='1.17'/></feComponentTransfer></filter><rect width='220' height='220' filter='url(#g)'/></svg>",
 )}")`;
 
 type Stage = "in" | "rising" | "front" | "leaving";
@@ -106,7 +106,7 @@ function Face({ card, live }: { card: WalletCard; live: boolean }) {
 }
 
 /** A leather card holder. Press a card and it comes out to the front. Press it again and it goes back into its slot. */
-export function WalletStack({ cards, leather = "#1e2338", stamp, onValueChange, className }: WalletStackProps) {
+export function WalletStack({ cards, leather = "color-mix(in oklab, var(--brand) 4%, #fdfcfb)", stamp, onValueChange, className }: WalletStackProps) {
   const reduced = useReducedMotion();
   const [out, setOut] = React.useState<{ id: string; stage: Stage } | null>(null);
   /** Goes out as soon as the other one is back. */
@@ -138,7 +138,9 @@ export function WalletStack({ cards, leather = "#1e2338", stamp, onValueChange, 
     py.set(0);
   };
 
-  const hide = { backgroundColor: leather, backgroundImage: GRAIN, backgroundSize: 150, backgroundBlendMode: "soft-light" } as const;
+  const hide = { backgroundColor: leather, backgroundImage: GRAIN, backgroundSize: 150, backgroundBlendMode: "multiply" } as const;
+  // Stitches, seams and letters are the same leather, a little deeper.
+  const deeper = (by: number) => `color-mix(in oklab, ${leather} ${100 - by}%, #14121c)`;
   const give = { animate: { y: front ? 7 : 0 }, transition: reduced ? { duration: 0 } : ({ type: "spring", duration: 0.5, bounce: 0.3 } as const) };
 
   return (
@@ -149,7 +151,7 @@ export function WalletStack({ cards, leather = "#1e2338", stamp, onValueChange, 
       className={cn("flex w-80 max-w-full justify-center", className)}
     >
       <div style={{ width: WALLET.w, height: WALLET.h }} className="relative shrink-0">
-        <motion.div {...give} aria-hidden="true" style={hide} className="absolute inset-0 rounded-[34px] shadow-[inset_0_0_0_7px_rgb(0_0_0/.16),inset_0_1.5px_0_rgb(255_255_255/.2),0_26px_40px_-18px_rgb(15_18_35/.55),0_6px_12px_-6px_rgb(15_18_35/.4)]" />
+        <motion.div {...give} aria-hidden="true" style={hide} className="absolute inset-0 rounded-[34px] shadow-[inset_0_0_0_7px_rgb(24_24_32/.09),inset_0_1.5px_0_rgb(255_255_255/.35),0_0_0_1px_rgb(24_24_32/.08),0_26px_40px_-18px_rgb(24_24_32/.34),0_6px_12px_-6px_rgb(24_24_32/.22)]" />
         {cards.slice(0, 3).map((card, i, all) => {
           const stage: Stage = out?.id === card.id ? out.stage : "in";
           const over = stage === "front" || stage === "leaving";
@@ -184,7 +186,7 @@ export function WalletStack({ cards, leather = "#1e2338", stamp, onValueChange, 
                   style={stage === "front" ? { rotateX, rotateY } : undefined}
                   className={cn(
                     "absolute inset-0 block rounded-[14px] transition-shadow duration-300 group-focus-visible/card:shadow-[var(--focus-ring)]",
-                    over ? "shadow-[0_30px_44px_-18px_rgb(15_18_35/.5),0_4px_10px_-4px_rgb(15_18_35/.25)]" : "shadow-[0_-1px_3px_rgb(0_0_0/.2)]",
+                    over ? "shadow-[0_30px_44px_-18px_rgb(15_18_35/.5),0_4px_10px_-4px_rgb(15_18_35/.25)]" : "shadow-[0_-1px_3px_rgb(24_24_32/.14)]",
                   )}
                 >
                   <Face card={card} live={stage === "front"} />
@@ -196,15 +198,15 @@ export function WalletStack({ cards, leather = "#1e2338", stamp, onValueChange, 
                 aria-hidden="true"
                 style={{ ...hide, top: edge, zIndex: i * 2 + 2 }}
                 className={cn(
-                  "absolute shadow-[inset_0_1.5px_0_rgb(255_255_255/.2),0_-2px_5px_rgb(0_0_0/.32)]",
+                  "absolute shadow-[inset_0_1.5px_0_rgb(255_255_255/.45),0_-2px_6px_rgb(24_24_32/.2)]",
                   i === all.length - 1 ? "inset-x-0 bottom-0 rounded-b-[34px]" : "inset-x-[7px] bottom-[7px] rounded-t-[5px] rounded-b-[27px]",
                 )}
               >
                 {i === all.length - 1 ? (
                   <>
-                    <span className="absolute inset-[8px] rounded-t-[3px] rounded-b-[26px] border-[1.5px] border-dashed border-white/16" />
+                    <span style={{ borderColor: deeper(17) }} className="absolute inset-[8px] rounded-t-[3px] rounded-b-[26px] border-[1.5px] border-dashed" />
                     {stamp ? (
-                      <span style={{ color: `color-mix(in oklab, ${leather} 72%, black)` }} className="absolute inset-0 grid place-items-center text-[22px] font-semibold tracking-[-0.03em] [text-shadow:0_1px_0_rgb(255_255_255/.16)]">
+                      <span style={{ color: deeper(30) }} className="absolute inset-0 grid place-items-center text-[22px] font-semibold tracking-[-0.03em] [text-shadow:0_1px_0_rgb(255_255_255/.4)]">
                         {stamp}
                       </span>
                     ) : null}

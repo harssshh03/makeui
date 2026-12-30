@@ -103,7 +103,7 @@ export function Carousel({ label, slides, share = 0.74, className }: CarouselPro
         </Btn>
         <span aria-hidden="true" className="flex items-center gap-1.5">
           {slides.map((s, i) => (
-            <button key={s.id} type="button" tabIndex={-1} onClick={() => go(i)} className={cn("h-2 cursor-pointer rounded-full border-0 p-0 transition-[width,background-color] duration-300 ease-[cubic-bezier(.2,0,0,1)]", i === at ? "w-6 bg-fg" : "w-2 bg-line-strong hover:bg-muted-foreground")} />
+            <button key={s.id} type="button" tabIndex={-1} onClick={() => go(i)} className={cn("h-2 cursor-pointer rounded-full border-0 p-0 transition-[width,background-color] duration-300 ease-[cubic-bezier(.2,0,0,1)]", i === at ? "w-6 bg-brand" : "w-2 bg-line-strong hover:bg-muted-foreground")} />
           ))}
         </span>
         <Btn size="icon" aria-label="Next" disabled={at === slides.length - 1} onClick={() => go(at + 1)} className="size-9 rounded-xl">

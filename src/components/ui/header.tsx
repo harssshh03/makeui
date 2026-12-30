@@ -89,7 +89,7 @@ export function Header({ logo, links, action, className }: HeaderProps) {
           </nav>
           <a
             href={action.href}
-            className="ml-auto flex h-10 items-center rounded-2xl bg-fg px-4 text-sm font-medium text-bg no-underline outline-none transition-[background-color,scale] hover:bg-fg/85 focus-visible:shadow-[var(--focus-ring)] active:scale-[0.96] @xl:ml-0"
+            className="ml-auto flex h-10 items-center rounded-2xl tactile bg-key text-key-fg px-4 text-sm font-medium no-underline outline-none transition-[background-color,scale] hover:brightness-108 focus-visible:shadow-[var(--focus-ring)] active:scale-[0.96] @xl:ml-0"
           >
             {action.label}
           </a>

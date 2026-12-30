@@ -43,7 +43,7 @@ export function AnnouncementBar({ news, onDismiss, open = true, every = 5, class
       onPointerLeave={() => setWait(false)}
       onFocus={() => setWait(true)}
       onBlur={() => setWait(false)}
-      className={cn("w-full overflow-hidden bg-brand text-sm text-white", className)}
+      className={cn("w-full overflow-hidden bg-[oklch(from_var(--brand)_0.54_c_h)] text-sm text-white", className)}
     >
       <div className="flex min-h-11 items-center gap-2 py-1.5 pr-2 pl-11">
         <div className="flex flex-1 justify-center text-center">

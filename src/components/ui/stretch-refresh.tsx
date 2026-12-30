@@ -98,7 +98,7 @@ export function StretchRefresh({ onRefresh, pull = 76, children, className }: St
       >
         {children}
       </motion.div>
-      <button type="button" onClick={() => void run()} className="sr-only top-2 right-2 rounded-lg bg-fg px-3 py-1.5 text-xs text-bg focus-visible:not-sr-only focus-visible:absolute">
+      <button type="button" onClick={() => void run()} className="sr-only top-2 right-2 rounded-lg tactile bg-key text-key-fg px-3 py-1.5 text-xs focus-visible:not-sr-only focus-visible:absolute">
         Refresh
       </button>
       <span role="status" className="sr-only">

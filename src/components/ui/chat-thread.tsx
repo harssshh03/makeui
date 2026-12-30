@@ -80,7 +80,7 @@ export function ChatThread({ messages, onSend, onMark, typing = [], className }:
                   <span
                     className={cn(
                       "rounded-[18px] px-3.5 py-2 leading-snug transition-[background-color] duration-300",
-                      mine ? "bg-brand text-white" : "bg-accent",
+                      mine ? "bg-[oklch(from_var(--brand)_0.54_c_h)] text-white" : "bg-accent",
                       lit === m.id && (mine ? "bg-brand/75" : "bg-brand/22"),
                       mine ? (last ? "rounded-br-md" : "rounded-r-md") : last ? "rounded-bl-md" : "rounded-l-md",
                       first && (mine ? "rounded-tr-[18px]" : "rounded-tl-[18px]"),

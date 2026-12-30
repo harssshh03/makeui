@@ -70,14 +70,14 @@ export function ControlCenter({ tiles, value, onValueChange, levels = [], classN
               className={cn(
                 "flex h-16 cursor-pointer touch-manipulation items-center border-0 outline-none transition-[background-color,color,scale] duration-200 ease-out active:scale-[0.94] focus-visible:shadow-[var(--focus-ring)] motion-reduce:active:scale-100",
                 wide ? "col-span-2 gap-2.5 rounded-[22px] px-3 text-left" : "justify-center rounded-[22px]",
-                on ? "bg-brand text-white" : "bg-accent text-fg",
+                on ? "bg-[oklch(from_var(--brand)_0.54_c_h)] text-white" : "bg-accent text-fg",
               )}
             >
               <span className="grid size-6 shrink-0 place-items-center">{tile.icon}</span>
               {wide ? (
                 <span className="flex min-w-0 flex-col leading-tight">
                   <span className="truncate font-medium">{tile.label}</span>
-                  <span className={cn("truncate text-xs", on ? "text-white/80" : "text-muted-foreground")}>{on ? (picked[tile.id] ?? tile.note ?? "On") : "Off"}</span>
+                  <span className={cn("truncate text-xs", on ? "text-white" : "text-muted-foreground")}>{on ? (picked[tile.id] ?? tile.note ?? "On") : "Off"}</span>
                 </span>
               ) : null}
             </button>
@@ -161,8 +161,8 @@ function Level({ label, icon, value, onChange }: { label: string; icon: React.Re
       }}
       className="relative col-span-2 h-34 cursor-ns-resize touch-none overflow-hidden rounded-[22px] bg-accent outline-none focus-visible:shadow-[var(--focus-ring)]"
     >
-      <span className="absolute inset-0 origin-bottom bg-fg" style={{ transform: `scaleY(${value})` }} />
-      <span className="absolute bottom-3.5 left-3.5 text-white mix-blend-difference">{icon}</span>
+      <span className="absolute inset-0 origin-bottom bg-[color-mix(in_oklab,var(--brand)_34%,var(--bg))]" style={{ transform: `scaleY(${value})` }} />
+      <span className="absolute bottom-3.5 left-3.5 text-brand-text">{icon}</span>
     </div>
   );
 }

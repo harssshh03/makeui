@@ -55,25 +55,25 @@ export function Pricing({ title, plans, saving = 0.2, currency = "$", onPick, cl
         {plans.map((p) => {
           const price = pay === "year" ? p.price * (1 - saving) : p.price;
           return (
-            <li key={p.name} className={cn("flex flex-col rounded-[22px] p-6", p.best ? "bg-fg text-bg" : "bg-accent")}>
+            <li key={p.name} className={cn("flex flex-col rounded-[22px] p-6", p.best ? "bg-[color-mix(in_oklab,var(--brand)_14%,var(--bg))]" : "bg-accent")}>
               <h3 className="m-0 text-base font-semibold tracking-[-0.01em]">{p.name}</h3>
-              <p className={cn("mt-1 mb-0 min-h-10 leading-snug", p.best ? "text-bg/70" : "text-muted-foreground")}>{p.text}</p>
+              <p className={cn("mt-1 mb-0 min-h-10 leading-snug", p.best ? "text-body" : "text-muted-foreground")}>{p.text}</p>
               <p className="mt-6 mb-0 flex items-baseline gap-1">
                 <span className="flex text-4xl leading-none font-semibold tracking-[-0.045em] tabular-nums">
                   {currency}
                   <Swap id={price}>{Number.isInteger(price) ? price : price.toFixed(2)}</Swap>
                 </span>
-                <span className={p.best ? "text-bg/70" : "text-muted-foreground"}>a month</span>
+                <span className={p.best ? "text-body" : "text-muted-foreground"}>a month</span>
               </p>
               <ul className="mx-0 mt-6 mb-8 flex list-none flex-col gap-2.5 p-0">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-2.5 leading-5">
-                    <CheckIcon weight="bold" className={cn("mt-0.5 size-4 shrink-0", p.best ? "text-bg/60" : "text-success")} />
+                    <CheckIcon weight="bold" className={cn("mt-0.5 size-4 shrink-0", p.best ? "text-brand-text" : "text-success")} />
                     {f}
                   </li>
                 ))}
               </ul>
-              <Btn onClick={() => onPick?.(p.name, pay === "year")} className={cn("mt-auto h-11 w-full text-sm", p.best ? "bg-bg text-fg hover:bg-bg/85" : "bg-bg hover:bg-bg/60")}>
+              <Btn tone={p.best ? "solid" : "soft"} onClick={() => onPick?.(p.name, pay === "year")} className={cn("mt-auto h-11 w-full text-sm", !p.best && "bg-bg hover:bg-bg/60")}>
                 {p.action}
               </Btn>
             </li>

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useReducedMotion } from "motion/react";
 
 import { PaperPlane } from "@/components/docs/paper-plane";
-import { glide } from "@/lib/glide";
+import { glide, type Glide } from "@/lib/glide";
 import { cn } from "@/lib/utils";
 
 export interface PageSection {
@@ -15,9 +15,8 @@ export interface PageSection {
 const ROW = 36;
 const X = 14;
 const SWAY = 11;
-/** Dash and gap. Four of them fit between two stops, so the trail starts and ends on a whole dash. */
-const DASH = 3.5;
-const GAP = 5.5;
+/** Dots between two stops, on the way that is still ahead. */
+const DOTS = 7;
 
 /** A trail from the first stop to the last. It sets off straight down and lands straight down. */
 function trail(stops: number) {
@@ -32,12 +31,33 @@ function trail(stops: number) {
   return d;
 }
 
+/** The air behind the plane: a thin line that is finest where it began. */
+function wake(flight: Glide, at: number) {
+  // It comes out from under the tail.
+  const end = at - 9;
+  if (end < 2) return "";
+  const n = Math.ceil(end / 2.5);
+  const sides: [string[], string[]] = [[], []];
+  for (let i = 0; i <= n; i++) {
+    const s = (end * i) / n;
+    const [x, y] = flight.point(s);
+    const [ax, ay] = flight.point(Math.max(0, s - 1));
+    const [bx, by] = flight.point(s + 1);
+    const long = Math.hypot(bx - ax, by - ay) || 1;
+    const half = 0.3 + 0.95 * (i / n) ** 1.7;
+    const [nx, ny] = [(-(by - ay) / long) * half, ((bx - ax) / long) * half];
+    sides[0].push(`${(x + nx).toFixed(2)} ${(y + ny).toFixed(2)}`);
+    sides[1].unshift(`${(x - nx).toFixed(2)} ${(y - ny).toFixed(2)}`);
+  }
+  return `M${sides[0].join("L")}L${sides[1].join("L")}Z`;
+}
+
 /** Section list beside a component page. A paper plane glides down the trail as you scroll, and turns round when you go back up. */
 export function OnThisPage({ sections }: { sections: PageSection[] }) {
   const reduced = useReducedMotion();
-  const id = React.useId();
   const line = React.useRef<SVGPathElement>(null);
   const flown = React.useRef<SVGPathElement>(null);
+  const ahead = React.useRef<SVGRectElement>(null);
   const plane = React.useRef<HTMLSpanElement>(null);
   const nose = React.useRef<HTMLSpanElement>(null);
   const [index, setIndex] = React.useState(0);
@@ -46,7 +66,11 @@ export function OnThisPage({ sections }: { sections: PageSection[] }) {
     const path = line.current;
     if (!path) return;
     const flight = glide(path, plane.current, nose.current, {
-      onMove: (at) => flown.current?.setAttribute("stroke-dasharray", `${at.toFixed(2)} ${flight.total}`),
+      onMove: (at, _, y) => {
+        flown.current?.setAttribute("d", wake(flight, at));
+        // What is behind the plane has been flown, so its dots make room for the line.
+        ahead.current?.setAttribute("y", y.toFixed(1));
+      },
     });
     const marks = sections.map((_, i) => (i === sections.length - 1 ? flight.total : flight.at((i + 0.5) * ROW)));
     let stops: number[] = [];
@@ -90,23 +114,22 @@ export function OnThisPage({ sections }: { sections: PageSection[] }) {
 
   const height = ROW * sections.length;
   const d = trail(sections.length);
-  const dashes = {
-    strokeWidth: 1.75,
-    strokeLinecap: "round",
-    strokeDasharray: `${DASH} ${GAP}`,
-    pathLength: (sections.length - 1) * 4 * (DASH + GAP) + DASH,
-  } as const;
+  const id = React.useId();
 
   return (
     <nav aria-label="On this page" className="sticky top-24 z-10 hidden w-44 shrink-0 self-start xl:block">
       <p className="mb-3 text-xs font-medium text-muted">On this page</p>
       <div className="relative" style={{ height }}>
         <svg width={X * 2} height={height} aria-hidden="true" fill="none" className="absolute top-0 left-0 overflow-visible">
-          <mask id={`${id}-flown`} maskUnits="userSpaceOnUse" x="-10" y="-10" width={X * 2 + 20} height={height + 20}>
-            <path ref={flown} d={d} stroke="#fff" strokeWidth="6" strokeDasharray="0 9999" />
-          </mask>
-          <path ref={line} d={d} {...dashes} className="stroke-line-strong" />
-          <path d={d} {...dashes} mask={`url(#${id}-flown)`} className="stroke-brand" />
+          <clipPath id={id}>
+            <rect ref={ahead} x="-10" y="0" width={X * 2 + 20} height={height} />
+          </clipPath>
+          <path ref={line} d={d} strokeWidth="2" strokeLinecap="round" strokeDasharray="0 1" pathLength={(sections.length - 1) * DOTS} clipPath={`url(#${id})`} className="stroke-line-strong" />
+          <path ref={flown} className="fill-brand" />
+          {/* One stop for each section. */}
+          {sections.map((s, i) => (
+            <circle key={s.id} cx={X} cy={ROW / 2 + i * ROW} r={i <= index ? 2.75 : 2.25} className={cn("transition-[fill,r] duration-300", i <= index ? "fill-brand" : "fill-muted/60")} />
+          ))}
         </svg>
         <ul className="absolute inset-0 m-0 list-none p-0">
           {sections.map((s, i) => (

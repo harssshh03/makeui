@@ -54,7 +54,7 @@ export function SavedList() {
         </p>
         <Link
           href="/components"
-          className="mt-6 text-sm font-medium text-fg underline decoration-line-strong underline-offset-4 outline-none transition-colors hover:decoration-fg"
+          className="mt-5 py-1 text-sm font-medium text-fg underline decoration-line-strong underline-offset-4 outline-none transition-colors hover:decoration-fg"
         >
           Look around the library
         </Link>

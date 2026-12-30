@@ -42,13 +42,13 @@ export function SlotText({ text, length = text.length, every = 34, className }: 
     return () => clearTimeout(timer);
   }, [every, goal, now, reduced, same]);
   return (
-    <span data-slot="slot-text" role="text" aria-label={text} className={cn("inline-flex gap-[3px] font-mono text-lg font-medium text-[#f4f1e6]", className)}>
+    <span data-slot="slot-text" role="text" aria-label={text} className={cn("inline-flex gap-[3px] font-mono text-lg font-medium text-fg", className)}>
       {[...goal].map((_, i) => (
-        <span key={i} aria-hidden="true" className="relative grid h-[1.75em] w-[1.25em] place-items-center overflow-hidden rounded-[5px] bg-[#26262b] leading-none">
+        <span key={i} aria-hidden="true" className="relative grid h-[1.75em] w-[1.25em] place-items-center overflow-hidden rounded-[5px] bg-accent leading-none">
           <span key={now[i]} className="animate-[slot-turn_90ms_ease-out] motion-reduce:animate-none">
             {now[i] === " " ? "\u00a0" : now[i]}
           </span>
-          <span className="absolute inset-x-0 top-1/2 h-px bg-black/55" />
+          <span className="absolute inset-x-0 top-1/2 h-px bg-fg/12" />
         </span>
       ))}
       <style href="slot-turn" precedence="low">

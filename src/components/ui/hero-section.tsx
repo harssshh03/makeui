@@ -39,7 +39,7 @@ export function HeroSection({ title, text, action, aside, image, children, class
           <motion.div {...rise(2)} className="flex items-center gap-4">
             <a
               href={action.href}
-              className="group flex h-12 items-center gap-2 rounded-2xl bg-fg px-6 text-[15px] font-medium text-bg no-underline outline-none transition-[background-color,scale] hover:bg-fg/85 focus-visible:shadow-[var(--focus-ring)] active:scale-[0.96]"
+              className="group flex h-12 items-center gap-2 rounded-2xl tactile bg-key text-key-fg px-6 text-[15px] font-medium no-underline outline-none transition-[background-color,scale] hover:brightness-108 focus-visible:shadow-[var(--focus-ring)] active:scale-[0.96]"
             >
               {action.label}
               <ArrowRightIcon weight="bold" className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />

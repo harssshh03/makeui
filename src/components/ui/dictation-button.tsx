@@ -56,7 +56,7 @@ export function DictationButton({ listening, onListeningChange, level, className
       transition={reduced ? { duration: 0 } : { type: "spring", duration: 0.5, bounce: 0.18 }}
       className={cn(
         "relative flex h-13 max-w-full cursor-pointer items-center overflow-hidden rounded-full border-0 p-0 text-sm font-medium outline-none transition-[background-color,color] duration-200 focus-visible:shadow-[var(--focus-ring)]",
-        listening ? "bg-fg text-bg" : "bg-accent text-fg hover:bg-line-strong",
+        listening ? "bg-[color-mix(in_oklab,var(--brand)_16%,var(--bg))] text-brand-text" : "bg-accent text-fg hover:bg-line-strong",
         className,
       )}
     >

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 /** The 404 page. The zero is a window with a better view, and the muse comes along while you look. */
 export function LostPage() {
   return (
-    <main className="relative isolate flex min-h-[36rem] flex-1 flex-col items-center justify-center overflow-hidden px-4 py-16 text-center">
+    <main id="content" className="relative isolate flex min-h-[36rem] flex-1 flex-col items-center justify-center overflow-hidden px-4 py-16 text-center">
       <p
         aria-hidden="true"
         className="display m-0 flex items-end gap-[0.05em] text-[clamp(8rem,27vw,19rem)] leading-[0.74] text-fg"

@@ -69,7 +69,7 @@ export function FloatingButtonGroup({ actions, onPress, label = "Create", defaul
         aria-expanded={open}
         aria-label={open ? "Close" : label}
         onClick={() => setOpen(!open)}
-        className="grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-fg text-bg shadow-[var(--shadow-tactile-raised)] outline-none transition-[scale] duration-150 active:scale-92 focus-visible:shadow-[var(--focus-ring)] motion-reduce:active:scale-100"
+        className="grid size-14 cursor-pointer place-items-center rounded-full border-0 tactile bg-key text-key-fg outline-none transition-[scale] duration-150 active:scale-92 focus-visible:shadow-[var(--focus-ring)] motion-reduce:active:scale-100"
       >
         <PlusIcon weight="bold" aria-hidden="true" className={cn("size-6 transition-transform duration-300 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none", open && "rotate-135")} />
       </button>

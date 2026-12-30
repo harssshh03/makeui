@@ -11,6 +11,7 @@ import { DocsTabs } from "@/components/docs/docs-tabs";
 import { InstallCommand } from "@/components/docs/install-command";
 import { OnThisPage, type PageSection } from "@/components/docs/on-this-page";
 import { SaveButton } from "@/components/docs/save-button";
+import { ArrowRoll } from "@/components/landing/arrow-roll";
 import {
   COMPONENTS_CATALOG,
   getComponentMeta,
@@ -91,13 +92,13 @@ export default async function ComponentPage({
     <div className="flex gap-10">
       <JsonLd data={pieceData(meta)} />
       {/* Keyed, so tabs and demos start fresh on every component. */}
-      <main key={meta.slug} className="min-w-0 flex-1 space-y-14">
+      <main key={meta.slug} id="content" className="min-w-0 flex-1 space-y-14">
         <section id="preview" className="scroll-mt-24">
           <div className="mb-6 flex h-8 items-center justify-between gap-4 text-sm">
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
               <Link
                 href={shelf.href}
-                className="rounded text-muted no-underline outline-none transition-colors hover:text-fg"
+                className="rounded py-1 text-muted no-underline outline-none transition-colors hover:text-fg"
               >
                 {shelf.label}
               </Link>
@@ -111,10 +112,10 @@ export default async function ComponentPage({
                 {index + 1} of {siblings.length}
               </span>
               <StepLink to={previous} label="Previous">
-                <CaretLeftIcon weight="bold" className="size-4" aria-hidden="true" />
+                <CaretLeftIcon weight="bold" className="size-4 transition-transform duration-200 ease-out group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
               </StepLink>
               <StepLink to={next} label="Next">
-                <CaretRightIcon weight="bold" className="size-4" aria-hidden="true" />
+                <CaretRightIcon weight="bold" className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
               </StepLink>
             </div>
           </div>
@@ -223,9 +224,12 @@ export default async function ComponentPage({
                   <li key={slug}>
                     <Link
                       href={`/components/${slug}`}
-                      className="block h-full rounded-2xl bg-tray p-4 no-underline outline-none transition-colors hover:bg-accent"
+                      className="group block h-full rounded-2xl bg-tray p-4 no-underline outline-none transition-[background-color,scale] duration-150 hover:bg-accent active:scale-[0.98] motion-reduce:active:scale-100"
                     >
-                      <span className="block text-sm font-medium text-fg">{other.name}</span>
+                      <span className="flex items-center justify-between gap-2 text-sm font-medium text-fg">
+                        {other.name}
+                        <ArrowRoll className="text-body" />
+                      </span>
                       <span className="mt-1 block text-[13px] leading-snug text-body">{other.summary}</span>
                     </Link>
                   </li>
@@ -259,7 +263,7 @@ function StepLink({
       href={`/components/${to.slug}`}
       aria-label={`${label}: ${to.name}`}
       title={to.name}
-      className="grid size-8 place-items-center rounded-lg text-body no-underline outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg active:scale-90 motion-reduce:active:scale-100"
+      className="group grid size-8 place-items-center rounded-lg text-body no-underline outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg active:scale-90 motion-reduce:active:scale-100"
     >
       {children}
     </Link>

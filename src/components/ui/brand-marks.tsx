@@ -1,5 +1,5 @@
 import * as React from "react";
-import { siDiscord, siDogecoin, siGithub, siNotion } from "simple-icons";
+import { siDiscord, siDogecoin, siGithub, siNextdotjs, siNotion, siReact, siShadcnui, siTailwindcss, siTypescript, siVercel } from "simple-icons";
 
 /* The marks of the apps and coins people know, in their own colours. Each one belongs to its owner. */
 
@@ -99,6 +99,12 @@ export const Zoom = mark(
 
 export const Notion = mark("Notion", "0 0 24 24", <path fill="currentColor" d={siNotion.path} />);
 export const GitHub = mark("GitHub", "0 0 24 24", <path fill="currentColor" d={siGithub.path} />);
+export const ReactJs = mark("ReactJs", "0 0 24 24", <path fill="#0ba8d4" d={siReact.path} />);
+export const NextJs = mark("NextJs", "0 0 24 24", <path fill="currentColor" d={siNextdotjs.path} />);
+export const Tailwind = mark("Tailwind", "0 0 24 24", <path fill="#06b6d4" d={siTailwindcss.path} />);
+export const TypeScript = mark("TypeScript", "0 0 24 24", <path fill="#3178c6" d={siTypescript.path} />);
+export const Vercel = mark("Vercel", "0 0 24 24", <path fill="currentColor" d={siVercel.path} />);
+export const Shadcn = mark("Shadcn", "0 0 24 24", <path fill="currentColor" d={siShadcnui.path} />);
 export const Discord = mark("Discord", "0 0 24 24", <path fill="#5865f2" d={siDiscord.path} />);
 
 const Coin = ({ color }: { color: string }) => <circle cx="16" cy="16" r="16" fill={color} />;
@@ -160,3 +166,21 @@ export const Dogecoin = mark(
     <path fill="#c2a633" d={siDogecoin.path} />
   </>,
 );
+
+/** Our own mark: an “m” of two arches on a soft violet tile. */
+export function Makeui({ className }: MarkProps) {
+  const id = React.useId();
+  const arches = { d: "M8.5 23V15.5a3.75 3.75 0 0 1 7.5 0V23M16 15.5a3.75 3.75 0 0 1 7.5 0V23", fill: "none", strokeWidth: 3.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  return (
+    <svg viewBox="1 1 30 30" aria-hidden="true" className={className}>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#b5b8fb" />
+        <stop offset=".55" stopColor="#8285f5" />
+        <stop offset="1" stopColor="#6c70f1" />
+      </linearGradient>
+      <rect x="1" y="1" width="30" height="30" rx="9" fill={`url(#${id})`} />
+      <path {...arches} stroke="#1e1b6b" strokeOpacity=".35" transform="translate(0 .9)" />
+      <path {...arches} stroke="#fff" />
+    </svg>
+  );
+}

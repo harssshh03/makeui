@@ -14,11 +14,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-fg text-bg shadow-[var(--shadow-tactile-primary)] hover:bg-fg/85 active:shadow-[var(--shadow-tactile-primary-active)]",
+          "tactile bg-key text-key-fg hover:brightness-108",
         muted:
-          "bg-accent text-fg hover:bg-line-strong",
+          "tactile-soft bg-accent text-fg hover:bg-line-strong",
         outline:
-          "bg-bg text-fg shadow-[var(--shadow-tactile-surface)] hover:bg-surface",
+          "tactile-soft bg-bg text-fg hover:bg-surface",
         ghost: "text-body hover:bg-surface hover:text-fg",
       },
       size: {

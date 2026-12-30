@@ -88,7 +88,7 @@ export function AgentRoutines({ routines, onRoutinesChange, onRun, className }: 
                         }
                         className={cn(
                           "grid size-8 cursor-pointer place-items-center rounded-full border-0 text-xs font-medium outline-none transition-[background-color,color,scale] duration-150 active:scale-90 motion-reduce:active:scale-100 focus-visible:shadow-[var(--focus-ring)]",
-                          on ? "bg-fg text-bg" : "bg-accent text-muted-foreground hover:text-fg",
+                          on ? "tactile bg-key text-key-fg" : "bg-accent text-muted-foreground hover:text-fg",
                         )}
                       >
                         {day[0]}

@@ -55,10 +55,10 @@ export function Pagination({ page, total, onPageChange, className }: PaginationP
             onClick={() => go(slot)}
             className={cn(
               "relative isolate grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent p-0 font-medium outline-none transition-colors duration-150 focus-visible:shadow-[var(--focus-ring)]",
-              slot === page ? "text-bg" : "text-body hover:text-fg",
+              slot === page ? "text-key-fg" : "text-body hover:text-fg",
             )}
           >
-            {slot === page ? <motion.span layoutId={`${id}-on`} transition={spring} className="absolute inset-0 -z-10 rounded-xl bg-fg" /> : null}
+            {slot === page ? <motion.span layoutId={`${id}-on`} transition={spring} className="absolute inset-0 -z-10 rounded-xl tactile bg-key" /> : null}
             <Swap id={slot}>{slot}</Swap>
           </button>
         ),

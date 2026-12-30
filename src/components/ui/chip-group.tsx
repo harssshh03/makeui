@@ -41,7 +41,7 @@ export function ChipGroup({ chips, value, onValueChange, label, className }: Chi
             onClick={() => onValueChange(on ? value.filter((v) => v !== chip.value) : [...value, chip.value])}
             className={cn(
               "flex h-9 cursor-pointer items-center border-0 px-3.5 font-medium outline-none transition-colors duration-150 focus-visible:shadow-[var(--focus-ring)]",
-              on ? "bg-fg text-bg" : "bg-bg text-body shadow-[var(--shadow-tactile-surface)] hover:text-fg",
+              on ? "tactile bg-key text-key-fg" : "bg-accent text-body hover:text-fg",
             )}
           >
             <motion.span layout="position" transition={spring} className="flex items-center gap-1.5">

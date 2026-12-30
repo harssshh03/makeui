@@ -1,7 +1,6 @@
 "use client";
 
-import { LeafIcon } from "@phosphor-icons/react";
-
+import { Makeui } from "@/components/ui/brand-marks";
 import { LoginBlocks } from "@/components/ui/login-blocks";
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -10,8 +9,8 @@ export default function Demo() {
   return (
     <div className="flex w-full flex-col items-center gap-4 py-6">
       <LoginBlocks
-        title="Open your notebook"
-        logo={<LeafIcon weight="fill" className="size-8 text-success" />}
+        title="Welcome back"
+        logo={<Makeui className="size-11" />}
         onEmail={() => wait(900)}
         onCode={async (code) => {
           await wait(800);

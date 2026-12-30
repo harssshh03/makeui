@@ -15,7 +15,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 
 const toolClass =
-  "inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-transparent px-2.5 text-[13px] font-medium text-body outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg focus-visible:shadow-[var(--focus-ring)] active:scale-95 motion-reduce:active:scale-100";
+  "group/tool inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-transparent px-2.5 text-[13px] font-medium text-body outline-none transition-[background-color,color,scale] hover:bg-accent hover:text-fg focus-visible:shadow-[var(--focus-ring)] active:scale-95 motion-reduce:active:scale-100";
 
 export function DocsTabs({
   slug,
@@ -62,7 +62,7 @@ export function DocsTabs({
       className={cn(toolClass, "px-0")}
     >
       <ArrowCounterClockwiseIcon weight="bold"
-        className="size-4 transition-transform duration-500 motion-reduce:transition-none"
+        className="size-4 transition-[transform,rotate] duration-500 group-hover/tool:-rotate-30 motion-reduce:transition-none"
         style={{ transform: `rotate(${spin}deg)` }}
         aria-hidden="true"
       />
@@ -86,7 +86,7 @@ export function DocsTabs({
             <div className="flex items-center">
               {restart}
               <Dialog.Trigger className={toolClass} title="Full view (F)">
-                <ArrowsOutSimpleIcon weight="bold" className="size-4" aria-hidden="true" />
+                <ArrowsOutSimpleIcon weight="bold" className="size-4 transition-transform duration-200 ease-out group-hover/tool:scale-120 motion-reduce:transition-none" aria-hidden="true" />
                 <span className="hidden sm:inline">Full view</span>
               </Dialog.Trigger>
             </div>
@@ -122,7 +122,7 @@ export function DocsTabs({
               {restart}
               <ThemeToggle />
               <Dialog.Close className={toolClass}>
-                <ArrowsInSimpleIcon weight="bold" className="size-4" aria-hidden="true" />
+                <ArrowsInSimpleIcon weight="bold" className="size-4 transition-transform duration-200 ease-out group-hover/tool:scale-85 motion-reduce:transition-none" aria-hidden="true" />
                 Close
                 <kbd className="hidden rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[11px] text-muted sm:inline">
                   Esc

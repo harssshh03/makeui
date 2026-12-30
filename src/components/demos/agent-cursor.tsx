@@ -41,7 +41,7 @@ export default function Demo() {
                 key={place}
                 data-agent={place === "Lake cabin" ? "place" : undefined}
                 className={`rounded-xl px-2 py-2.5 text-center text-[13px] font-medium transition-colors ${
-                  step >= 0 && place === "Lake cabin" ? "bg-fg text-bg" : "bg-accent"
+                  step >= 0 && place === "Lake cabin" ? "tactile bg-key text-key-fg" : "bg-accent"
                 }`}
               >
                 {place}
@@ -70,7 +70,7 @@ export default function Demo() {
               Watch again
             </Btn>
           ) : (
-            <span data-agent="book" className="inline-flex h-9 items-center gap-2 rounded-xl bg-fg px-4 text-[13px] font-medium text-bg">
+            <span data-agent="book" className="inline-flex h-9 items-center gap-2 rounded-xl tactile bg-key text-key-fg px-4 text-[13px] font-medium">
               {held ? <Mark state="done" className="size-4" /> : null}
               {held ? "Held until 6 PM" : "Hold it"}
             </span>

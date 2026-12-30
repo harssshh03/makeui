@@ -37,14 +37,23 @@ export function GooeyMenu({ items, label, reach = 64, defaultOpen = false, class
       <svg aria-hidden="true" className="absolute size-0">
         <filter id={id} x="-20%" y="-60%" width="140%" height="220%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
-          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" />
+          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="goo" />
+          {/* One edge and one shadow for the whole shape, also while it melts. */}
+          <feMorphology in="goo" operator="dilate" radius="1" result="wide" />
+          <feColorMatrix in="wide" values="0 0 0 0 0.09  0 0 0 0 0.09  0 0 0 0 0.13  0 0 0 0.13 0" result="edge" />
+          <feDropShadow in="goo" dy="4" stdDeviation="5" floodColor="#181820" floodOpacity="0.2" result="cast" />
+          <feMerge>
+            <feMergeNode in="cast" />
+            <feMergeNode in="edge" />
+            <feMergeNode in="goo" />
+          </feMerge>
         </filter>
       </svg>
       <div aria-hidden="true" className="absolute inset-0" style={{ filter: reduced ? undefined : `url(#${CSS_ID(id)})` }}>
         {items.map((item, i) => (
-          <motion.span key={item.label} initial={false} animate={{ x: open ? base + (i + 1) * reach : 0, scale: open ? 0.88 : 0.6 }} transition={spring(i)} className={cn(drop, "bg-fg")} />
+          <motion.span key={item.label} initial={false} animate={{ x: open ? base + (i + 1) * reach : 0, scale: open ? 0.88 : 0.6 }} transition={spring(i)} className={cn(drop, "bg-key")} />
         ))}
-        <motion.span initial={false} animate={{ x: base }} transition={spring(0)} className={cn(drop, "bg-fg")} />
+        <motion.span initial={false} animate={{ x: base }} transition={spring(0)} className={cn(drop, "bg-key")} />
       </div>
       {items.map((item, i) => (
         <motion.button
@@ -62,7 +71,7 @@ export function GooeyMenu({ items, label, reach = 64, defaultOpen = false, class
             item.onSelect?.();
             setOpen(false);
           }}
-          className={cn(drop, "grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-bg outline-none focus-visible:text-brand")}
+          className={cn(drop, "grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-key-fg outline-none focus-visible:bg-black/20")}
         >
           {item.icon}
         </motion.button>
@@ -75,7 +84,7 @@ export function GooeyMenu({ items, label, reach = 64, defaultOpen = false, class
         animate={{ x: base, rotate: open ? 45 : 0 }}
         transition={spring(0)}
         onClick={() => setOpen(!open)}
-        className={cn(drop, "grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-bg outline-none focus-visible:text-brand")}
+        className={cn(drop, "grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-key-fg outline-none focus-visible:bg-black/20")}
       >
         <PlusIcon weight="bold" className="size-5.5" />
       </motion.button>

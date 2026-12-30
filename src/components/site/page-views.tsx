@@ -24,9 +24,9 @@ export function PageViews() {
   if (typeof views !== "number") return null;
 
   return (
-    <div ref={ref} className="sm:text-right">
-      <AnimatedCounter value={seen ? views : 0} className="heading text-3xl text-fg" />
-      <p className="mt-1.5 text-[13px] text-muted">page views so far</p>
+    <div ref={ref} className="flex items-center gap-1 text-[13px] text-muted">
+      <AnimatedCounter value={seen ? views : 0} />
+      page views
     </div>
   );
 }

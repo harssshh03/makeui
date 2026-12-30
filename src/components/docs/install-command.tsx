@@ -3,6 +3,7 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { CopyButton } from "@/components/site/copy-button";
+import { Swap } from "@/components/site/swap";
 import { cn } from "@/lib/utils";
 
 type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
@@ -108,8 +109,8 @@ export function InstallCommand({
       {/* Command row */}
       <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
         <pre className="min-w-0 flex-1 overflow-x-auto bg-transparent p-0 font-mono text-[13px] leading-relaxed text-fg">
-          <code className="bg-transparent p-0 whitespace-pre font-mono text-fg">
-            {command}
+          <code className="relative bg-transparent p-0 whitespace-pre font-mono text-fg">
+            <Swap id={current.id}>{current.prefix}</Swap> {url}
           </code>
         </pre>
 

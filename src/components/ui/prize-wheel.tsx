@@ -84,7 +84,9 @@ export function PrizeWheel({ prizes, onStop, className }: PrizeWheelProps) {
   return (
     <div data-slot="prize-wheel" className={cn("flex w-full max-w-xs flex-col items-center gap-5 text-sm text-fg select-none", className)}>
       <div className="relative">
-        <span ref={flap} aria-hidden="true" className="absolute -top-2 left-1/2 z-10 -ml-2.5 h-8 w-5 origin-[50%_30%] bg-fg [clip-path:path('M10_32C6_22_0_17_0_10A10_10_0_0_1_20_10C20_17_14_22_10_32Z')]" />
+        <span ref={flap} aria-hidden="true" className="absolute -top-2 left-1/2 z-10 -ml-2.5 h-8 w-5 origin-[50%_30%] [filter:drop-shadow(0_0_1px_rgb(20_20_32/.45))_drop-shadow(0_2px_3px_rgb(20_20_32/.3))]">
+          <span className="block size-full bg-key bg-(image:--texture) [clip-path:path('M10_32C6_22_0_17_0_10A10_10_0_0_1_20_10C20_17_14_22_10_32Z')]" />
+        </span>
         <svg
           viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
           aria-hidden="true"

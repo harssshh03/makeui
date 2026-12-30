@@ -40,7 +40,7 @@ export default function Demo() {
               onClick={() => setPick(null)}
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="ml-auto min-h-10 max-w-[85%] cursor-pointer rounded-[18px] rounded-br-md border-0 bg-black px-4 py-2.5 text-left text-white"
+              className="ml-auto min-h-10 max-w-[85%] cursor-pointer rounded-[18px] rounded-br-md border-0 tactile bg-key text-key-fg px-4 py-2.5 text-left"
             >
               {typed.text || "…"}
             </motion.button>

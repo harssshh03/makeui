@@ -388,8 +388,8 @@ function Chart({ candles: all, minutes, line, show, label, orders }: { candles: 
             <path d={`M${x(at.i)} ${roof}V${floor}M0 ${at.y}H${wide}`} stroke="var(--fg)" strokeDasharray="3 4" opacity="0.4" />
             {at.y > roof - 10 && at.y < base + 10 ? (
               <>
-                <rect x={wide} y={at.y - 10} width={AXIS} height="20" rx="5" fill="var(--fg)" />
-                <text x={wide + 8} y={at.y} dy="0.35em" fill="var(--bg)" className="text-[11px] font-semibold tabular-nums">{show(low + ((base - at.y) / (base - roof)) * (top - low))}</text>
+                <rect x={wide} y={at.y - 10} width={AXIS} height="20" rx="5" fill="var(--bg)" stroke="var(--line-strong)" />
+                <text x={wide + 8} y={at.y} dy="0.35em" fill="var(--fg)" className="text-[11px] font-semibold tabular-nums">{show(low + ((base - at.y) / (base - roof)) * (top - low))}</text>
               </>
             ) : null}
           </g>
@@ -570,8 +570,8 @@ function Ticket({ ticker, coin, now, digits, tick, cash, held, draft, onDraft, o
       <Slider.Root value={part} onValueChange={(v) => setSize((most * (v as number)) / 100)} step={1} disabled={!most} thumbAlignment="edge" className="mt-2 px-0.5">
         <Slider.Control className="flex h-8 cursor-pointer touch-none items-center select-none data-[disabled]:cursor-default">
           <Slider.Track className="h-1 w-full rounded-full bg-line-strong">
-            <Slider.Indicator className="rounded-full bg-fg" />
-            {STOPS.map((stop) => <span key={stop} aria-hidden="true" className={cn("absolute top-1/2 size-2 -translate-1/2 rounded-full", stop <= part && part ? "bg-fg" : "bg-[color-mix(in_oklab,var(--fg)_24%,var(--bg))]")} style={{ left: `calc(${stop}% + ${(0.5 - stop / 100) * 16}px)` }} />)}
+            <Slider.Indicator className="rounded-full bg-brand" />
+            {STOPS.map((stop) => <span key={stop} aria-hidden="true" className={cn("absolute top-1/2 size-2 -translate-1/2 rounded-full", stop <= part && part ? "bg-brand" : "bg-[color-mix(in_oklab,var(--fg)_24%,var(--bg))]")} style={{ left: `calc(${stop}% + ${(0.5 - stop / 100) * 16}px)` }} />)}
             <Slider.Thumb getAriaLabel={() => "Part of what you have"} getAriaValueText={(_, v) => `${v}%`} className="size-4 cursor-grab rounded-full bg-white shadow-[0_1px_5px_rgb(0_0_0/.35)] outline-none transition-[scale] hover:scale-115 has-[:focus-visible]:scale-125 data-[dragging]:cursor-grabbing motion-reduce:transition-none" />
           </Slider.Track>
         </Slider.Control>

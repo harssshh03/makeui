@@ -1,16 +1,14 @@
 "use client";
 
-import { LeafIcon } from "@phosphor-icons/react";
-
-import { Airtable, Figma, GitHub, Gmail, GoogleDrive, Notion, Slack, Zoom } from "@/components/ui/brand-marks";
+import { Airtable, Figma, GitHub, Gmail, GoogleDrive, Makeui, Notion, Slack, Zoom } from "@/components/ui/brand-marks";
 import { Integrations } from "@/components/ui/integrations";
 
 export default function Demo() {
   return (
     <Integrations
       title="It gets on with the others"
-      text="Your notes can go where the rest of your work already is."
-      logo={<LeafIcon weight="fill" className="size-1/2" />}
+      text="Send your work to the places where the rest of it already is."
+      logo={<Makeui className="size-full" />}
       apps={[
         { name: "Notion", mark: <Notion />, says: "Each day becomes a page in Notion." },
         { name: "Google Drive", mark: <GoogleDrive />, says: "Pictures are kept in a Drive folder." },

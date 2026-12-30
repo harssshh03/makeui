@@ -53,7 +53,8 @@ const RENAMED = {
   "prompt-box": "ai-composer",
   "pull-cord-theme-toggle": "theme-switcher",
   "shopping-cart-grid": "product-listing",
-  "time-dial": "sky-watch",
+  "sky-watch": "time-picker",
+  "time-dial": "time-picker",
 };
 
 const nextConfig: NextConfig = {

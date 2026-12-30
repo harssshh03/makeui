@@ -124,7 +124,7 @@ export function ResponseFeedback({
                     onClick={() => setPicked(on ? picked.filter((r) => r !== reason) : [...picked, reason])}
                     className={cn(
                       "flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-[13px] font-medium outline-none transition-[background-color,color,scale] duration-150 active:scale-[0.96] motion-reduce:active:scale-100 focus-visible:shadow-[var(--focus-ring)]",
-                      on ? "bg-fg text-bg" : "bg-accent text-body hover:text-fg",
+                      on ? "tactile bg-key text-key-fg" : "bg-accent text-body hover:text-fg",
                     )}
                   >
                     {on ? <CheckIcon weight="bold" className="size-3" aria-hidden="true" /> : null}

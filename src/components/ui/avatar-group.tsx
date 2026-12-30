@@ -72,7 +72,7 @@ export function AvatarGroup({ people, max = 4, size = 36, className }: AvatarGro
           initial={{ opacity: 0, y: reduced ? 0 : 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.12 }}
-          className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-md bg-fg px-2 py-1 text-xs font-medium whitespace-nowrap text-bg"
+          className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-lg bg-bg px-2 py-1 text-xs font-medium whitespace-nowrap text-fg shadow-[var(--shadow-tactile-raised)] dark:bg-surface"
         >
           {label}
         </motion.span>

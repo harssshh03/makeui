@@ -65,7 +65,7 @@ export function ActionMorph({ label, icon, children, width = 320, className }: A
             onClick={() => setOpen(true)}
             transition={spring}
             style={{ borderRadius: 22 }}
-            className="flex h-11 cursor-pointer items-center gap-2 overflow-hidden border-0 bg-fg px-5 font-medium whitespace-nowrap text-bg outline-none focus-visible:shadow-[var(--focus-ring)]"
+            className="flex h-11 cursor-pointer items-center gap-2 overflow-hidden border-0 tactile bg-key text-key-fg px-5 font-medium whitespace-nowrap outline-none focus-visible:shadow-[var(--focus-ring)]"
           >
             <motion.span layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.05 } }} className="flex items-center gap-2">
               {icon}

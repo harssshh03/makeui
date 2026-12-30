@@ -23,7 +23,7 @@ const COLUMNS: (Tile & { span: string; phone?: boolean })[][] = [
   ],
   [
     { slug: "calendar", ground: "peach", room: 300, first: 352, span: "row-span-56", phone: true },
-    { slug: "sky-watch", room: 320, span: "row-span-50", phone: true },
+    { slug: "now-playing", room: 320, span: "row-span-50", phone: true },
     { slug: "control-center", ground: "lilac", room: 340, span: "row-span-56" },
   ],
   [

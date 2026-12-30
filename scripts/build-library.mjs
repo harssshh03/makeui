@@ -136,6 +136,11 @@ import dynamic from "next/dynamic";
 
 const wait = () => <span data-demo-wait="" className="block h-64 w-full max-w-md" />;
 
+/* Fetches a demo before it is needed. */
+export const LOAD: Record<string, () => Promise<{ default: React.ComponentType }>> = {
+${pieces.map((p) => `  ${json(p.slug)}: () => import("./${p.slug}"),`).join("\n")}
+};
+
 /* Each demo loads on its own, so a page only pays for the ones it shows. */
 export const DEMOS: Record<string, React.ComponentType> = {
 ${pieces.map((p) => `  ${json(p.slug)}: dynamic(() => import("./${p.slug}"), { loading: wait }),`).join("\n")}
@@ -149,7 +154,7 @@ if (process.argv.includes("--install-files")) {
 
   /* Colours and shadows the pieces are drawn with, read from globals.css.
      Names shadcn already defines (background, accent, muted, ring...) are left alone. */
-  const SHARED = ["bg", "surface", "fg", "body", "line", "line-strong", "success", "brand", "brand-text", "chart-1", "chart-2", "chart-3", "shadow-tactile-primary", "shadow-tactile-primary-active", "shadow-tactile-surface", "shadow-tactile-raised"];
+  const SHARED = ["bg", "surface", "fg", "body", "line", "line-strong", "success", "brand", "brand-text", "chart-1", "chart-2", "chart-3", "key", "key-fg", "texture", "texture-soft", "shadow-tactile-primary", "shadow-tactile-primary-active", "shadow-tactile-muted", "shadow-tactile-muted-active", "shadow-tactile-surface", "shadow-tactile-raised"];
   const css = read("src/app/globals.css");
   const tokens = (selector) => {
     const start = css.indexOf(`\n${selector} {`);
@@ -162,6 +167,13 @@ if (process.argv.includes("--install-files")) {
       }),
     );
   };
+  /* The rules for `tactile`, as an object: selector to declarations. */
+  const buttons = Object.fromEntries(
+    [...css.slice(css.indexOf("@layer components {") + 19).split("\n}")[0].matchAll(/([^{}]+)\{([^{}]+)\}/g)].map(([, selector, rules]) => [
+      selector.trim().replace(/\s+/g, " "),
+      Object.fromEntries(rules.split(";").map((r) => r.trim()).filter(Boolean).map((r) => [r.slice(0, r.indexOf(":")), r.slice(r.indexOf(":") + 1).trim()])),
+    ]),
+  );
   const schema = "https://ui.shadcn.com/schema/registry-item.json";
   write(
     "public/r/theme.json",
@@ -172,10 +184,11 @@ if (process.argv.includes("--install-files")) {
         type: "registry:theme",
         title: "MakeUI Theme",
         cssVars: {
-          theme: Object.fromEntries(SHARED.filter((n) => !n.startsWith("shadow")).map((n) => [`color-${n}`, `var(--${n})`])),
+          theme: Object.fromEntries(SHARED.filter((n) => !/^(shadow|texture)/.test(n)).map((n) => [`color-${n}`, `var(--${n})`])),
           light: tokens(":root, .light"),
           dark: tokens(".dark"),
         },
+        css: { "@layer components": buttons },
       },
       null,
       2,

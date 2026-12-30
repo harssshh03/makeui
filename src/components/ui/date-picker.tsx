@@ -211,7 +211,7 @@ export function Calendar({
                           className={cn(
                             "relative isolate grid size-10 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-sm tabular-nums outline-none transition-colors focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:line-through disabled:opacity-35",
                             selected
-                              ? "font-semibold text-bg"
+                              ? "font-semibold text-key-fg"
                               : "text-fg hover:bg-surface",
                             isToday && !selected && "font-bold",
                             free === false && "text-muted-foreground",
@@ -221,7 +221,7 @@ export function Calendar({
                             <motion.span
                               layoutId={reduced ? undefined : `${pill}-day`}
                               transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                              className="absolute inset-0.5 -z-10 rounded-lg bg-fg"
+                              className="absolute inset-0.5 -z-10 rounded-lg tactile bg-key"
                             />
                           ) : null}
                           {d.getDate()}
@@ -493,7 +493,7 @@ export function MeetingPicker({
             <button
               type="button"
               onClick={download}
-              className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-fg text-sm font-medium text-bg outline-none transition-[opacity,scale] hover:opacity-85 active:scale-[0.97] focus-visible:shadow-[var(--focus-ring)]"
+              className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 tactile bg-key text-key-fg text-sm font-medium outline-none transition-[opacity,scale] hover:brightness-108 active:scale-[0.97] focus-visible:shadow-[var(--focus-ring)]"
             >
               <CalendarPlusIcon weight="bold" className="size-4" aria-hidden="true" />
               Add to calendar
@@ -631,7 +631,7 @@ export function MeetingPicker({
                             onClick={() => setSlot(on ? null : s)}
                             className={cn(
                               "h-10 w-full cursor-pointer rounded-xl border-0 text-[13px] font-medium tabular-nums outline-none transition-[background-color,color,scale] active:scale-95 focus-visible:shadow-[var(--focus-ring)]",
-                              on ? "bg-fg text-bg" : "bg-accent text-fg hover:bg-line-strong",
+                              on ? "tactile bg-key text-key-fg" : "bg-accent text-fg hover:bg-line-strong",
                             )}
                           >
                             {time(s)}
@@ -655,7 +655,7 @@ export function MeetingPicker({
                     type="button"
                     disabled={!slot || state === "booking"}
                     onClick={() => void book()}
-                    className="h-11 w-full cursor-pointer rounded-xl border-0 bg-fg text-sm font-medium text-bg outline-none transition-[opacity,scale] hover:opacity-85 active:scale-[0.98] focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="h-11 w-full cursor-pointer rounded-xl border-0 tactile bg-key text-key-fg text-sm font-medium outline-none transition-[opacity,scale] hover:brightness-108 active:scale-[0.98] focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     {state === "booking"
                       ? "Booking"

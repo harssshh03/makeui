@@ -51,7 +51,7 @@ function Clock({ message, seconds, onUndo, onExpire }: { message: string; second
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
-      className="flex h-13 items-center gap-3 rounded-full bg-fg pr-1.5 pl-3 text-bg shadow-[var(--shadow-tactile-raised)]"
+      className="flex h-13 items-center gap-3 rounded-full bg-bg pr-1.5 pl-3 text-fg shadow-[var(--shadow-tactile-raised)]"
     >
       <span aria-hidden="true" className="relative grid size-7 place-items-center text-xs font-semibold tabular-nums">
         <svg viewBox="0 0 28 28" className="absolute inset-0 -rotate-90">
@@ -64,7 +64,7 @@ function Clock({ message, seconds, onUndo, onExpire }: { message: string; second
       <button
         type="button"
         onClick={onUndo}
-        className="h-10 cursor-pointer rounded-full border-0 bg-bg/15 px-4 font-semibold text-bg outline-none transition-[background-color,scale] duration-150 hover:bg-bg/25 focus-visible:bg-brand/14 active:scale-[0.96]"
+        className="h-10 cursor-pointer rounded-full border-0 bg-accent px-4 font-semibold text-fg outline-none transition-[background-color,scale] duration-150 hover:bg-line-strong focus-visible:bg-brand/14 active:scale-[0.96]"
       >
         Undo
       </button>

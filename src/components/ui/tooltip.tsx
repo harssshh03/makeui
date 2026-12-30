@@ -126,7 +126,7 @@ export function SharedTooltipProvider({
               top: 0,
               transformOrigin: "50% 100%",
             }}
-            className="pointer-events-none z-50 -translate-x-1/2 -translate-y-full rounded-md bg-fg px-2.5 py-1 text-xs font-medium whitespace-nowrap text-bg shadow-[var(--shadow-tactile-raised)]"
+            className="pointer-events-none z-50 -translate-x-1/2 -translate-y-full rounded-lg bg-bg px-2.5 py-1 text-xs font-medium whitespace-nowrap text-fg shadow-[var(--shadow-tactile-raised)] dark:bg-surface"
           >
             {active.label}
           </motion.div>

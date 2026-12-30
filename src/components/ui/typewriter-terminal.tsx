@@ -20,11 +20,13 @@ export interface TypewriterTerminalProps {
   where?: string;
   /** Lines of height to keep free. */
   rows?: number;
+  /** Called when the last line is out. */
+  onDone?: () => void;
   className?: string;
 }
 
 /** Types at an uneven pace, waits a moment after Enter, and only starts once you can see it. */
-export function TypewriterTerminal({ steps, where = "~", rows = 9, className }: TypewriterTerminalProps) {
+export function TypewriterTerminal({ steps, where = "~", rows = 9, onDone, className }: TypewriterTerminalProps) {
   const reduced = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.5 });
@@ -42,32 +44,39 @@ export function TypewriterTerminal({ steps, where = "~", rows = 9, className }: 
     );
     return () => clearTimeout(timer);
   }, [at, reduced, seen, step]);
+  const tell = React.useRef(onDone);
+  React.useEffect(() => {
+    tell.current = onDone;
+  });
+  React.useEffect(() => {
+    if (done) tell.current?.();
+  }, [done]);
   const shown = steps.slice(0, at.step + 1);
   return (
     <div
       ref={ref}
       data-slot="typewriter-terminal"
-      className={cn("w-full overflow-hidden rounded-2xl bg-[#17171a] font-mono text-[13px] leading-6 text-[#e9e9ee] shadow-[var(--shadow-tactile-raised)]", className)}
+      className={cn("w-full overflow-hidden rounded-2xl bg-bg font-mono text-[13px] leading-6 text-fg shadow-[var(--shadow-tactile-raised)]", className)}
     >
-      <div className="flex h-11 items-center justify-between pr-1.5 pl-4 font-sans text-xs text-[#9a9aa6]">
+      <div className="flex h-11 items-center justify-between pr-1.5 pl-4 font-sans text-xs text-muted-foreground">
         {where}
-        <Btn size="sm" tone="quiet" aria-label="Play again" disabled={!done} onClick={() => setAt({ step: 0, char: 0, out: 0 })} className="text-[#c9c9d2] transition-opacity hover:bg-white/10 hover:text-white disabled:opacity-0">
-          <ArrowCounterClockwiseIcon className="size-3.5" />
+        <Btn size="sm" tone="quiet" aria-label="Play again" disabled={!done} onClick={() => setAt({ step: 0, char: 0, out: 0 })} className="group/again transition-opacity disabled:opacity-0">
+          <ArrowCounterClockwiseIcon className="size-3.5 transition-transform duration-300 ease-out group-hover/again:-rotate-180 motion-reduce:transition-none" />
           Again
         </Btn>
       </div>
-      <div role="img" aria-label={steps.map((s) => `${s.run}. ${s.out?.join(". ") ?? ""}`).join(" ")} className="overflow-x-auto px-4 pb-4 whitespace-pre [scrollbar-width:none]" style={{ height: rows * 24 + 16 }}>
+      <div role="img" aria-label={steps.map((s) => `${s.run}. ${s.out?.join(". ") ?? ""}`).join(" ")} className="px-4 pb-4 wrap-anywhere whitespace-pre-wrap" style={{ minHeight: rows * 24 + 16 }}>
         {shown.map((s, i) => {
           const now = i === at.step;
           return (
             <div key={i}>
               <div>
-                <span className="text-[#8b8ff8]">› </span>
+                <span className="text-brand-text">› </span>
                 {now ? s.run.slice(0, at.char) : s.run}
-                {now && !at.out ? <span className="-mb-0.5 ml-px inline-block h-4 w-2 animate-[blink_1.1s_steps(2,jump-none)_infinite] bg-[#e9e9ee] motion-reduce:animate-none" /> : null}
+                {now && !at.out ? <span className="-mb-0.5 ml-px inline-block h-4 w-2 animate-[blink_1.1s_steps(2,jump-none)_infinite] bg-fg motion-reduce:animate-none" /> : null}
               </div>
               {s.out?.slice(0, now ? at.out : undefined).map((line, k) => (
-                <div key={k} className={cn("text-[#a5a5b0]", line.startsWith("✓") && "text-[#6fd3a0]")}>
+                <div key={k} className={cn("text-body", line.startsWith("✓") && "text-success")}>
                   {line}
                 </div>
               ))}
@@ -76,8 +85,8 @@ export function TypewriterTerminal({ steps, where = "~", rows = 9, className }: 
         })}
         {done ? (
           <div>
-            <span className="text-[#8b8ff8]">› </span>
-            <span className="-mb-0.5 inline-block h-4 w-2 animate-[blink_1.1s_steps(2,jump-none)_infinite] bg-[#e9e9ee] motion-reduce:animate-none" />
+            <span className="text-brand-text">› </span>
+            <span className="-mb-0.5 inline-block h-4 w-2 animate-[blink_1.1s_steps(2,jump-none)_infinite] bg-fg motion-reduce:animate-none" />
           </div>
         ) : null}
       </div>

@@ -1,160 +1,114 @@
 import * as React from "react";
 import Link from "next/link";
-import { CodeIcon, MoonStarsIcon, SlidersHorizontalIcon, TerminalWindowIcon } from "@phosphor-icons/react/ssr";
+import { siNextdotjs, siReact, siShadcnui, siTailwindcss, siTypescript } from "simple-icons";
 
-import { Container } from "@/components/site/frame";
 import { ArrowRoll } from "@/components/landing/arrow-roll";
-import { Flight } from "@/components/landing/flight";
-import { InstallPanel } from "@/components/landing/install-panel";
-import { LiveTile, type Tile } from "@/components/landing/live-tile";
-import { PageWindow } from "@/components/landing/page-window";
-import { Screens } from "@/components/landing/screens";
-import { Wall } from "@/components/landing/wall";
-import { Accordion } from "@/components/ui/accordion";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { LibraryWindow } from "@/components/landing/library-window";
+import { ShelfCards } from "@/components/landing/shelf-cards";
+import { Container } from "@/components/site/frame";
 import { Button } from "@/components/ui/button";
-import { COMPONENTS_CATALOG, itemsOf, LIBRARY, type LibraryKind } from "@/lib/components-catalog";
+import { COMPONENTS_CATALOG } from "@/lib/components-catalog";
 import { cn } from "@/lib/utils";
 
-function All({ kind, className }: { kind: LibraryKind; className?: string }) {
-  const shelf = LIBRARY.find((s) => s.kind === kind)!;
+/** What a piece is made with. Black logos take the colour of the text. Each one moves in its own way when you point at it. */
+const MADE_WITH = [
+  { name: "React", path: siReact.path, color: "#149eca", move: "group-hover:rotate-180" },
+  { name: "Tailwind CSS", path: siTailwindcss.path, color: "#06b6d4", move: "group-hover:translate-x-1 group-hover:-skew-x-12" },
+  { name: "TypeScript", path: siTypescript.path, color: "#3178c6", move: "group-hover:-translate-y-1 group-hover:-rotate-8" },
+  { name: "Next.js", path: siNextdotjs.path, move: "group-hover:scale-120" },
+  { name: "shadcn/ui", path: siShadcnui.path, move: "group-hover:rotate-90" },
+];
+
+const step = (i: number) => ({ "--i": i }) as React.CSSProperties;
+const soft = "group h-11 gap-2 rounded-full pr-4.5 pl-5";
+
+const Browse = () => (
+  <Button className="group h-11 gap-2 rounded-full pr-4.5 pl-5" render={<Link href="/components" className="no-underline" />}>
+    Browse the library
+    <ArrowRoll />
+  </Button>
+);
+
+function Heading({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <Button variant="muted" className={cn("group h-10 shrink-0 gap-2 self-start rounded-full px-4.5", className)} render={<Link href={shelf.href} className="no-underline" />}>
-      All {itemsOf(kind).length} {kind === "ai" ? "AI pieces" : shelf.label.toLowerCase()}
-      <ArrowRoll />
-    </Button>
+    <div className="arrive mb-10 flex flex-col gap-4 px-1 md:mb-12 md:flex-row md:items-end md:justify-between md:gap-10">
+      <h2 className="display m-0 max-w-[16ch] text-[2rem] text-fg sm:text-[2.5rem]">{title}</h2>
+      <p className="m-0 max-w-sm text-base leading-relaxed text-pretty text-body md:w-80 md:shrink-0 lg:w-96">{children}</p>
+    </div>
   );
 }
 
-const title = "display m-0 text-[1.75rem] text-fg sm:text-[2.25rem]";
-const text = "mt-3 mb-0 max-w-md text-base leading-relaxed text-body";
-const room = "py-16 sm:py-24";
-
-const FACTS = [
-  { Icon: TerminalWindowIcon, title: "One command", text: "Installs with the shadcn CLI, from npm, pnpm, yarn or bun." },
-  { Icon: CodeIcon, title: "Your code", text: "The file lands in your project. Nothing is hidden in a package." },
-  { Icon: SlidersHorizontalIcon, title: "Typed and explained", text: "TypeScript throughout, with the props listed on every page." },
-  { Icon: MoonStarsIcon, title: "Light, dark and calm", text: "Both themes are built in, and reduced motion is respected." },
-];
-
-const AI: (Tile & { className?: string; at: string })[] = [
-  { slug: "ai-composer", ground: "sky", room: 520, at: "max-sm:h-60 sm:col-span-2" },
-  { slug: "voice-orb", ground: "night", room: 300, at: "max-sm:hidden" },
-  { slug: "agent-approvals", room: 400, at: "" },
-  { slug: "model-race", ground: "lilac", room: 440, at: "" },
-  { slug: "tool-call", ground: "night", room: 420, at: "" },
-];
-
-const QUESTIONS = [
-  { id: "need", title: "What do I need to use it?", content: "A React project with Tailwind CSS v4. The shadcn CLI adds the file and the few packages a piece needs. Its page lists them." },
-  { id: "account", title: "Do I need an account?", content: "No. Copy the command of a piece, run it in your project, and it is there." },
-  { id: "change", title: "Can I change the pieces?", content: "Yes, that is the idea. The code is copied into your project, so you edit it like anything else you wrote." },
-  { id: "theme", title: "Will it match my design?", content: "Every colour is a CSS variable, and they are all in one place. Change a few of them and every piece follows. For more than that, open the file." },
-  { id: "one", title: "Do I have to take the whole library?", content: "No. Every piece installs on its own, and brings only what it needs." },
-];
-
-/** The library is the picture. Everything on this page runs, and says where to get it. */
+/** A headline, the library in a window, how it works, the four shelves. The footer has the last word. */
 export function Landing() {
   return (
-    <div className="relative isolate">
-      <Flight />
-
-      <Container className="pt-10 pb-4 sm:pt-16">
-        <div className="grid items-end gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <h1 className="display rise m-0 text-[clamp(2.5rem,5.2vw,4rem)] !leading-[1.03] text-fg">
-            Interfaces that
-            <br />
-            <span className="whitespace-nowrap">
-              feel finished
-              {/* The paper plane is the full stop. It waits here until you scroll. */}
-              <span data-plane="" className="ml-[.16em] inline-block h-[.42em] w-[.6em] align-baseline" />
-            </span>
-          </h1>
-          <div className="rise lg:pb-1.5" style={{ "--i": 1 } as React.CSSProperties}>
-            <p className="m-0 max-w-md text-base leading-relaxed text-body sm:text-[17px]">{COMPONENTS_CATALOG.length} React components, blocks, screens and AI pieces for Tailwind. Try them here, copy one command, and the code is yours.</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button className="group h-11 gap-2 rounded-full px-5" render={<Link href="/components" className="no-underline" />}>
-                Browse the library
-                <ArrowRoll />
-              </Button>
-              <Button variant="muted" className="h-11 rounded-full px-5" render={<a href="#install" className="no-underline" />}>
-                How it works
-              </Button>
-            </div>
-          </div>
+    <>
+      <Container className="flex flex-col items-center pt-20 pb-14 text-center sm:pt-28 sm:pb-20">
+        <h1 className="display rise m-0 text-[2.5rem] text-fg sm:text-[3.25rem]">
+          React components
+          <br />
+          that feel finished
+        </h1>
+        <p className="rise mt-5 mb-0 max-w-md text-base leading-relaxed text-balance text-body sm:text-[17px]" style={step(1)}>
+          {COMPONENTS_CATALOG.length} components, blocks, screens and AI pieces for Tailwind CSS. Copy one, and the code is yours.
+        </p>
+        <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={step(2)}>
+          <Browse />
+          <Button variant="muted" className={soft} render={<a href="#how" className="no-underline" />}>
+            See how it works
+            <ArrowRoll to="down" />
+          </Button>
         </div>
       </Container>
 
-      <Container id="components" className="scroll-mt-20 pt-6">
-        <Wall />
+      <Container className="rise" style={step(3)}>
+        <LibraryWindow />
       </Container>
 
-      <Container className="pt-14 sm:pt-20">
-        <ul data-stop="" className="m-0 grid list-none gap-x-8 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
-          {FACTS.map(({ Icon, title: name, text: line }) => (
-            <li key={name} className="arrive">
-              <Icon weight="duotone" aria-hidden="true" className="size-6 text-brand-text" />
-              <h2 className="mt-3 mb-1 text-[15px] font-semibold text-fg">{name}</h2>
-              <p className="m-0 max-w-64 text-sm leading-relaxed text-body">{line}</p>
-            </li>
-          ))}
-        </ul>
+      <Container className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 py-12 sm:py-14 lg:justify-between lg:px-12">
+        <p className="m-0 text-[15px] text-muted max-lg:w-full max-lg:text-center">Made with tools you know</p>
+        {MADE_WITH.map(({ name, path, color, move }) => (
+          <span key={name} className="group flex cursor-default items-center gap-2.5 text-[15px] font-medium text-fg">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className={cn("size-5 shrink-0 transition-transform duration-500 ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transform-none", move)}
+              fill={color ?? "currentColor"}
+            >
+              <path d={path} />
+            </svg>
+            {name}
+          </span>
+        ))}
       </Container>
 
-      <Container id="blocks" className={cn("scroll-mt-12", room)}>
-        <div data-stop="">
-          <PageWindow>
-            <h2 className={title}>A page, block by block</h2>
-            <p className={text}>Heroes, prices, questions, footers. They share one rhythm, so they fit together in any order.</p>
-            <All kind="block" className="mt-6" />
-          </PageWindow>
-        </div>
+      <Container id="how" className="scroll-mt-10 pt-20 sm:pt-28">
+        <Heading
+          title={
+            <>
+              One line in.
+              <br />
+              The code is yours.
+            </>
+          }
+        >
+          No account, and no package to keep up with. The files live in your project, next to your own.
+        </Heading>
+        <HowItWorks />
       </Container>
 
-      <Container id="screens" className={cn("scroll-mt-12", room)}>
-        <div data-stop="">
-          <div className="arrive mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-            <div>
-              <h2 className={title}>Whole screens, ready to fill</h2>
-              <p className={text}>Drag a meeting, answer a mail, move a card. They work before you connect any data.</p>
-            </div>
-            <All kind="screen" className="sm:self-end" />
-          </div>
-          <Screens />
-        </div>
+      <Container className="pt-28 sm:pt-40">
+        <Heading title="From one button to a whole screen">Four shelves, drawn in one style, so what you take from one fits with the others.</Heading>
+        <ShelfCards />
       </Container>
 
-      <Container id="ai" className={cn("scroll-mt-12", room)}>
-        <div data-stop="">
-          <div className="arrive mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-            <div>
-              <h2 className={title}>Made for AI products</h2>
-              <p className={text}>Composers, agents, approvals, tool calls and costs. The parts every AI app ends up building.</p>
-            </div>
-            <All kind="ai" className="sm:self-end" />
-          </div>
-          <ul className="m-0 grid list-none gap-4 p-0 sm:auto-rows-[23rem] sm:grid-cols-2 lg:grid-cols-3">
-            {AI.map(({ at, ...tile }) => (
-              <li key={tile.slug} className={cn("arrive h-92 min-w-0 sm:h-auto", at)}>
-                <LiveTile {...tile} />
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* The footer comes right after this, and it is a keyboard. */}
+      <Container className="arrive flex flex-col items-center pt-28 text-center sm:pt-40">
+        <h2 className="display m-0 text-[2rem] text-fg sm:text-[2.5rem]">Press any key</h2>
+        <p className="mt-4 mb-0 max-w-lg text-base leading-relaxed text-balance text-body">
+          Every one goes somewhere.<span className="pointer-coarse:hidden"> Click it, or type it on your own keyboard.</span>
+        </p>
       </Container>
-
-      <Container id="install" className={cn("scroll-mt-16", room)}>
-        <InstallPanel />
-      </Container>
-
-      <Container className={cn(room, "pt-4 sm:pt-8")}>
-        <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <div>
-            <h2 className={title}>Good to know</h2>
-            <p className={text}>Something else on your mind? Every piece has a page with its props, its code and what it needs.</p>
-          </div>
-          <Accordion items={QUESTIONS} defaultOpen={["need"]} className="max-w-none" />
-        </div>
-      </Container>
-    </div>
+    </>
   );
 }

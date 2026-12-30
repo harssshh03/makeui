@@ -224,7 +224,7 @@ export function AiChat({
             aria-label={busy ? "Stop" : "Send"}
             className={cn(
               "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 outline-none transition-[background-color,color,scale] duration-150 active:scale-[0.94] motion-reduce:active:scale-100 focus-visible:shadow-[var(--focus-ring)]",
-              busy || text.trim() ? "bg-fg text-bg" : "cursor-default bg-transparent text-muted-foreground",
+              busy || text.trim() ? "tactile bg-key text-key-fg" : "cursor-default bg-transparent text-muted-foreground",
             )}
           >
             <Swap id={busy ? "stop" : "send"}>

@@ -126,11 +126,11 @@ export function Calendar({ value, onValueChange, today, marks = [], min, locale 
                         out && "text-muted-foreground/60",
                         shut && "cursor-default text-line-strong hover:bg-transparent",
                         now && !on && "font-semibold text-brand-text",
-                        on && "bg-fg font-semibold text-bg hover:bg-fg",
+                        on && "tactile bg-key text-key-fg font-semibold hover:bg-key",
                       )}
                     >
                       {day.getDate()}
-                      {marks.includes(id) ? <span className={cn("absolute bottom-1 size-1 rounded-full", on ? "bg-bg" : "bg-brand")} /> : null}
+                      {marks.includes(id) ? <span className={cn("absolute bottom-1 size-1 rounded-full", "bg-brand")} /> : null}
                     </button>
                   );
                 })}

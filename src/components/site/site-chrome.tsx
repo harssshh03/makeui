@@ -2,16 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeartIcon } from "@phosphor-icons/react";
 
 import { Navbar, type NavbarLink } from "@/components/site/navbar";
 import { Logo } from "@/components/brand/logo";
 import { SoundToggle } from "@/components/site/sound-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PageViews } from "@/components/site/page-views";
 import { SiteSearch } from "@/components/site/site-search";
 import { ShelfIcon } from "@/components/brand/shelf-icons";
-import { Container } from "@/components/site/frame";
 import { getComponentMeta, itemsOf, LIBRARY } from "@/lib/components-catalog";
 import { GITHUB_URL, SUPPORT_URL } from "@/lib/site-config";
 
@@ -88,66 +85,31 @@ export function SiteHeader() {
   const inLibrary =
     pathname.startsWith("/components/") || LIBRARY.some((shelf) => shelf.href === pathname);
   return (
-    <Navbar
-      activeHref={inLibrary ? "/components" : pathname}
-      brand={
-        <Link
-          href="/"
-          aria-label="makeui home"
-          className="group flex rounded-md no-underline outline-none focus-visible:shadow-[var(--focus-ring)]"
-        >
-          <Logo />
-        </Link>
-      }
-      links={navLinks(pathname)}
-      actions={
-        <>
-          <SiteSearch />
-          <SoundToggle />
-          <ThemeToggle />
-        </>
-      }
-    />
-  );
-}
-
-/* The same soft pill as in the header. */
-const linkClass =
-  "inline-flex h-9 items-center rounded-full px-3 text-body no-underline outline-none transition-[background-color,color,scale] duration-200 hover:bg-accent hover:text-fg active:scale-[0.97] motion-reduce:active:scale-100";
-
-export function SiteFooter() {
-  return (
-    <footer className="mt-auto">
-      <Container className="flex flex-col gap-10 py-10 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-4">
-          <Link href="/" aria-label="makeui home" className="group inline-flex rounded no-underline outline-none">
+    <>
+      {/* The first stop with the Tab key, and only seen then. */}
+      <a href="#content" className="sr-only z-[60] rounded-full tactile bg-key text-key-fg px-5 py-3 text-sm font-medium no-underline outline-none focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+        Skip to content
+      </a>
+      <Navbar
+        activeHref={inLibrary ? "/components" : pathname}
+        brand={
+          <Link
+            href="/"
+            aria-label="makeui home"
+            className="group flex rounded-md no-underline outline-none focus-visible:shadow-[var(--focus-ring)]"
+          >
             <Logo />
           </Link>
-          <nav aria-label="Footer" className="-ml-3 flex flex-wrap items-center gap-0.5 text-sm font-medium">
-            {LIBRARY.map((shelf) => (
-              <Link key={shelf.kind} href={shelf.href} className={linkClass}>
-                {shelf.label}
-              </Link>
-            ))}
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              GitHub
-            </a>
-            <a
-              href={SUPPORT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`group/heart gap-1.5 ${linkClass}`}
-            >
-              Support MakeUI
-              <HeartIcon weight="bold"
-                className="size-3.5 transition-[fill,scale,color] duration-200 group-hover/heart:scale-115 group-hover/heart:fill-rose-500 group-hover/heart:text-rose-500"
-                aria-hidden="true"
-              />
-            </a>
-          </nav>
-        </div>
-        <PageViews />
-      </Container>
-    </footer>
+        }
+        links={navLinks(pathname)}
+        actions={
+          <>
+            <SiteSearch />
+            <SoundToggle />
+            <ThemeToggle />
+          </>
+        }
+      />
+    </>
   );
 }

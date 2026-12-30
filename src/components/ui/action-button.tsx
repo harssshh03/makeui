@@ -66,8 +66,8 @@ export function ActionButton({
       transition={spring}
       style={{ borderRadius: 14 }}
       className={cn(
-        "inline-flex h-11 cursor-pointer items-center justify-center overflow-hidden border-0 px-5 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-200 focus-visible:shadow-[var(--focus-ring)]",
-        state === "done" ? "bg-success text-bg" : state === "failed" ? "bg-destructive/14 text-destructive" : "bg-fg text-bg hover:bg-fg/85",
+        "inline-flex h-11 cursor-pointer items-center justify-center overflow-hidden border-0 px-5 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-200 focus-visible:shadow-[var(--focus-ring)] tactile",
+        state === "done" ? "bg-success text-bg" : state === "failed" ? "bg-destructive/14 text-destructive" : "bg-key text-key-fg hover:brightness-108",
         className,
       )}
       {...(props as object)}

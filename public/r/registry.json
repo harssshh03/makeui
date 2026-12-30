@@ -2096,6 +2096,7 @@
       "type": "registry:ui",
       "title": "Paper fold",
       "dependencies": [
+        "@phosphor-icons/react",
         "motion"
       ],
       "registryDependencies": [
@@ -2852,22 +2853,6 @@
       "files": [
         {
           "path": "components/ui/skeleton-morph.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "sky-watch",
-      "type": "registry:ui",
-      "title": "Sky watch",
-      "dependencies": [],
-      "registryDependencies": [
-        "utils",
-        "https://makeui.xyz/r/theme.json"
-      ],
-      "files": [
-        {
-          "path": "components/ui/sky-watch.tsx",
           "type": "registry:ui"
         }
       ]
@@ -3778,6 +3763,22 @@
       ]
     },
     {
+      "name": "world-toggle",
+      "type": "registry:ui",
+      "title": "World toggle",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/world-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "header",
       "type": "registry:block",
       "title": "Header",
@@ -4579,11 +4580,15 @@
       "name": "week-calendar",
       "type": "registry:block",
       "title": "Week calendar",
-      "dependencies": [],
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
       "registryDependencies": [
         "utils",
         "https://makeui.xyz/r/theme.json",
-        "https://makeui.xyz/r/kit.json"
+        "https://makeui.xyz/r/kit.json",
+        "https://makeui.xyz/r/undo-toast.json"
       ],
       "files": [
         {

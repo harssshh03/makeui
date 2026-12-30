@@ -87,7 +87,7 @@ export function SupportConversation({ customer, subject, messages, onSend, ready
                     <span
                       className={cn(
                         "rounded-[20px] px-4 py-2.5 text-[15px] leading-relaxed",
-                        m.from === "us" ? "bg-brand text-white" : m.from === "note" ? "bg-[#ffeeb0] text-[#4a3b0a] dark:bg-[#4b3f17] dark:text-[#ffeeb0]" : "bg-accent",
+                        m.from === "us" ? "bg-[oklch(from_var(--brand)_0.54_c_h)] text-white" : m.from === "note" ? "bg-[#ffeeb0] text-[#4a3b0a] dark:bg-[#4b3f17] dark:text-[#ffeeb0]" : "bg-accent",
                         last && (mine ? "rounded-br-md" : "rounded-bl-md"),
                       )}
                     >

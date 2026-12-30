@@ -72,7 +72,7 @@ export function Integrations({ title, text, logo, apps, className }: Integration
             );
           })}
         </svg>
-        <motion.span key={over} initial={reduced ? false : { scale: 1 }} animate={{ scale: reduced ? 1 : [1, 1.08, 1] }} transition={{ duration: 0.5, delay: 0.45, ease: [0.3, 0, 0.2, 1] }} className="absolute top-1/2 left-1/2 grid size-[15cqw] max-h-24 max-w-24 -translate-1/2 place-items-center rounded-[26%] bg-fg text-bg shadow-[var(--shadow-tactile-raised)]">
+        <motion.span key={over} initial={reduced ? false : { scale: 1 }} animate={{ scale: reduced ? 1 : [1, 1.08, 1] }} transition={{ duration: 0.5, delay: 0.45, ease: [0.3, 0, 0.2, 1] }} className="absolute top-1/2 left-1/2 grid size-[15cqw] max-h-24 max-w-24 -translate-1/2 place-items-center rounded-[26%] tactile bg-key text-key-fg">
           {logo}
         </motion.span>
         {apps.map((app, i) => {

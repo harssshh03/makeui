@@ -27,7 +27,7 @@ export interface SplitButtonProps {
 /** The usual action with the others behind an arrow. Your last pick becomes the usual one. */
 export function SplitButton({ options, value, onValueChange, onPress, className }: SplitButtonProps) {
   const now = options.find((o) => o.id === value) ?? options[0]!;
-  const half = "h-11 cursor-pointer border-0 bg-fg text-sm font-medium text-bg outline-none transition-colors duration-150 hover:bg-fg/85 focus-visible:z-10 focus-visible:shadow-[var(--focus-ring)]";
+  const half = "h-11 cursor-pointer border-0 tactile bg-key text-key-fg text-sm font-medium outline-none transition-colors duration-150 hover:brightness-108 focus-visible:z-10 focus-visible:shadow-[var(--focus-ring)]";
   return (
     <BaseMenu.Root>
       <div data-slot="split-button" className={cn("inline-flex gap-0.5", className)}>

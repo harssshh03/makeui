@@ -79,7 +79,7 @@ export function PiiRedaction({ text, onTextChange, names, onSend, className }: P
               aria-pressed={!open}
               aria-label={`${p.cover}, ${open ? "visible" : "covered"}`}
               onClick={() => setShown(open ? shown.filter((s) => s !== p.cover) : [...shown, p.cover!])}
-              className={cn("mx-px inline cursor-pointer rounded-md border-0 px-1.5 py-0.5 text-[13px] leading-5 font-medium outline-none transition-colors duration-150 focus-visible:bg-brand focus-visible:text-white", open ? "bg-chart-2/16 text-fg" : "bg-fg text-bg hover:bg-fg/80")}
+              className={cn("mx-px inline cursor-pointer rounded-md border-0 px-1.5 py-0.5 text-[13px] leading-5 font-medium outline-none transition-colors duration-150 focus-visible:bg-brand focus-visible:text-white", open ? "bg-chart-2/16 text-fg" : "bg-fg/10 text-fg hover:bg-fg/16")}
             >
               {open ? p.text : p.cover}
             </button>

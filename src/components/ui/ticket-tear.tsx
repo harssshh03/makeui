@@ -11,24 +11,87 @@ export interface TicketTearProps {
   /** Such as “Fri 18 Sep, 19:30”. */
   when: string;
   seat: string;
+  /** The number the printer gave it. It is in the bars too. */
+  number?: string;
   used: boolean;
   onUsedChange: (used: boolean) => void;
-  /** Drawn behind the words, on the dark half. */
+  /** The printed picture. It runs over the tear line, so both pieces keep a part of it. */
   art?: React.ReactNode;
   className?: string;
 }
 
-const STUB = 104;
+/** The end piece, the strip of bare paper with the bars on it, and the margin the press leaves around the picture. */
+const STUB = 118;
+const CODE = 40;
+const EDGE = 9;
 /** Drag this far and the paper gives way. */
 const ENOUGH = 92;
-/** One hole of the tear line every 11 pixels. */
-const holes = (side: "0%" | "100%") => ({ maskImage: `radial-gradient(circle 3.6px at ${side} 50%, #0000 96%, #000)`, maskSize: "100% 11px" });
-/** The bars of the code, thick and thin. */
-const BARS = [3, 1, 2, 1, 1, 3, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2];
-const STARS = [[8, 18, 1.4], [19, 62, 1], [31, 27, 1], [44, 12, 1.6], [57, 40, 1], [66, 16, 1.2], [76, 58, 1], [88, 30, 1.5], [93, 68, 1], [37, 74, 1.1], [52, 82, 1]] as const;
+
+const INK = "#26221d";
+const PAPER = "#f8f2e6";
+
+const noise = (size: number, often: number, alpha: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${often}' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .08  ${alpha}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`,
+  )}")`;
+/** The tooth of the paper, and the places where a rubber stamp did not touch it. */
+const GRAIN = noise(240, 1.1, "0 0 0 .8 -.34");
+const WORN = noise(120, 0.7, "0 0 0 -6 4.6");
+
+/** Small holes down the tear line, and a bite at each end of it to start from. */
+const perforated = (side: "0%" | "100%"): React.CSSProperties => ({
+  maskImage: [`radial-gradient(circle 2.1px at ${side} 50%, #0000 88%, #000)`, ...["0%", "100%"].map((end) => `radial-gradient(circle 8px at ${side} ${end}, #0000 95%, #000)`)].join(),
+  maskSize: "100% 7px, 100% 100%, 100% 100%",
+  maskPosition: "0 3px, 0 0, 0 0",
+  maskComposite: "intersect",
+});
+
+/** Thick and thin bars that belong to this number and this seat. */
+function barsOf(text: string) {
+  let h = 7;
+  return Array.from({ length: 40 }, (_, i) => {
+    h = (h * 31 + (text.charCodeAt(i % text.length) || 1) + i) % 9973;
+    return 1 + (h % 7 < 4 ? 0 : h % 3);
+  });
+}
+
+/** What the press prints when you give it no picture: a dusk of dots, with a moon. */
+const Dusk = () => (
+  <svg viewBox="0 0 400 116" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full bg-[#27306f]">
+    {Array.from({ length: 13 }, (_, i) => (
+      <path key={i} d={`M${i % 2 ? 0 : 4} ${32 + i * 7}H400`} stroke="#dd5539" strokeWidth={0.8 + i * 0.62} strokeLinecap="round" strokeDasharray="0 8" />
+    ))}
+    <circle cx="284" cy="46" r="27" fill="#ffd98a" />
+  </svg>
+);
+
+/** One piece of the printed sheet: bare paper, the part of the picture that falls on it, and the grain over both. */
+function Sheet({ side, art, children }: { side: "main" | "stub"; art: React.ReactNode; children: React.ReactNode }) {
+  const main = side === "main";
+  return (
+    <span
+      style={{ ...perforated(main ? "100%" : "0%"), backgroundColor: PAPER, color: INK }}
+      className={cn("relative isolate block h-full overflow-hidden", main ? "rounded-l-[7px]" : "rounded-r-[7px]")}
+    >
+      <span aria-hidden="true" style={{ top: EDGE, left: main ? EDGE : 0, right: main ? 0 : CODE }} className="absolute bottom-16 -z-10 overflow-hidden">
+        {/* As wide as the whole print. Each piece shows its own end of it. */}
+        <span style={{ width: `calc(100cqw - ${EDGE + CODE}px)`, [main ? "left" : "right"]: 0 }} className="absolute inset-y-0 block">
+          {art}
+        </span>
+      </span>
+      {children}
+      {/* The sheet bends a little at the holes. */}
+      <span
+        aria-hidden="true"
+        style={{ backgroundImage: `linear-gradient(${main ? 270 : 90}deg, rgb(60 45 20 / .12), #0000 ${main ? 14 : 16}px), ${GRAIN}` }}
+        className="pointer-events-none absolute inset-0"
+      />
+    </span>
+  );
+}
 
 /** Pull the end piece. It opens from the top, hangs on for a moment, and then it falls. */
-export function TicketTear({ title, place, when, seat, used, onUsedChange, art, className }: TicketTearProps) {
+export function TicketTear({ title, place, when, seat, number, used, onUsedChange, art = <Dusk />, className }: TicketTearProps) {
   const reduced = useReducedMotion();
   const [here, setHere] = React.useState(!used);
   const x = useMotionValue(0);
@@ -39,6 +102,7 @@ export function TicketTear({ title, place, when, seat, used, onUsedChange, art, 
   const grip = React.useRef<{ x: number; y: number; last: number; at: number; speed: number } | null>(null);
   const speed = React.useRef(150);
   const before = React.useRef(used);
+  const bars = React.useMemo(() => barsOf(`${number ?? title}${seat}`), [number, title, seat]);
 
   React.useEffect(() => {
     if (before.current === used) return;
@@ -90,33 +154,37 @@ export function TicketTear({ title, place, when, seat, used, onUsedChange, art, 
     for (const v of [x, y, turn]) void animate(v, 0, { type: "spring", stiffness: 380, damping: 15 });
   };
 
+  const paper = "[filter:drop-shadow(0_1px_0_#cdc2a8)_drop-shadow(0_10px_12px_rgb(40_30_10/.2))]";
+
   return (
-    <div data-slot="ticket-tear" className={cn("relative flex h-44 w-full max-w-md select-none", className)}>
-      <motion.div style={{ rotate: lean, transformOrigin: "0% 100%" }} className="relative z-1 min-w-0 flex-1 drop-shadow-[0_12px_14px_rgb(20_20_50/.2)]">
-        <div style={holes("100%")} className="relative isolate flex h-full flex-col justify-between overflow-hidden rounded-l-[1.35rem] bg-linear-to-b from-[#1d1c45] to-[#3b2f74] py-4.5 pr-6 pl-5 text-white">
-          {STARS.map(([sx, sy, size], i) => (
-            <span key={i} aria-hidden="true" style={{ left: `${sx}%`, top: `${sy}%`, width: size * 2, height: size * 2 }} className="absolute -z-10 rounded-full bg-[#fff3cf]/80" />
-          ))}
-          <div aria-hidden="true" className="absolute inset-0 -z-10">
-            {art ?? <span className="absolute top-4 right-7 size-11 rounded-full shadow-[inset_-9px_5px_0_#ffe08a]" />}
-          </div>
-          <span>
-            <span className="block text-[1.4rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">{title}</span>
-            <span className="mt-1 block truncate text-sm text-white/80">{place}</span>
+    <div data-slot="ticket-tear" className={cn("@container relative flex h-48 w-full max-w-md select-none", className)}>
+      <motion.div style={{ rotate: lean, transformOrigin: "0% 100%" }} className={cn("relative z-1 min-w-0 flex-1", paper)}>
+        <Sheet side="main" art={art}>
+          <span style={{ color: PAPER }} className="absolute top-5.5 left-6 block max-w-[62%]">
+            <span className="block truncate text-[13px] leading-none font-medium">{place}</span>
+            <span className="mt-2 block text-[1.6rem] leading-[.98] font-extrabold tracking-[-0.045em] text-balance">{title}</span>
           </span>
-          <span className="flex items-end justify-between gap-3 text-sm font-medium">
-            <span className="tabular-nums">{when}</span>
+          <span className="absolute inset-x-6 bottom-0 block h-16 pt-4">
+            <span className="block text-[11px] leading-none font-medium opacity-70">Doors open</span>
+            <span className="mt-1.5 block truncate font-mono text-[13px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{when}</span>
           </span>
+          {/* In red, by the numbering machine, right beside the tear line. */}
+          {number ? (
+            <span className="absolute right-2.5 bottom-0 flex h-16 rotate-180 items-center justify-center font-mono text-[11px] leading-none font-semibold tracking-[0.02em] text-[#bb2f1a] tabular-nums [writing-mode:vertical-rl]">
+              {number}
+            </span>
+          ) : null}
           <motion.span
             role="status"
             initial={false}
-            animate={used ? { opacity: 1, scale: 1, rotate: -11 } : { opacity: 0, scale: 1.9, rotate: 6 }}
-            transition={reduced ? { duration: 0 } : used ? { type: "spring", stiffness: 520, damping: 24, delay: 0.42 } : { duration: 0.12 }}
-            className="absolute right-25 bottom-4 rounded-lg bg-[#ffcb45] px-2.5 py-1 text-[13px] leading-none font-bold text-[#2a1c00]"
+            animate={used ? { opacity: 1, scale: 1, rotate: -8 } : { opacity: 0, scale: 1.7, rotate: 5 }}
+            transition={reduced ? { duration: 0 } : used ? { type: "spring", stiffness: 620, damping: 30, delay: 0.42 } : { duration: 0.12 }}
+            style={{ maskImage: WORN }}
+            className="absolute right-8 bottom-4.5 rounded-[5px] @max-sm:right-7 @max-sm:bottom-9 bg-[#2b3f9e] p-[2px] mix-blend-multiply"
           >
-            {used ? "Have fun" : ""}
+            <span className="block rounded-[3px] px-1.5 py-1 text-[13px] leading-none font-extrabold uppercase shadow-[inset_0_0_0_1px_#f8f2e6] text-[#f8f2e6]">{used ? "Admitted" : ""}</span>
           </motion.span>
-        </div>
+        </Sheet>
       </motion.div>
       <div className="relative" style={{ width: STUB }}>
         {here ? (
@@ -151,19 +219,19 @@ export function TicketTear({ title, place, when, seat, used, onUsedChange, art, 
               e.preventDefault();
               if (!e.repeat) tear();
             }}
-            className="absolute inset-0 cursor-grab touch-pan-y border-0 bg-transparent p-0 text-[#2a1c00] outline-none drop-shadow-[0_12px_14px_rgb(20_20_50/.16)] will-change-transform focus-visible:brightness-95 active:cursor-grabbing"
+            className={cn("absolute inset-0 cursor-grab touch-pan-y border-0 bg-transparent p-0 text-left outline-none will-change-transform focus-visible:brightness-93 active:cursor-grabbing", paper)}
           >
-            <span style={holes("0%")} className="flex h-full items-center justify-between rounded-r-[1.35rem] bg-linear-to-b from-[#ffd45c] to-[#ffc02e] pr-3.5 pl-4">
-              <span className="flex h-full flex-col justify-between py-4.5 text-left">
-                <span className="text-xs font-medium">Seat</span>
-                <span className="text-[1.75rem] leading-none font-bold tracking-[-0.04em] tabular-nums">{seat}</span>
+            <Sheet side="stub" art={art}>
+              <span className="absolute bottom-0 left-4 block h-16 pt-4">
+                <span className="block text-[11px] leading-none font-medium opacity-70">Seat</span>
+                <span className="mt-1 block font-mono text-[1.65rem] leading-none font-bold tracking-[-0.08em] tabular-nums">{seat}</span>
               </span>
-              <span aria-hidden="true" className="flex w-6 flex-col gap-[2.5px]">
-                {BARS.map((thick, i) => (
-                  <span key={i} style={{ height: thick * 1.6 }} className="bg-[#2a1c00]" />
+              <span aria-hidden="true" style={{ width: CODE }} className="absolute inset-y-3 right-0 flex flex-col justify-between overflow-hidden px-2.5">
+                {bars.map((thick, i) => (
+                  <span key={i} style={{ height: thick, backgroundColor: INK }} className="shrink-0" />
                 ))}
               </span>
-            </span>
+            </Sheet>
           </motion.button>
         ) : null}
       </div>

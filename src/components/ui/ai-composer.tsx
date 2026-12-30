@@ -144,7 +144,7 @@ export function AiComposer({
                     type="button"
                     aria-label={`Remove ${item.file.name}`}
                     onClick={() => drop(item)}
-                    className="absolute top-1 right-1 grid size-5 cursor-pointer place-items-center rounded-full border-0 bg-fg text-bg opacity-0 outline-none transition-opacity group-hover/file:opacity-100 focus-visible:opacity-100 focus-visible:shadow-[var(--focus-ring)] pointer-coarse:opacity-100"
+                    className="absolute top-1 right-1 grid size-5 cursor-pointer place-items-center rounded-full border-0 tactile bg-key text-key-fg opacity-0 outline-none transition-opacity group-hover/file:opacity-100 focus-visible:opacity-100 focus-visible:shadow-[var(--focus-ring)] pointer-coarse:opacity-100"
                   >
                     <XIcon weight="bold" className="size-2.5" aria-hidden="true" />
                   </button>
@@ -241,7 +241,7 @@ export function AiComposer({
             aria-label={busy ? "Stop" : "Send"}
             className={cn(
               "grid size-9 cursor-pointer place-items-center rounded-full border-0 outline-none transition-[background-color,color,scale] duration-150 active:scale-[0.94] motion-reduce:active:scale-100 focus-visible:shadow-[var(--focus-ring)]",
-              busy || ready ? "bg-fg text-bg" : "cursor-default bg-accent text-muted-foreground",
+              busy || ready ? "tactile bg-key text-key-fg" : "cursor-default bg-accent text-muted-foreground",
             )}
           >
             <Swap id={busy ? "stop" : "send"}>

@@ -1,6 +1,7 @@
 import { Frame } from "@/components/site/frame";
 import { Landing } from "@/components/landing/landing-page";
-import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
+import { SiteFooter } from "@/components/site/footer";
+import { SiteHeader } from "@/components/site/site-chrome";
 import { homeData, JsonLd, pageMeta, SITE_TEXT, SITE_TITLE } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -12,7 +13,7 @@ export default function HomePage() {
     <Frame>
       <JsonLd data={homeData()} />
       <SiteHeader />
-      <main>
+      <main id="content">
         <Landing />
       </main>
       <SiteFooter />

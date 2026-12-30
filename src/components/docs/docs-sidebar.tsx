@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
 
 import { SavedIcon, ShelfIcon } from "@/components/brand/shelf-icons";
+import { GlideTile } from "@/components/site/glide-tile";
 import {
   getComponentMeta,
   itemsOf,
@@ -120,8 +121,9 @@ export function DocsSidebar() {
         id="docs-sidebar-list"
         data-wide=""
         aria-label="Library"
-        className="scroll-fade absolute inset-0 w-[14.5rem] overflow-y-auto overscroll-contain px-px pt-7 pr-3 pb-16"
+        className="scroll-fade absolute inset-0 isolate w-[14.5rem] overflow-y-auto overscroll-contain px-px pt-7 pr-3 pb-16"
       >
+        <GlideTile />
         <p className="mt-0 mb-2 flex h-8 items-center px-2.5 text-xs font-medium text-muted">Library</p>
         {LIBRARY.map((shelf) =>
           shelfRow(

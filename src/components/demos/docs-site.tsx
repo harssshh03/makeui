@@ -1,70 +1,105 @@
 "use client";
 
-import { LeafIcon } from "@phosphor-icons/react";
-
+import { Makeui } from "@/components/ui/brand-marks";
 import { DocsSite, type DocsPage } from "@/components/ui/docs-site";
 
 const PAGES: DocsPage[] = [
   {
     id: "first",
     group: "Start",
-    title: "Your first notebook",
-    intro: "Five minutes, one phone and something to look at. That is all you need.",
-    parts: [
-      { id: "get", title: "Get the app", body: <p>Look for Fieldnote in your phone’s store. It is about as big as two photos, so any connection will do.</p> },
-      {
-        id: "write",
-        title: "Write something",
-        body: (
-          <ol>
-            <li>Press the big round button.</li>
-            <li>Say or type what you see.</li>
-            <li>Put the phone away. It is already saved.</li>
-          </ol>
-        ),
-      },
-      { id: "share", title: "Share it", body: <p>Open the notebook, press the two faces on top and pick a person. They see new notes as soon as you both have a signal.</p> },
-    ],
-  },
-  {
-    id: "offline",
-    group: "Start",
-    title: "Out of range",
-    intro: "What happens between the last mast and the next one.",
-    parts: [
-      { id: "saved", title: "Where notes wait", body: <p>On your phone, in the order you wrote them. The small number on the leaf is how many are waiting.</p> },
-      { id: "clash", title: "When two people write at once", body: <p>Both notes are kept, one under the other, with a name on each. Nobody is overwritten.</p> },
-    ],
-  },
-  {
-    id: "api",
-    group: "For builders",
-    title: "Write from code",
-    intro: "Weather stations, cameras and scripts can write notes too.",
+    title: "Your first piece",
+    intro: "One command, and the code is in your project. From then on it is yours.",
     parts: [
       {
-        id: "key",
-        title: "Make a key",
+        id: "need",
+        title: "What you need",
         body: (
           <p>
-            Open settings and make one key per machine. Keep it in <code>FIELDNOTE_KEY</code>, never in your code.
+            A project with React and Tailwind CSS v4. If <code>npx shadcn init</code> ran in it once, you are ready.
           </p>
         ),
       },
       {
-        id: "send",
-        title: "Send a note",
+        id: "add",
+        title: "Add it",
         body: (
           <>
-            <p>One call is one note. Leave out the time and we use now.</p>
-            <pre>{`await notebook("valley").write({\n  place: "Upper gate",\n  text: "4 degrees, light rain",\n});`}</pre>
+            <p>
+              Put the name of any piece in place of <code>button</code>. Everything it needs comes along.
+            </p>
+            <pre>npx shadcn@latest add https://makeui.xyz/r/button.json</pre>
           </>
         ),
       },
-      { id: "limits", title: "How much is too much", body: <p>A hundred notes a minute for each key. More than that and we ask you to wait a little.</p> },
+      {
+        id: "use",
+        title: "Use it",
+        body: <pre>{`import { Button } from "@/components/ui/button";\n\n<Button onClick={save}>Save</Button>`}</pre>,
+      },
     ],
   },
-  { id: "hooks", group: "For builders", title: "Get told about notes", intro: "We knock on your door when something new is written.", parts: [{ id: "set", title: "Give us an address", body: <p>Any address that starts with https works. We send the note, and try again for a day if you do not answer.</p> }] },
+  {
+    id: "look",
+    group: "Start",
+    title: "Make it look like you",
+    intro: "Every colour is a variable. Change a few, and all the pieces follow.",
+    parts: [
+      {
+        id: "key",
+        title: "The main colour",
+        body: (
+          <>
+            <p>
+              Buttons, checks and sliders use <code>--key</code>. Words on top of it use <code>--key-fg</code>.
+            </p>
+            <pre>{`:root {\n  --key: #5c60e4;\n  --key-fg: #ffffff;\n}`}</pre>
+          </>
+        ),
+      },
+      {
+        id: "dark",
+        title: "Dark mode",
+        body: (
+          <p>
+            Put the class <code>dark</code> on the page. The pieces have both sets of colours in them already.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: "agents",
+    group: "For builders",
+    title: "Let an agent do it",
+    intro: "The library can be read by machines too, without a browser.",
+    parts: [
+      {
+        id: "list",
+        title: "The whole list",
+        body: (
+          <p>
+            <code>makeui.xyz/llms.txt</code> names every piece, says what it does and where its page is.
+          </p>
+        ),
+      },
+      {
+        id: "page",
+        title: "One page as plain text",
+        body: (
+          <p>
+            Put <code>.md</code> behind the address of a piece, and you get its code and its props without the rest.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: "license",
+    group: "For builders",
+    title: "What you may do",
+    intro: "MIT. Use the pieces in anything, also in paid work.",
+    parts: [{ id: "change", title: "Changing the code", body: <p>Please do. There is no package to wait for, so what you change stays changed.</p> }],
+  },
 ];
 
 export default function Demo() {
@@ -72,9 +107,9 @@ export default function Demo() {
     <DocsSite
       pages={PAGES}
       logo={
-        <span className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em]">
-          <LeafIcon weight="fill" className="size-5 text-success" />
-          Fieldnote guides
+        <span className="flex items-center gap-2 text-base font-semibold tracking-[-0.03em]">
+          <Makeui className="size-6.5" />
+          makeui docs
         </span>
       }
     />

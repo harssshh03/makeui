@@ -1,51 +1,93 @@
 "use client";
 
 import * as React from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, MotionConfig, useInView, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
 export interface HowItWorksProps {
   title: string;
-  steps: { title: string; text: string; icon: React.ReactNode }[];
+  /**
+   * What happens, one after the other. `show` is the stage for that step.
+   * Give the same `layoutId` to a `motion` element in every show, and that one thing travels from step to step.
+   */
+  steps: { title: string; text: string; show: React.ReactNode }[];
+  /** Seconds for each step, while it plays by itself. */
+  seconds?: number;
   className?: string;
 }
 
-/** The line follows your reading, and a step lights up when the line gets there. */
-export function HowItWorks({ title, steps, className }: HowItWorksProps) {
+/** It plays through once when you get there. Press a step to look at that one for as long as you like. */
+export function HowItWorks({ title, steps, seconds = 3.4, className }: HowItWorksProps) {
+  const id = React.useId();
   const reduced = useReducedMotion();
-  const list = React.useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: list, offset: ["start 0.85", "end 0.7"] });
+  const box = React.useRef<HTMLElement>(null);
+  const seen = useInView(box, { amount: 0.45 });
   const [at, setAt] = React.useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (v) => setAt(v));
-  const far = reduced ? 1 : at;
+  const [mine, setMine] = React.useState(false);
+  const last = at === steps.length - 1;
+  const plays = seen && !mine && !reduced;
+  React.useEffect(() => {
+    if (!plays || last) return;
+    const timer = setTimeout(() => setAt(at + 1), seconds * 1000);
+    return () => clearTimeout(timer);
+  }, [plays, last, at, seconds]);
+
   return (
-    <section data-slot="how-it-works" className={cn("@container w-full rounded-4xl bg-bg px-6 py-10 text-fg @3xl:px-12 @3xl:py-14", className)}>
-      <h2 className="m-0 max-w-[18ch] text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:text-4xl">{title}</h2>
-      <ol ref={list} className="m-0 mt-10 grid list-none gap-x-6 p-0 @xl:grid-cols-3">
-        {steps.map((s, i) => {
-          const share = Math.min(1, Math.max(0, far * steps.length - i));
-          const lit = share > 0.08;
-          return (
-            <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-x-4 @xl:block">
-              <div className="flex flex-col items-center @xl:flex-row">
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-300 [&>svg]:size-5", lit ? "bg-brand/14 text-brand-text" : "bg-accent text-muted-foreground")}>{s.icon}</span>
-                <span className="relative my-2 h-auto w-0.5 flex-1 overflow-hidden rounded-full bg-accent @xl:my-0 @xl:ml-4 @xl:h-0.5 @xl:w-auto">
-                  <span className="absolute inset-0 origin-top rounded-full bg-brand @xl:hidden" style={{ transform: `scaleY(${share})` }} />
-                  <span className="absolute inset-0 hidden origin-left rounded-full bg-brand @xl:block" style={{ transform: `scaleX(${share})` }} />
-                </span>
-              </div>
-              <div className="pb-8 @xl:pt-5 @xl:pb-0">
-                <h3 className="m-0 text-base font-semibold tracking-[-0.01em]">
-                  <span className="sr-only">Step {i + 1}: </span>
-                  {s.title}
-                </h3>
-                <p className="mt-1.5 mb-0 text-sm leading-relaxed text-body">{s.text}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+    <section ref={box} data-slot="how-it-works" className={cn("@container w-full rounded-4xl bg-bg p-3 text-fg", className)}>
+      <div className="grid gap-3 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        {/* Narrow: title, stage, steps. Wide: the stage stands beside the other two. */}
+        <div className="contents @3xl:flex @3xl:flex-col @3xl:py-9 @3xl:pr-4 @3xl:pl-7">
+          <h2 className="m-0 max-w-[16ch] px-5 pt-7 pb-4 text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance @3xl:p-0 @3xl:text-4xl">{title}</h2>
+          <ol className="order-1 m-0 list-none px-5 py-3 @3xl:mt-auto @3xl:px-0 @3xl:pt-10 @3xl:pb-0">
+            {steps.map((s, i) => {
+              const on = at === i;
+              return (
+                <li key={s.title}>
+                  <button
+                    type="button"
+                    aria-current={on ? "step" : undefined}
+                    onClick={() => {
+                      setMine(true);
+                      setAt(i);
+                    }}
+                    className="group/step flex w-full cursor-pointer gap-4 border-0 bg-transparent py-2.5 text-left text-fg outline-none focus-visible:rounded-2xl focus-visible:shadow-[var(--focus-ring)]"
+                  >
+                    {/* It fills while the step plays, so you know when the next one comes. */}
+                    <span aria-hidden="true" className="relative w-1 shrink-0 overflow-hidden rounded-full bg-accent transition-[scale] duration-300 ease-[cubic-bezier(.3,1.6,.5,1)] group-hover/step:scale-x-160 motion-reduce:transition-none">
+                      <motion.span
+                        key={`${i}-${on}`}
+                        initial={{ scaleY: on && plays && !last ? 0 : at > i ? 1 : 0 }}
+                        animate={{ scaleY: at >= i ? 1 : 0 }}
+                        transition={on && plays && !last ? { duration: seconds, ease: "linear" } : { duration: 0.3 }}
+                        className="absolute inset-0 origin-top rounded-full bg-key"
+                      />
+                    </span>
+                    <span className="min-w-0 py-0.5">
+                      <span className={cn("block text-base font-semibold tracking-[-0.01em] transition-colors duration-300", !on && "text-muted-foreground group-hover/step:text-fg")}>
+                        <span className="sr-only">Step {i + 1}: </span>
+                        {s.title}
+                      </span>
+                      <span className={cn("mt-1 block text-sm leading-relaxed text-pretty transition-colors duration-300", on ? "text-body" : "text-muted-foreground")}>{s.text}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className="relative h-88 overflow-hidden rounded-[22px] bg-accent @3xl:h-104">
+          <MotionConfig reducedMotion="user" transition={{ type: "spring", duration: 0.65, bounce: 0.12 }}>
+            <LayoutGroup id={id}>
+              <AnimatePresence initial={false}>
+                <motion.div key={at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }} className="absolute inset-0 grid place-items-center">
+                  {steps[at]!.show}
+                </motion.div>
+              </AnimatePresence>
+            </LayoutGroup>
+          </MotionConfig>
+        </div>
+      </div>
     </section>
   );
 }

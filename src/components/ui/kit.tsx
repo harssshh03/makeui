@@ -68,8 +68,8 @@ export function PanelHead({
 }
 
 const BTN = {
-  solid: "bg-fg text-bg hover:bg-fg/85",
-  soft: "bg-accent text-fg hover:bg-line-strong",
+  solid: "tactile bg-key text-key-fg hover:brightness-108",
+  soft: "tactile-soft bg-accent text-fg hover:bg-line-strong",
   quiet: "bg-transparent text-body hover:bg-accent hover:text-fg",
 } as const;
 

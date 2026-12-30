@@ -135,7 +135,7 @@ export function BookingPill({ places, days, value, onValueChange, onSearch, defa
                         className={cn(
                           "h-10 cursor-pointer border-0 bg-transparent p-0 text-[13px] text-fg tabular-nums outline-none transition-colors duration-150 focus-visible:bg-brand/14",
                           i > a && i < b ? "bg-brand/14" : "rounded-full hover:bg-accent",
-                          edge && "bg-brand font-semibold text-white hover:bg-brand",
+                          edge && "bg-[oklch(from_var(--brand)_0.54_c_h)] font-semibold text-white hover:bg-[oklch(from_var(--brand)_0.54_c_h)]",
                           a !== b && i === a && "rounded-r-none",
                           a !== b && i === b && "rounded-l-none",
                         )}

@@ -14,11 +14,13 @@ export interface FooterProps {
   /** Called with the address. Throw to show that it failed. */
   onJoin: (email: string) => Promise<void>;
   small: React.ReactNode;
+  /** The line above the address field. */
+  invite?: string;
   className?: string;
 }
 
 /** The last thing on the page is the name, big enough to remember. */
-export function Footer({ logo, name, columns, onJoin, small, className }: FooterProps) {
+export function Footer({ logo, name, columns, onJoin, small, invite = "One letter a month, and nothing else.", className }: FooterProps) {
   const [email, setEmail] = React.useState("");
   const [state, setState] = React.useState<"idle" | "busy" | "done" | "bad">("idle");
   const send = async (e: React.FormEvent) => {
@@ -39,7 +41,7 @@ export function Footer({ logo, name, columns, onJoin, small, className }: Footer
           {logo}
           <form noValidate onSubmit={send} className="mt-6 max-w-88">
             <label htmlFor="footer-email" className="text-body">
-              One letter a month, written outside.
+              {invite}
             </label>
             <div className="mt-3 flex rounded-2xl bg-accent p-1 transition-colors focus-within:bg-brand/10">
               <input

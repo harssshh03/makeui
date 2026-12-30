@@ -15,7 +15,7 @@ export default function Demo() {
   const [packed, setPacked] = React.useState([false, false, true]);
   const away = plan > 0 && note > 0;
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-9">
+    <div className="flex w-full max-w-xl flex-col items-center gap-7">
       <div className="flex flex-wrap items-start justify-center gap-7">
         <PaperFold
           peek
@@ -52,6 +52,7 @@ export default function Demo() {
           </p>
         </PaperFold>
       </div>
+      <p className="m-0 max-w-72 text-center text-sm text-balance text-body">{away ? "Press a folded sheet to open it. Drag it to move it." : "Take a corner and pull it over. Let go past the middle and it stays folded."}</p>
       <Button
         variant="muted"
         className="h-10 rounded-full px-4.5"

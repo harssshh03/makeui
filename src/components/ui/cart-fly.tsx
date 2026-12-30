@@ -53,7 +53,7 @@ export function CartFly({ items, onAdd, className }: CartFlyProps) {
         <motion.span ref={bag} key={count} initial={count && !reduced ? { scale: 1.22, rotate: -7 } : false} animate={{ scale: 1, rotate: 0 }} transition={pop} role="status" className="relative grid size-10 place-items-center rounded-2xl bg-accent">
           <BagSimpleIcon weight={count ? "fill" : "regular"} aria-hidden="true" className="size-5" />
           <span className="sr-only">{count} in the bag</span>
-          {count ? <span aria-hidden="true" className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white tabular-nums">{count}</span> : null}
+          {count ? <span aria-hidden="true" className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-[oklch(from_var(--brand)_0.54_c_h)] px-1 text-[11px] font-semibold text-white tabular-nums">{count}</span> : null}
         </motion.span>
       </header>
       <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-2 p-0">

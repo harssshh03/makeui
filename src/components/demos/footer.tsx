@@ -1,24 +1,23 @@
 "use client";
 
-import { LeafIcon } from "@phosphor-icons/react";
-
+import { Makeui } from "@/components/ui/brand-marks";
 import { Footer } from "@/components/ui/footer";
 
 export default function Demo() {
   return (
     <Footer
-      name="Fieldnote"
+      name="makeui"
       logo={
-        <span className="flex items-center gap-2 text-base font-semibold tracking-[-0.02em]">
-          <LeafIcon weight="fill" className="size-5 text-success" />
-          Fieldnote
+        <span className="flex items-center gap-2 text-base font-semibold tracking-[-0.03em]">
+          <Makeui className="size-7" />
+          makeui
         </span>
       }
       onJoin={() => new Promise((done) => setTimeout(done, 900))}
-      small="Made in Bergen. We keep your notes, not your data."
+      small="MIT licensed. Copy it, change it, ship it."
       columns={[
-        { title: "The app", links: [{ label: "What it does", href: "#what" }, { label: "Price", href: "#price" }, { label: "Changes", href: "#changes" }] },
-        { title: "Us", links: [{ label: "Stories", href: "#stories" }, { label: "Jobs", href: "#jobs" }, { label: "Say hello", href: "#hello" }] },
+        { title: "Library", links: [{ label: "Components", href: "#components" }, { label: "Blocks", href: "#blocks" }, { label: "Screens", href: "#screens" }, { label: "AI", href: "#ai" }] },
+        { title: "More", links: [{ label: "Saved", href: "#saved" }, { label: "GitHub", href: "#github" }, { label: "License", href: "#license" }, { label: "llms.txt", href: "#llms" }] },
       ]}
     />
   );

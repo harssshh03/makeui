@@ -32,7 +32,7 @@ function Shelves({ kind }: { kind: LibraryKind }) {
 /** One shelf of the library: components, blocks, screens or AI. */
 export function ShelfPage({ kind, children }: { kind: LibraryKind; children: React.ReactNode }) {
   return (
-    <main>
+    <main id="content">
       <JsonLd data={shelfData(kind)} />
       <Shelves kind={kind} />
       <h1 className="display text-4xl text-fg">{LIBRARY.find((s) => s.kind === kind)!.label}</h1>

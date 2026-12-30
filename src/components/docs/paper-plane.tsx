@@ -81,21 +81,33 @@ function back(rest: number, x: number, y: number) {
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** One sheet, folded once: two wings and the shade between them. Points right, and opens up when it first appears. */
+/** The tones of the folds, from the wing in the light to the one in the shade. */
+const FOLDS = [
+  { points: "62,24 2,3 9,14", tone: "#b4b7ff" },
+  { points: "62,24 9,14 14,21.5", tone: "#8f93fb" },
+  { points: "62,24 9,34 14,26.5", tone: "#7276f0" },
+  { points: "62,24 2,45 9,34", tone: "#5c60e4" },
+  { points: "62,24 14,21.5 18,24 14,26.5", tone: "#363a9e" },
+];
+
+/** A dart, seen from above: two wings with a crease in each, and the dark fold between them. Points right, and opens up when it first appears. */
 function PlaneSvg({ className }: { className?: string }) {
   const reduced = useReducedMotion();
-  const open = (delay: number, originY: number) => ({
-    initial: reduced ? false : { scaleY: 0 },
-    animate: { scaleY: 1 },
-    transition: { type: "spring", duration: 0.7, bounce: 0.35, delay: 0.45 + delay },
-    style: { originX: 1, originY },
-  } as const);
   return (
-    <svg viewBox="0 0 64 48" aria-hidden="true" strokeWidth="3" strokeLinejoin="round" className={cn("overflow-visible", className)}>
-      <motion.path {...open(0.24, 0)} d="M61 24 9 44 19 27Z" className="fill-[#6c70f1] stroke-[#6c70f1]" />
-      <motion.path {...open(0, 0.5)} d="M61 24 18.5 20.5 19.5 30.5Z" className="fill-[#4a4ecb] stroke-[#4a4ecb]" />
-      <motion.path {...open(0.12, 1)} d="M61 24 4 5 18 22Z" className="fill-[#9599ff] stroke-[#9599ff]" />
-    </svg>
+    <motion.svg
+      viewBox="0 0 64 48"
+      aria-hidden="true"
+      initial={reduced ? false : { scaleY: 0.12 }}
+      animate={{ scaleY: 1 }}
+      transition={{ type: "spring", duration: 0.7, bounce: 0.35, delay: 0.5 }}
+      strokeWidth="1"
+      strokeLinejoin="round"
+      className={cn("overflow-visible", className)}
+    >
+      {FOLDS.map(({ points, tone }) => (
+        <polygon key={tone} points={points} fill={tone} stroke={tone} />
+      ))}
+    </motion.svg>
   );
 }
 
@@ -153,7 +165,8 @@ export function PaperPlane({ spot, nose, className = "w-7" }: PaperPlaneProps) {
         type="button"
         aria-label="Send the paper plane"
         onClick={fly}
-        className="group/plane pointer-events-auto absolute grid min-h-9 min-w-9 -translate-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 outline-none transition-[scale] duration-200 active:scale-90 motion-reduce:transform-none"
+        // The shadow hangs on the button, so it stays below the plane whichever way it turns.
+        className="group/plane pointer-events-auto absolute grid drop-shadow-[0_3px_2.5px_rgb(40_40_110/.28)] min-h-9 min-w-9 -translate-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 outline-none transition-[scale] duration-200 active:scale-90 motion-reduce:transform-none"
       >
         <motion.span animate={flight} className="grid place-items-center">
           <span ref={nose} className="grid place-items-center">
@@ -164,7 +177,7 @@ export function PaperPlane({ spot, nose, className = "w-7" }: PaperPlaneProps) {
                 className="grid"
               >
                 {/* It tips a wing when you point at it. */}
-                <PlaneSvg className={cn("transition-transform duration-300 ease-[cubic-bezier(.34,1.6,.64,1)] group-hover/plane:-rotate-10 group-hover/plane:scale-x-110 group-hover/plane:scale-y-90 motion-reduce:transition-none", className)} />
+                <PlaneSvg className={cn("transition-[rotate,scale] duration-300 ease-[cubic-bezier(.34,1.6,.64,1)] group-hover/plane:-rotate-10 group-hover/plane:scale-x-110 group-hover/plane:scale-y-85 motion-reduce:transition-none", className)} />
               </motion.span>
             </motion.span>
           </span>

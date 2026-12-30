@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { Frame } from "@/components/site/frame";
 import { LostPage } from "@/components/site/lost-page";
-import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
+import { SiteFooter } from "@/components/site/footer";
+import { SiteHeader } from "@/components/site/site-chrome";
 
 export const metadata: Metadata = {
   title: "Page not found",

@@ -81,7 +81,7 @@ export function ElasticSlider({ value, onValueChange, label, min = 0, max = 100,
             held && "h-4",
           )}
         >
-          <div className="h-full bg-fg" style={{ width: `${share * 100}%` }} />
+          <div className="h-full bg-brand" style={{ width: `${share * 100}%` }} />
         </motion.div>
       </div>
       <motion.span style={{ x: right }}>{icons?.[1]}</motion.span>

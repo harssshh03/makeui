@@ -30,7 +30,7 @@ export function QuantityMorph({ value, onValueChange, max = 9, label = "Add to b
     // Keep the keyboard where the hands are when the shape changes.
     if (!value || !next) requestAnimationFrame(() => (next ? plus : add).current?.focus({ preventScroll: true }));
   };
-  const step = "grid size-10 cursor-pointer place-items-center rounded-[14px] border-0 bg-white/14 p-0 text-inherit outline-none transition-[background-color,scale,opacity] duration-150 hover:bg-white/24 focus-visible:bg-white/30 active:scale-[0.92] disabled:pointer-events-none disabled:opacity-35 dark:bg-black/8 dark:hover:bg-black/14 dark:focus-visible:bg-black/20";
+  const step = "grid size-10 cursor-pointer place-items-center rounded-[14px] border-0 bg-black/6 p-0 text-inherit outline-none transition-[background-color,scale,opacity] duration-150 hover:bg-black/10 focus-visible:bg-black/16 active:scale-[0.92] disabled:pointer-events-none disabled:opacity-35";
   return (
     <motion.div
       data-slot="quantity-morph"
@@ -39,7 +39,7 @@ export function QuantityMorph({ value, onValueChange, max = 9, label = "Add to b
       initial={false}
       animate={{ width: value ? 148 : 168 }}
       transition={reduced ? still : { type: "spring", duration: 0.45, bounce: 0.25 }}
-      className={cn("relative h-12 overflow-hidden rounded-[18px] bg-fg text-[15px] font-medium text-bg", className)}
+      className={cn("relative h-12 overflow-hidden rounded-[18px] tactile bg-key text-key-fg text-[15px] font-medium", className)}
     >
       <AnimatePresence initial={false}>
         {value ? (

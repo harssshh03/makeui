@@ -46,11 +46,18 @@
   /* No ring and no glow. The thing in focus gets a quiet fill, a little of its own text colour. */
   --focus-ring: inset 0 0 0 100vmax color-mix(in srgb, currentColor 13%, transparent);
 
+  /* key: the main button, and whatever is picked. The colour of the theme, a little deeper so white reads on it. */
+  --key: #5c60e4;
+  --key-fg: #ffffff;
+  /* The texture lies over any colour: light from above, a little shade at the foot. */
+  --texture: linear-gradient(to bottom, rgb(255 255 255 / 0.15), rgb(24 24 32 / 0.13));
+  --texture-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(24 24 32 / 0.02));
+
   /* primary and muted: buttons. surface: resting cards. raised: anything that floats. */
-  --shadow-tactile-primary: 0 1px 2px 0 rgb(24 24 32 / 0.16);
-  --shadow-tactile-primary-active: 0 0 0 0 rgb(24 24 32 / 0);
-  --shadow-tactile-muted: 0 0 0 0 rgb(24 24 32 / 0);
-  --shadow-tactile-muted-active: 0 0 0 0 rgb(24 24 32 / 0);
+  --shadow-tactile-primary: inset 0 1px 0 0 rgb(255 255 255 / 0.38), inset 0 -2px 0 0 rgb(24 24 32 / 0.2), 0 0 0 1px rgb(24 24 32 / 0.2), 0 1px 2px 0 rgb(24 24 32 / 0.26), 0 4px 8px -4px rgb(24 24 32 / 0.24);
+  --shadow-tactile-primary-active: inset 0 1px 0 0 rgb(24 24 32 / 0.12), inset 0 2px 4px 0 rgb(24 24 32 / 0.2), 0 0 0 1px rgb(24 24 32 / 0.22);
+  --shadow-tactile-muted: inset 0 1px 0 0 rgb(255 255 255 / 0.75), inset 0 -1.5px 0 0 rgb(24 24 32 / 0.045), 0 0 0 1px rgb(24 24 32 / 0.055);
+  --shadow-tactile-muted-active: inset 0 1px 3px 0 rgb(24 24 32 / 0.08), 0 0 0 1px rgb(24 24 32 / 0.07);
   --shadow-tactile-surface: 0 1px 2px 0 rgb(24 24 32 / 0.05), 0 8px 20px -10px rgb(24 24 32 / 0.12);
   --shadow-tactile-raised: 0 2px 6px -1px rgb(24 24 32 / 0.06), 0 20px 48px -14px rgb(24 24 32 / 0.22);
 }
@@ -86,8 +93,12 @@
   --chart-2: #e76624;
   --chart-3: #00a888;
 
-
-  --shadow-tactile-primary: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --texture: linear-gradient(to bottom, rgb(255 255 255 / 0.13), rgb(0 0 0 / 0.14));
+  --texture-soft: linear-gradient(to bottom, rgb(255 255 255 / 0.045), rgb(0 0 0 / 0.1));
+  --shadow-tactile-primary: inset 0 1px 0 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 4px 10px -3px rgb(0 0 0 / 0.5);
+  --shadow-tactile-primary-active: inset 0 2px 4px 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.4);
+  --shadow-tactile-muted: inset 0 1px 0 0 rgb(255 255 255 / 0.09), inset 0 -1.5px 0 0 rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.22);
+  --shadow-tactile-muted-active: inset 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.25);
   --shadow-tactile-surface: 0 1px 2px 0 rgb(0 0 0 / 0.24);
   --shadow-tactile-raised: 0 2px 6px -1px rgb(0 0 0 / 0.35), 0 24px 56px -14px rgb(0 0 0 / 0.65);
 }
@@ -98,6 +109,8 @@
   --color-brand: var(--brand);
   --color-brand-text: var(--brand-text);
   --color-bg: var(--bg);
+  --color-key: var(--key);
+  --color-key-fg: var(--key-fg);
   --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-body: var(--body);
@@ -224,6 +237,33 @@
   input:focus-visible,
   textarea:focus-visible {
     box-shadow: none;
+  }
+}
+
+/* What buttons are made of. The colour is the button's own, these lay the light and the shade over it.
+   build-library.mjs copies this block into the theme people install. */
+@layer components {
+  .tactile {
+    background-image: var(--texture);
+    box-shadow: var(--shadow-tactile-primary);
+  }
+
+  .tactile-soft {
+    background-image: var(--texture-soft);
+    box-shadow: var(--shadow-tactile-muted);
+  }
+
+  .tactile:active,
+  .tactile-soft:active {
+    translate: 0 1px;
+  }
+
+  .tactile:active {
+    box-shadow: var(--shadow-tactile-primary-active);
+  }
+
+  .tactile-soft:active {
+    box-shadow: var(--shadow-tactile-muted-active);
   }
 }
 
@@ -360,7 +400,7 @@
     @supports (animation-timeline: view()) {
       animation: makeui-arrive linear both;
       animation-timeline: view();
-      animation-range: entry 0px entry 220px;
+      animation-range: entry 0px entry 110px;
     }
   }
 }
@@ -368,7 +408,7 @@
 @keyframes makeui-arrive {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(20px);
   }
 }
 

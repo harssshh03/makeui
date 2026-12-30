@@ -121,7 +121,7 @@ export function MonthCalendar({ events, onChange, calendars, today, className }:
                         }}
                         className={cn("relative flex min-h-0 min-w-0 cursor-pointer flex-col items-stretch gap-0.5 overflow-hidden rounded-2xl border-0 bg-transparent p-1 text-left text-fg outline-none transition-colors focus-visible:bg-brand/14", day === on ? "bg-brand/12" : "hover:bg-accent", !here && "opacity-35")}
                       >
-                        <span className={cn("grid size-6 shrink-0 place-items-center self-center rounded-full text-xs tabular-nums @3xl:self-start", day === today ? "bg-fg font-semibold text-bg" : "text-body")}>{Number(day.slice(8))}</span>
+                        <span className={cn("grid size-6 shrink-0 place-items-center self-center rounded-full text-xs tabular-nums @3xl:self-start", day === today ? "bg-destructive font-semibold text-bg" : "text-body")}>{Number(day.slice(8))}</span>
                         {mine.slice(0, 2).map((e, i) => (
                           <span key={e.id} style={{ "--c": TONES[e.tone ?? 0] } as React.CSSProperties} className={cn("hidden shrink-0 truncate rounded-full border border-solid border-[color-mix(in_oklab,var(--c)_52%,var(--bg))] bg-[color-mix(in_oklab,var(--c)_24%,var(--bg))] px-2 text-xs leading-[1.15rem] shadow-[inset_0_1px_0_rgb(255_255_255/.6)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/.1)]", i ? "@3xl:block" : "@lg:block")}>
                             {e.title}

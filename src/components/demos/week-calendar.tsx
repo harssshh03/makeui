@@ -18,7 +18,7 @@ export default function Demo() {
     { id: "8", title: "Leo asks for help", day: 3, from: 13, to: 14, tone: 0 },
     { id: "9", title: "Look back", day: 4, from: 14, to: 15, tone: 0 },
     { id: "10", title: "Swim", day: 4, from: 16.5, to: 18, tone: 2, mark: <SwimmingPoolIcon weight="fill" className="text-chart-3" /> },
-    { id: "11", title: "Boat", day: 5, from: 9, to: 13, tone: 1, mark: <SailboatIcon weight="fill" className="text-chart-2" /> },
+    { id: "11", title: "Boat", day: 5, days: 2, from: 9, to: 13, tone: 1, mark: <SailboatIcon weight="fill" className="text-chart-2" /> },
   ]);
   return <WeekCalendar events={events} onChange={setEvents} monday={new Date(Date.UTC(2026, 8, 14))} now={{ day: 2, hour: 11.8 }} />;
 }

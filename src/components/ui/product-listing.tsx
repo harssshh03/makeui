@@ -85,7 +85,7 @@ export function ProductListing({ title, products, onAdd, className }: ProductLis
             <span className="sr-only">{bag.length} in your bag</span>
             <AnimatePresence>
               {bag.length ? (
-                <motion.span key={bag.length} aria-hidden="true" initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", duration: 0.4, bounce: 0.5 }} className="absolute top-0 right-0 grid size-4.5 place-items-center rounded-full bg-brand text-[11px] font-semibold text-white tabular-nums">
+                <motion.span key={bag.length} aria-hidden="true" initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", duration: 0.4, bounce: 0.5 }} className="absolute top-0 right-0 grid size-4.5 place-items-center rounded-full bg-[oklch(from_var(--brand)_0.54_c_h)] text-[11px] font-semibold text-white tabular-nums">
                   {bag.length}
                 </motion.span>
               ) : null}
@@ -107,7 +107,7 @@ export function ProductListing({ title, products, onAdd, className }: ProductLis
                 step={5}
                 value={most}
                 onChange={(e) => setMost(Number(e.target.value))}
-                className="mt-3 block h-1.5 w-full cursor-pointer appearance-none rounded-full bg-accent outline-none [&::-moz-range-thumb]:size-4.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-fg [&::-webkit-slider-thumb]:size-4.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-fg focus-visible:[&::-webkit-slider-thumb]:bg-brand"
+                className="mt-3 block h-1.5 w-full cursor-pointer appearance-none rounded-full bg-accent outline-none [&::-moz-range-thumb]:size-4.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[var(--shadow-tactile-primary)] [&::-webkit-slider-thumb]:size-4.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[var(--shadow-tactile-primary)] focus-visible:[&::-webkit-slider-thumb]:bg-brand"
               />
             </label>
             {active ? (

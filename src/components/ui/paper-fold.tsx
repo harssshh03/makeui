@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { animate, useReducedMotion } from "motion/react";
+import { animate, useInView, useReducedMotion } from "motion/react";
+import { HandGrabbingIcon } from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ export interface PaperFoldProps {
   onFoldsChange?: (folds: number) => void;
   /** How often it can be folded. */
   max?: number;
-  /** Lifts a corner by itself, to show that it can be folded. */
+  /** Shows how it works: a hand takes the corner and pulls it over, twice. It is gone for good once you fold it yourself. */
   peek?: boolean;
   /** Once folded, the sheet can be moved around. It goes home when it opens. */
   loose?: boolean;
@@ -176,6 +177,11 @@ export function PaperFold({
   /** The handle whose corner looks up, and whether somebody is pulling right now. */
   const [near, setNear] = React.useState<number | null>(null);
   const grabbed = React.useRef(false);
+  /** The hand that shows the move, how often it did, and whether somebody knows by now. */
+  const hand = React.useRef<HTMLSpanElement>(null);
+  const shown = React.useRef(0);
+  const [knows, setKnows] = React.useState(false);
+  const seen = useInView(root, { amount: 0.7 });
   const goal = Math.min(max, asked ?? own);
   const [w, h] = size;
   const rect = left(w, h, done);
@@ -184,6 +190,7 @@ export function PaperFold({
   /** Someone folded or opened it by hand. */
   const report = (at: number) => {
     if (asked === undefined) setOwn(at);
+    setKnows(true);
     if (at !== goal) onFoldsChange?.(at);
   };
 
@@ -264,6 +271,14 @@ export function PaperFold({
     }
   };
 
+  /** Puts the hand on the point that is held, or takes it away. */
+  const point = (at: Point | null) => {
+    const el = hand.current;
+    if (!el) return;
+    if (at) el.style.translate = `${at[0].toFixed(1)}px ${at[1].toFixed(1)}px`;
+    el.dataset.on = String(Boolean(at));
+  };
+
   /** Moves the held point to a place, then calls `then`. */
   const travel = (to: Point, round: number, how: { time?: number; arc?: number }, then: () => void) => {
     const from = held.current!;
@@ -283,6 +298,7 @@ export function PaperFold({
         const bow = lerp(from.bend, round, Math.max(0, (k - 0.55) / 0.45));
         held.current = { hold: from.hold, now, bend: bow };
         draw(done.length, done, from.hold, now, bow);
+        if (hand.current?.dataset.on === "true") point(now);
       },
       onComplete: finish,
     });
@@ -390,6 +406,7 @@ export function PaperFold({
     if (reduced || air || held.current || done.length >= max) return;
     const { x, y } = HANDLES[i]!;
     const hold = corner(HANDLES[i]!);
+    setKnows(true);
     setNear(i);
     const deep = x && y ? 30 : 16;
     lift(x && (!y || longer(rect) === "x") ? { axis: "x", from: x as 1 | -1 } : { axis: "y", from: y as 1 | -1 }, () => {
@@ -403,18 +420,41 @@ export function PaperFold({
     if (held.current && air) drop();
   };
 
-  const rested = React.useRef(false);
+  // The hand takes the corner most of the way over and brings it back. After the second time it only holds the corner up.
+  const showing = peek && !knows && !reduced && !done.length && !goal;
   React.useEffect(() => {
-    if (!peek || !w || done.length || air || goal) return;
-    const timer = setTimeout(() => look(0), rested.current ? 2600 : 700);
-    rested.current = true;
+    if (!showing || !seen || !w || air || held.current) return;
+    const timer = setTimeout(() => {
+      const hold = corner(HANDLES[0]);
+      const axis = longer(rect);
+      const far: Point = axis === "x" ? [hold[0] - (rect.x1 - rect.x0) * 0.8, hold[1] - h * 0.12] : [hold[0] - w * 0.12, hold[1] - (rect.y1 - rect.y0) * 0.8];
+      point(hold);
+      setNear(0);
+      lift({ axis, from: 1 }, () => {
+        held.current = { hold, now: hold, bend: BEND };
+        if (shown.current++ > 1) return travel([hold[0] - 34, hold[1] - 30], BEND, { time: 0.5 }, () => undefined);
+        travel(far, BEND, { time: 1.3, arc: axis === "x" ? -0.12 : 0.12 }, () => {
+          run.current = animate(0, 1, {
+            duration: 0.35,
+            onComplete: () => {
+              drop({ time: 0.8, arc: axis === "x" ? 0.08 : -0.08 });
+              setTimeout(() => shown.current < 3 && point(null), 760);
+            },
+          });
+        });
+      });
+    }, shown.current ? 1300 : 900);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [peek, w, done, goal, air]);
+  }, [showing, seen, w, air]);
+  React.useEffect(() => {
+    if (!showing) point(null);
+  }, [showing]);
 
   const take = (i: number) => (e: React.PointerEvent<HTMLSpanElement>) => {
     if (e.button || done.length >= max || (air && near === null)) return;
     e.preventDefault();
+    setKnows(true);
     const grip = e.currentTarget;
     grip.setPointerCapture(e.pointerId);
     run.current?.stop();
@@ -583,6 +623,11 @@ export function PaperFold({
             );
           })
         : null}
+      {peek ? (
+        <span ref={hand} data-on="false" aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-20 text-[#1b1b1f] opacity-0 transition-opacity duration-200 data-[on=true]:opacity-100">
+          <HandGrabbingIcon weight="fill" className="size-8 -translate-x-1/2 -translate-y-1/4 -rotate-12 overflow-visible drop-shadow-[0_2px_3px_rgb(20_20_50/.35)] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:26] stroke-white" />
+        </span>
+      ) : null}
       <button
         type="button"
         onClick={() => {

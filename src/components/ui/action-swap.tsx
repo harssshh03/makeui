@@ -40,7 +40,7 @@ export function ActionSwap({ actions, value, onPress, className }: ActionSwapPro
       style={{ borderRadius: 22 }}
       className={cn(
         "relative inline-flex h-11 cursor-pointer items-center overflow-hidden border-0 px-5 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-250 focus-visible:shadow-[var(--focus-ring)]",
-        now.tone === "quiet" ? "bg-accent text-fg hover:bg-line-strong" : "bg-fg text-bg hover:bg-fg/85",
+        now.tone === "quiet" ? "tactile-soft bg-accent text-fg hover:bg-line-strong" : "tactile bg-key text-key-fg hover:brightness-108",
         className,
       )}
     >

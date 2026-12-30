@@ -74,7 +74,7 @@ export function SiteSearch({ className }: { className?: string }) {
         ],
       },
       {
-        heading: "Actions",
+        heading: "This site",
         items: [
           {
             id: "act-theme",

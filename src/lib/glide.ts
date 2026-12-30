@@ -47,6 +47,8 @@ export function glide(
   let speed = 0;
   let up = false;
   let turn = 90;
+  /** How far it leans over, in a bend. */
+  let bank = 0;
   let frame = 0;
   let before = 0;
 
@@ -60,7 +62,7 @@ export function glide(
     const [x, y] = point(at);
     if (spot) spot.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
     if (nose) {
-      nose.style.transform = `rotate(${turn.toFixed(2)}deg)`;
+      nose.style.transform = `perspective(80px) rotate(${turn.toFixed(2)}deg) rotateX(${bank.toFixed(1)}deg)`;
       nose.dataset.turn = turn.toFixed(1);
     }
     onMove?.(Math.max(0, at), x, y);
@@ -80,10 +82,12 @@ export function glide(
     // Turn the short way, a little behind the path, so bends feel banked.
     const off = ((((heading() - turn + 180) % 360) + 360) % 360) - 180;
     turn += off * (1 - Math.exp(-9 * dt));
-    const moving = Math.abs(goal - at) > 0.02 || Math.abs(speed) > 0.2 || Math.abs(off) > 0.3;
+    bank += (Math.max(-52, Math.min(52, off * 1.7)) - bank) * (1 - Math.exp(-8 * dt));
+    const moving = Math.abs(goal - at) > 0.02 || Math.abs(speed) > 0.2 || Math.abs(off) > 0.3 || Math.abs(bank) > 0.6;
     if (!moving) {
       at = goal;
       speed = 0;
+      bank = 0;
     }
     draw();
     frame = moving ? requestAnimationFrame(step) : 0;
