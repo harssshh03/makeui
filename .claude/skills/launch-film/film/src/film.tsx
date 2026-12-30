@@ -54,7 +54,7 @@ function Whole({ u, dark, children, zoom = 2.1, turn = "rotateX(16deg) rotateY(-
 
 const ROWS: Tile[][] = [
   [{ slug: "wallet-stack", ground: "sky" }, { slug: "activity-rings", room: 380 }, { slug: "voice-orb", ground: "night", room: 300 }, { slug: "calendar", ground: "peach", room: 300 }, { slug: "metric-card", room: 400 }, { slug: "ticket-tear", ground: "mint", room: 440 }],
-  [{ slug: "gauge", room: 330 }, { slug: "control-center", ground: "lilac", room: 340 }, { slug: "tool-call", ground: "night", room: 380 }, { slug: "orbit-logos", ground: "sky", room: 330 }, { slug: "race-bar-chart" }, { slug: "now-playing", ground: "mint" }],
+  [{ slug: "world-toggle", ground: "peach", room: 500 }, { slug: "control-center", ground: "lilac", room: 340 }, { slug: "tool-call", ground: "night", room: 380 }, { slug: "orbit-logos", ground: "sky", room: 330 }, { slug: "race-bar-chart" }, { slug: "now-playing", ground: "mint" }],
 ];
 const Card = ({ tile }: { tile: Tile }) => (
   <div className="h-90 w-120 shrink-0">
@@ -307,6 +307,8 @@ export default function Film() {
   const [{ t, picture }, set] = React.useState<{ t: number; picture: ImageBitmap | null }>({ t: 0, picture: null });
   React.useEffect(() => {
     let next: ImageBitmap | null = null;
+    // The film starts by day, whatever this computer likes.
+    document.documentElement.classList.remove("dark");
     void document.fonts.ready.then(async () => {
       await Promise.all(ROWS.flat().map((tile) => import(`@/components/demos/${tile.slug}`)));
       window.film = {

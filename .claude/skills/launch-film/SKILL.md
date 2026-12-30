@@ -79,7 +79,7 @@ If something fails with "Failed to fetch", look at the free space of the drive f
 | `src/cast.js` | Turns a flat drawing (a letter, the mouse pointer) into a plastic piece with soft edges and real holes. No part of a drawing may be thinner than twice its `side` |
 | `src/lens.js` | The camera: light, depth of field, motion blur |
 | `SCENES` in `src/film.tsx` | One line for each scene of the page: the ground, the two words, and what is behind the logo |
-| `ROWS` in `src/film.tsx` | The pieces around the number |
+| `ROWS` in `src/film.tsx` | The pieces around the number, and in the flight at 11.5 s. A new piece that people should see goes in here, with `room` for how wide it is |
 | `COUNT` in `src/film.tsx` | The number of pieces. Take it from `content/pieces.json` |
 | `events` at the end of `src/film.tsx` | Every moment that makes a sound |
 | `src/score.js` | The notes, the sound of each material, and what the band plays |
