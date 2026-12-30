@@ -65,7 +65,7 @@ If something fails with "Failed to fetch", look at the free space of the drive f
 6. Copy the three results to `public/launch-video/` under the names above, and `strike`.
 7. Bring this file up to date.
 
-**The pictures for shared links** are made of the same material: `src/share.js` has one 3D scene each for the front page, components, blocks, screens and AI. Run `share`, look at them, and copy them from `out/share/` to `src/assets/share/`. The site prints the titles on them, in `src/lib/og.tsx`.
+**The pictures for shared links** are made of the same material: `src/share.js` has one 3D scene each for the front page, components, blocks, screens and AI. Run `share`, look at them, and copy them from `out/share/` to `src/assets/share/`. The site prints the titles on them, in `src/lib/og.tsx`. Then put the new date in every `opengraph-image.tsx` that shows a changed picture: that gives the picture a new address, and without one X goes on showing the old picture.
 
 ## Where things are
 

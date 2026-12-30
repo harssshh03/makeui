@@ -1,6 +1,7 @@
 import { COMPONENTS_CATALOG, getComponentMeta } from "@/lib/components-catalog";
 import { ogImage, ogSize } from "@/lib/og";
 
+// Picture of 2026-12-30. Put a new date here when it changes: that gives it a new address (see src/lib/og.tsx).
 export const alt = "A piece of the MakeUI library";
 export const size = ogSize;
 export const contentType = "image/png";

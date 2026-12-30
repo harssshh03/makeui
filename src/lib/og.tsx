@@ -9,6 +9,8 @@ import { LIBRARY, type LibraryKind } from "@/lib/components-catalog";
  * The front page is a mouse pointer that comes out of a mouse hole. Every other page shows its own name beside the thing of its shelf:
  * one brick for a component, a few that hold together for a block, a screen built stud by stud, a magnet for AI.
  * To change one: `node film.mjs share` in .claude/skills/launch-film/film.
+ * Then put the new date in every opengraph-image.tsx that shows it. Next makes the address of a picture from the text of that file,
+ * and X, Slack and the others go on showing the old picture for as long as the address is the same.
  */
 
 export const ogSize = { width: 1200, height: 630 };
