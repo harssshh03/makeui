@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { DatabuddyProvider } from "@databuddy/sdk/react";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionConfig } from "motion/react";
 
@@ -70,8 +71,18 @@ export default function RootLayout({
             <ToastProvider>{children}</ToastProvider>
           </SoundProvider>
         </MotionConfig>
-        {/* The script only exists on Vercel. Anywhere else it would be a 404. */}
-        {process.env.VERCEL ? <Analytics /> : null}
+        {/* Only on the real site: Vercel's script is a 404 anywhere else, and a visit on your own computer is not a visit. */}
+        {process.env.VERCEL ? (
+          <>
+            <Analytics />
+            {/* next.config.ts allows its two addresses. A replay hides the text of the page and what people type. */}
+            <DatabuddyProvider
+              clientId="064bb819-e3b3-4041-bf3e-c490895a5e29"
+              autocapture={{ webVitals: true, errors: true, outgoingLinks: true }}
+              replay
+            />
+          </>
+        ) : null}
       </body>
     </html>
   );

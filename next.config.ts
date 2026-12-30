@@ -5,14 +5,15 @@ const useHttps =
   process.env.FORCE_HTTPS === "true" ||
   (process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false);
 
+// databuddy.cc is for the visitor statistics in src/app/layout.tsx.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://cdn.databuddy.cc${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "media-src 'self' blob:",
-  "connect-src 'self'",
+  "connect-src 'self' https://basket.databuddy.cc",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
