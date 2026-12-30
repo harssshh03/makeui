@@ -22,3 +22,8 @@ next-env.d.ts
 
 # the film in full size: the smaller one is in git
 /public/launch-video/*-1440p.mp4
+
+# skills from other people (npx skills add): only our own is in git
+/.claude/skills/*
+!/.claude/skills/launch-film/
+/skills-lock.json
