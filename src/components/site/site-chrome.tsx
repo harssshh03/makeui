@@ -9,10 +9,8 @@ import { SoundToggle } from "@/components/site/sound-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SiteSearch } from "@/components/site/site-search";
 import { ShelfIcon } from "@/components/brand/shelf-icons";
-import { getComponentMeta, itemsOf, LIBRARY } from "@/lib/components-catalog";
+import { itemsOf, LIBRARY, NEWEST } from "@/lib/components-catalog";
 import { GITHUB_URL, SUPPORT_URL } from "@/lib/site-config";
-
-const FRESH = ["voice-orb", "agent-run", "image-generation", "ai-answer"];
 
 function LibraryPanel() {
   return (
@@ -46,13 +44,13 @@ function LibraryPanel() {
       <div className="rounded-2xl bg-tray p-3">
         <p className="mb-1 px-2 text-xs text-muted">New</p>
         <ul className="m-0 list-none p-0">
-          {FRESH.map((slug) => (
+          {NEWEST.slice(0, 4).map(({ slug, name }) => (
             <li key={slug}>
               <Link
                 href={`/components/${slug}`}
                 className="block rounded-lg px-2 py-1.5 text-sm text-body no-underline outline-none transition-colors hover:bg-accent hover:text-fg focus-visible:bg-accent focus-visible:shadow-none"
               >
-                {getComponentMeta(slug)?.name}
+                {name}
               </Link>
             </li>
           ))}

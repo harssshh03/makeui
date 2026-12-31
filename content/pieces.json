@@ -47,6 +47,7 @@
     {"slug":"countdown","name":"Countdown","category":"Feedback","summary":"Time left until something happens, one flap at a time."},
     {"slug":"cover-flow","name":"Cover flow","category":"Media","summary":"Covers standing in a row, turning to face you as they pass."},
     {"slug":"cursor-trail-draw","name":"Cursor trail draw","category":"Media","summary":"Draw with the pointer. The line fades behind you like breath."},
+    {"slug":"cut-paste","name":"Cut and paste","category":"Text","isNew":"2026-12-31","summary":"Scissors cut your words out of the page. Put them down somewhere else."},
     {"slug":"data-flow","name":"Data flow","category":"Data","summary":"Things really queue here. Pause a step and watch the line back up."},
     {"slug":"data-grid","name":"Data grid","category":"Data","summary":"Cells you can move through and edit with the keyboard."},
     {"slug":"date-picker","name":"Date picker","category":"Pickers","summary":"Pick a day, a place and a time, all in one small card."},
@@ -101,6 +102,7 @@
     {"slug":"morph-loader","name":"Morph loader","category":"Feedback","summary":"One shape turning into the next while people wait."},
     {"slug":"morph-select","name":"Morph select","category":"Inputs","summary":"A select that opens out of its own field."},
     {"slug":"multi-select","name":"Multi-select","category":"Inputs","summary":"Pick several, see them all, take one back."},
+    {"slug":"muse-trail","name":"Muse trail","category":"Navigation","isNew":"2026-12-31","summary":"A small furry muse walks from step to step, leaves footprints, and does something else at every stop."},
     {"slug":"now-playing","name":"Now playing","category":"Media","summary":"A small player with a line you can grab."},
     {"slug":"number-field","name":"Number field","category":"Inputs","summary":"A number with big buttons on both sides."},
     {"slug":"observability-trace","name":"Observability trace","category":"Data","summary":"One request through every service, with the slow part marked."},
@@ -108,7 +110,8 @@
     {"slug":"orbit-logos","name":"Orbit logos","category":"Media","summary":"Logos circling the thing that joins them."},
     {"slug":"orbit-menu","name":"Orbit menu","category":"Navigation","summary":"Actions on a ring you can turn."},
     {"slug":"pagination","name":"Pagination","category":"Navigation","summary":"Page by page, with the numbers rolling along."},
-    {"slug":"paper-fold","name":"Paper fold","category":"Media","isNew":true,"summary":"Anything on your page, folded like paper. Take a corner and pull."},
+    {"slug":"paper-bin","name":"Paper bin","category":"Actions","isNew":"2026-12-31","summary":"Press a paper and it crumples up and drops into the basket. Take it out and it is flat again."},
+    {"slug":"paper-fold","name":"Paper fold","category":"Media","isNew":"2026-12-29","summary":"Anything on your page, folded like paper. Take a corner and pull."},
     {"slug":"password-field","name":"Password field","category":"Inputs","summary":"Shows what is missing while you type."},
     {"slug":"password-strength","name":"Password strength","category":"Feedback","summary":"How long a password would hold, said in plain words."},
     {"slug":"phone-input","name":"Phone input","category":"Inputs","summary":"Knows the country and puts the spaces where they belong."},
@@ -196,7 +199,7 @@
     {"slug":"wallet-stack","name":"Wallet stack","category":"Commerce","summary":"A leather card holder. Pull a card out and it comes to the front."},
     {"slug":"wave-text","name":"Wave text","category":"Text","summary":"Letters that rise and fall as you pass over them."},
     {"slug":"window-range","name":"Window range","category":"Pickers","summary":"A free slot on a day you can stretch and move."},
-    {"slug":"world-toggle","name":"World toggle","category":"Choices","isNew":true,"summary":"Roll a tiny world in front of the sun, and it is night. In three sizes."}
+    {"slug":"world-toggle","name":"World toggle","category":"Choices","isNew":"2026-12-31","summary":"Roll a tiny world in front of the sun, and it is night. In three sizes."}
   ],
   "block": [
     {"slug":"header","name":"Header","category":"Top and bottom","summary":"The top of a site: logo, a few links, one button, and a menu for phones."},

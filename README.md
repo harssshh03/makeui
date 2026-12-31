@@ -7,7 +7,7 @@
 <h1 align="center">makeui</h1>
 
 <p align="center">
-  293 React components, blocks, screens and AI pieces for Tailwind CSS.<br />
+  296 React components, blocks, screens and AI pieces for Tailwind CSS.<br />
   Copy one command, and the code is yours.
 </p>
 

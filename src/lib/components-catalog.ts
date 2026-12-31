@@ -10,7 +10,8 @@ export interface ComponentMeta {
   /** The group it sits in on its shelf. */
   category: string;
   summary: string;
-  isNew?: boolean;
+  /** The day it was added, for as long as it counts as new. */
+  isNew?: string;
 }
 
 export interface PropRow {
@@ -39,6 +40,9 @@ export const LIBRARY: { kind: LibraryKind; label: string; href: string; text: st
   { kind: "screen", label: "Screens", href: "/screens", text: "Whole pages, wired up and ready to fill." },
   { kind: "ai", label: "AI", href: "/ai", text: "Agents, chats and the work around them." },
 ];
+
+/** What was added last, the newest first. */
+export const NEWEST = PIECES.filter((p) => p.isNew).sort((a, b) => b.isNew!.localeCompare(a.isNew!));
 
 const BY_SLUG = new Map(PIECES.map((p) => [p.slug, p]));
 const BY_KIND = new Map(LIBRARY.map(({ kind }) => [kind, PIECES.filter((p) => p.kind === kind)]));

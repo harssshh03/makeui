@@ -943,6 +943,26 @@
       ]
     },
     {
+      "name": "cut-paste",
+      "type": "registry:ui",
+      "title": "Cut and paste",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json",
+        "https://makeui.xyz/r/kit.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cut-paste.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "data-flow",
       "type": "registry:ui",
       "title": "Data flow",
@@ -1958,6 +1978,24 @@
       ]
     },
     {
+      "name": "muse-trail",
+      "type": "registry:ui",
+      "title": "Muse trail",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/muse-trail.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "now-playing",
       "type": "registry:ui",
       "title": "Now playing",
@@ -2087,6 +2125,25 @@
       "files": [
         {
           "path": "components/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "paper-bin",
+      "type": "registry:ui",
+      "title": "Paper bin",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://makeui.xyz/r/theme.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/paper-bin.tsx",
           "type": "registry:ui"
         }
       ]
