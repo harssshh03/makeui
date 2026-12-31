@@ -14,7 +14,7 @@
 //   node film.mjs music                     the soundtrack, with measurements   -> out/music.wav
 //   node film.mjs shoot [from] [to]         every frame between those seconds   -> out/frames/
 //   node film.mjs strip 5.8 6.4 0.05 [w]    frames that are already shot, in a row -> out/sheet.png
-//   node film.mjs render                    the frames as video, in both sizes  -> out/parts/
+//   node film.mjs render [from] [to]        the frames as video, in both sizes  -> out/parts/   (with seconds: only the parts they are in)
 //   node film.mjs join                      video + soundtrack                  -> out/makeui-film.mp4 (1440p) and -1080.mp4
 //   node film.mjs preview                   a silent moving picture for a README -> out/makeui-film.webp
 //   node film.mjs look [file.mp4]           stills and facts from a finished file
@@ -222,10 +222,11 @@ const jobs = {
     await studio();
     console.log(await run(`studio.sheet(${JSON.stringify(list)}, ${Math.floor(1860 / (+tile + 4))}, ${tile}, "out/sheet.png")`, 2));
   },
-  async render() {
+  async render(from = 0, to = 999) {
     const frames = Math.round(saved().LENGTH * FPS);
     await studio();
     for (let i = 0; i * PART < frames; i++) {
+      if ((i + 1) * PART <= from * FPS || i * PART >= to * FPS) continue;
       const list = Array.from({ length: Math.min(PART, frames - i * PART) }, (_, k) => `/${picture(i * PART + k)}`);
       const sizes = SIZES.map((size) => ({ ...size, name: `out/parts/${String(i).padStart(2, "0")}${size.tag}.mp4` }));
       console.log(await run(`studio.part(${JSON.stringify(list)}, ${JSON.stringify(sizes)})`, 10));

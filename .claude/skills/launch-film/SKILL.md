@@ -41,7 +41,7 @@ Run them inside `film/`. The first time, run `npm install` there. Results go to 
 | `node film.mjs music` | `out/music.wav`, and its measurements | 15 s |
 | `node film.mjs shoot [from] [to]` | Every frame between those seconds, `out/frames/` | 5 min for all |
 | `node film.mjs strip 5.8 6.4 0.05 [width]` | Frames that are already shot, side by side. The best way to check how something moves | 5 s |
-| `node film.mjs render` | The frames as video, both sizes at once | 3 to 4 min |
+| `node film.mjs render [from] [to]` | The frames as video, both sizes at once. With seconds, only the 8-second parts they are in | 3 to 4 min for all |
 | `node film.mjs join` | Video and music together, `out/makeui-film.mp4` and `out/makeui-film-1080.mp4` | 10 s |
 | `node film.mjs preview` | The moving picture for the README, `out/makeui-film.webp` | 30 s |
 | `node film.mjs look [file.mp4]` | Stills and facts read back from a finished file | 20 s |
@@ -61,7 +61,7 @@ If something fails with "Failed to fetch", look at the free space of the drive f
 2. When something happens, or how the logo stands and turns: change `src/cuts.js`, then `tiles` and `stage`.
 3. Anything else from 3.5 seconds on: change `src/film.tsx`, never the copy in `src/app/film/`. Then `stage`.
 4. Draw stills around that moment with `sheet` and look at them. Take several, 0.05 s apart, when something moves fast.
-5. Run `all`, or only `shoot` with the seconds that you changed, then `render`, `join`, `preview` and `look`. Run `music` too if a moment moved. The sounds follow by themselves.
+5. Run `all`, or only `shoot` with the seconds that you changed, then `render` with the same seconds, `join`, `preview` and `look`. Run `music` too if a moment moved. The sounds follow by themselves.
 6. Copy the three results to `public/launch-video/` under the names above, and `strike`.
 7. Bring this file up to date.
 
@@ -95,7 +95,7 @@ One beat is 0.5 s (120 a minute).
 | --- | --- | --- |
 | 0 | The logo lands on violet, guide lines run out from it | One hit |
 | 0.5 to 3.5 | Twelve worlds, 0.25 s each: bricks, windows, chocolate, notes, pads, glaze, discs, paints, chip, knit, puzzle, letters | It builds up |
-| 3.5 | "293 pieces." between two rows of the library | The drop |
+| 3.5 | "296 pieces." between two rows of the library | The drop |
 | 4.5 | "Press it." Rings run out from the logo | |
 | 5 | The market screen, in the dark | |
 | 5.5 | "Light, dark." One screen, half in each | |

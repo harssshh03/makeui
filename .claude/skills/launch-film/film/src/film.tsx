@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { aside, clamp, CUTS, cutAt, FPS, LENGTH, NAME_AT, out, pose, spring, YOURS, yoursAt } from "./cuts";
 
 /** The number of pieces in the library. */
-const COUNT = 293;
+const COUNT = 296;
 const [INK, WHITE, PAPER, VIOLET, NIGHT] = ["#17171b", "#ffffff", "#f6f4ef", "#6c70f1", "#0e0e13"];
 /** The tile in pixels, and the picture it is in. Both as big as in the 3D worlds. */
 const SIZE = 270;
