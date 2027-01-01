@@ -204,7 +204,7 @@ void main(){
 }`;
 
 type Look = { width: number; height: number; unit: number; x: number; night: number; sway: number; big: number };
-type Studio = { ready: Promise<boolean>; take: (look: Look, on: CanvasRenderingContext2D) => void };
+type Studio = { ready: Promise<boolean>; open: boolean; take: (look: Look, on: CanvasRenderingContext2D) => void };
 
 /** One studio for all the toggles on a page. Each one takes its picture there, and keeps it. */
 let shared: Studio | null | undefined;
@@ -235,15 +235,18 @@ function studio(): Studio | null {
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
       for (const name of ["size", "unit", "x", "night", "sway", "big"]) at[name] = gl.getUniformLocation(program, name);
+      place.open = true;
       done(true);
     };
     setTimeout(ask);
   });
   // A computer that runs out of room takes the studio away. The next picture opens a new one.
   canvas.addEventListener("webglcontextlost", () => (shared = undefined), { once: true });
-  shared = {
+  const place: Studio = {
     ready,
+    open: false,
     take: ({ width, height, unit, x, night, sway, big }, on) => {
+      if (gl.isContextLost()) return;
       if (canvas.width < width) canvas.width = width;
       if (canvas.height < height) canvas.height = height;
       gl.viewport(0, 0, width, height);
@@ -255,7 +258,7 @@ function studio(): Studio | null {
       on.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, on.canvas.width, on.canvas.height);
     },
   };
-  return shared;
+  return (shared = place);
 }
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -278,7 +281,7 @@ export function WorldToggle({ dark, onDarkChange, size = "md", label = "Dark mod
   }, [dark, onDarkChange]);
 
   const draw = React.useCallback(
-    (moving: boolean) => {
+    function paint(moving: boolean) {
       const { x, sway } = world.current;
       const part = Math.min(1, Math.max(0, (x - 0.18) / 0.64));
       const night = part * part * (3 - 2 * part);
@@ -287,6 +290,11 @@ export function WorldToggle({ dark, onDarkChange, size = "md", label = "Dark mod
       const to = canvas.current?.getContext("2d");
       const place = studio();
       if (!to || !place || !button.current?.dataset.ready) return;
+      // A new studio, because the last one was taken away. The old picture stays until this one is ready.
+      if (!place.open) {
+        if (!moving) void place.ready.then((fine) => fine && paint(false));
+        return;
+      }
       const dots = Math.min(2, window.devicePixelRatio || 1);
       const [w, h] = [Math.round(tall * (1 + ROLL + 2 * ROOM) * dots), Math.round(tall * (1 + 2 * ROOM) * dots)];
       if (to.canvas.width !== w || to.canvas.height !== h) Object.assign(to.canvas, { width: w, height: h });
