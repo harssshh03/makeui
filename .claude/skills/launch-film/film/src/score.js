@@ -33,18 +33,18 @@ export function score(events, B, { bar, bell, kickd, clap, crash, boom, air, hat
   };
   // What each world is made of can be heard.
   const matter = {
-    bricks: (t) => (knocks(t, 5, 84, 0.16, 0.04), snap(t, 0.12)),
-    windows: (t) => (bar(98, t, 0.14, 0, 0.03, 0.05), bar(62, t + 0.01, 0.16, 0, 0.24, 0.3), bar(93, t + 0.09, 0.09, 0.3, 0.03, 0.05)),
-    chocolate: (t) => (snap(t, 0.24), knocks(t + 0.015, 2, 66, 0.18, 0.05)),
-    notes: (t) => [0, 0.05, 0.1].forEach((o, i) => air(t + o, 0.06, 3200 + i * 700, 6400, 0.18, { up: 0.2, q: 0.8, p0: i * 0.4 - 0.4 })),
-    pads: (t) => (boom(t, 0.3, 0.3), [9, 11, 13].forEach((q, i) => bell(n(q), t + i * 0.02, 0.06, i * 0.4 - 0.4, 0.4))),
-    glaze: (t) => (bell(98, t, 0.08, 0.2, 0.5), bar(91, t, 0.15, -0.2, 0.12, 0.5)),
-    discs: (t) => knocks(t, 9, 88, 0.11, 0.03, 0.02),
-    paints: (t) => [0, 0.045, 0.1].forEach((o, i) => rise(t + o, 62 + i * 5, 81 + i * 5, 0.045, 0.22, 0.004)),
-    chip: (t) => [24, 31, 28, 36].forEach((q, i) => bar(62 + q, t + i * 0.035, 0.09, i % 2 ? 0.5 : -0.5, 0.028, 0.08)),
-    knit: (t) => (boom(t, 0.26, 0.2), air(t, 0.16, 900, 400, 0.2, { up: 0.1, q: 0.7 })),
-    puzzle: (t) => (knocks(t, 3, 72, 0.2, 0.05, 0.05), snap(t + 0.05, 0.08)),
-    letters: (t) => knocks(t, 4, 60, 0.26, 0.07, 0.045),
+    keys: (t) => (knocks(t, 2, 72, 0.22, 0.035, 0.06), snap(t, 0.13)),
+    pool: (t) => (rise(t, 55, 80, 0.075, 0.24, 0.004), rise(t + 0.07, 62, 84, 0.05, 0.12, 0.004), air(t, 0.24, 2200, 700, 0.12, { up: 0.1, q: 0.6 })),
+    sprinkles: (t) => knocks(t, 13, 96, 0.075, 0.02, 0.015),
+    city: (t) => (boom(t, 0.24, 0.25), [0, 0.1].forEach((o) => (bar(76, t + o, 0.1, -0.5, 0.06), bar(80, t + o, 0.08, -0.5, 0.06)))),
+    buttons: (t) => knocks(t, 7, 79, 0.14, 0.035, 0.024),
+    grass: (t) => (air(t, 0.24, 2400, 5400, 0.14, { up: 0.3, q: 0.6, p0: -0.5, p1: 0.5 }), rise(t + 0.06, 96, 102, 0.04, 0.045, 0.004), rise(t + 0.13, 98, 104, 0.04, 0.04, 0.004)),
+    pencils: (t) => (knocks(t, 9, 74, 0.15, 0.03, 0.02), snap(t, 0.07)),
+    sand: (t) => air(t, 0.24, 5600, 2400, 0.19, { up: 0.55, q: 0.5, p0: -0.7, p1: 0.7 }),
+    balls: (t) => (boom(t, 0.26, 0.2), [0, 0.055, 0.12].forEach((o, i) => rise(t + o, 50 + i * 5, 64 + i * 5, 0.055, 0.2, 0.004))),
+    pins: (t) => { for (let i = 0; i < 9; i++) bar(84 + i * 2, t + i * 0.016, 0.055, i * 0.2 - 0.8, 0.05, 0.4); },
+    cups: (t) => (bell(93, t, 0.07, -0.3, 0.35), bell(98, t + 0.07, 0.06, 0.3, 0.35), bar(86, t, 0.14, 0, 0.06, 0.3)),
+    planes: (t) => [0, 0.06, 0.12].forEach((o, i) => air(t + o, 0.1, 1800 + i * 500, 4200, 0.17, { up: 0.35, q: 0.8, p0: -0.7 + i * 0.4, p1: 0 + i * 0.4 })),
   };
   const sounds = {
     open: (t) => {
@@ -59,6 +59,29 @@ export function score(events, B, { bar, bell, kickd, clap, crash, boom, air, hat
     type: (t, e) => bar(n(9 + (e.i % 4)) + 24, t, 0.07, (e.i % 5) * 0.2 - 0.4, 0.035, 0.1),
     done: (t, e) => (bell(n(12 + e.i * 2) + 12, t, 0.09, 0.3, 0.6), bar(n(12 + e.i * 2) + 12, t, 0.12, 0.3, 0.2, 0.4)),
     change: (t, e) => (snap(t, 0.14), bar(n(9 + e.i * 2) + 12, t, 0.2, e.i * 0.3 - 0.3, 0.2, 0.3, 0.2)),
+    // A blade runs along the paper and shuts.
+    snip: (t, e) => {
+      const p = e.i / 4 - 0.9;
+      air(t - 0.06, 0.08, 2400, 6800, 0.24, { up: 0.75, q: 0.9, p0: p, p1: p });
+      bar(97 + (e.i % 2) * 3, t + 0.012, 0.09, p, 0.05, 0.2);
+      hat(t + 0.012, 0.1, 0.02, p);
+    },
+    part: (t) => (air(t, 0.55, 3600, 600, 0.22, { up: 0.16, q: 0.6, p0: -0.3, p1: 0.3 }), rise(t, 74, 50, 0.4, 0.05, 0.02)),
+    // Paper that is squeezed: many small cracks, first loud and wide apart, then close together.
+    crunch: (t) => {
+      for (let i = 0; i < 34; i++) {
+        const k = i / 34;
+        air(t + 0.44 * k ** 0.8 + rnd() * 0.02, 0.018 + rnd() * 0.035, 1500 + rnd() * 3200, 2600 + rnd() * 3600, 0.3 - 0.16 * k, { up: 0.12, q: 1.2, p0: k * 0.5 - 0.1 + rnd() * 0.2, p1: k * 0.5 });
+      }
+    },
+    throw: (t) => (air(t, 0.46, 500, 2600, 0.15, { up: 0.3, q: 0.8, p0: 0.5, p1: 0 }), rise(t, 62, 86, 0.3, 0.05, 0.03)),
+    bin: (t) => {
+      boom(t, 0.5, 0.5);
+      knocks(t, 4, 64, 0.2, 0.1, 0.04);
+      // The wire rings a little, twice.
+      for (const [o, v] of [[0, 1], [0.24, 0.45]]) [81, 88, 93].forEach((m, i) => bar(m, t + o + i * 0.006, 0.09 * v, i * 0.4 - 0.4, 0.3, 0.45));
+    },
+    hop: (t, e) => [-0.5, 0.5].forEach((p, i) => bar(n(10 + e.i + i * 2) + 12, t, 0.07, p, 0.06, 0.3)),
     end: (t) => {
       boom(t, 0.65, 1.6);
       crash(t, 0.22, 2.4);
@@ -118,7 +141,8 @@ export function score(events, B, { bar, bell, kickd, clap, crash, boom, air, hat
   // The drop: the product.
   crash(at(7), 0.24);
   boom(at(7), 0.55, 1);
-  [0, 1, 2, 3].forEach((chord, i) => bars(7 + i * 2, chord, { tune: true }));
+  // While the scissors run, the hats are quiet.
+  [0, 1, 2, 3].forEach((chord, i) => bars(7 + i * 2, chord, { tune: true, hats: i === 1 ? 0.5 : 1.9 }));
   // The command: the drums stop so that the keys can be heard.
   crash(at(15), 0.06, 0.9);
   pad([55, 59, 62, 66, 69], at(15), at(1.95), 0.05, 1200, 0.03);
@@ -126,47 +150,60 @@ export function score(events, B, { bar, bell, kickd, clap, crash, boom, air, hat
   for (let i = 0; i < 8; i++) hat(step(15, i), 0.03, 0.02, i % 2 ? -0.4 : 0.4);
   roll(16, 17, 0.17);
   air(at(16), at(0.98), 700, 8000, 0.16, { up: 0.97, q: 0.7 });
-  // Back in, and on the four fast screens the chord hits every time.
-  crash(at(17), 0.2);
-  boom(at(17), 0.4, 0.8);
-  bars(17, 1, { tune: true, up: 5 });
-  bars(19, 3, { every: [0, 2, 4, 6], open: 9800, v: 0.38 });
-  [10, 11, 12, 14].forEach((q, i) => lead(n(q), at(19 + i / 2), 0.19, 0.3, i * 0.2 - 0.3));
-  // Zero: nearly nothing, only a heartbeat.
-  boom(at(21), 0.5, 1.2);
-  pad([55, 59, 62, 66], at(21), at(2), 0.055, 620, 0.05);
-  for (const b of [21, 21.75, 22, 22.75]) kickd(at(b), b % 1 ? 0.24 : 0.36, 42);
-  for (const [o, q] of [[0.5, 9], [1, 8], [1.5, 7]]) lead(n(q), at(21 + o), 0.1, 0.4, 0.2);
-  // Here: everything comes back at once and runs up to the name.
-  crash(at(23), 0.15, 1);
-  [0, 2, 3, 4, 6].forEach((s) => {
-    stab(CHORDS[1].notes, step(23, s), 0.2, 0.24 + s * 0.015, 2200 + s * 1100);
-    low(33, step(23, s), 0.17, 0.18);
+  // The bin: the band holds its breath while the paper flies, and comes back when it lands.
+  kickd(at(17), 0.5);
+  stab(CHORDS[3].notes, at(17), 0.3, 0.3, 5200);
+  low(35, at(17), 0.5, 0.2);
+  pad(CHORDS[3].notes, at(17), at(1.9), 0.05, 1300, 0.03);
+  for (let i = 0; i < 8; i++) hat(step(17, i), 0.03 + i * 0.006, 0.02, i % 2 ? -0.4 : 0.4);
+  roll(18, 18.9, 0.16);
+  air(at(18), at(0.95), 700, 8000, 0.15, { up: 0.97, q: 0.7 });
+  crash(at(19), 0.14, 0.9);
+  kickd(at(19), 0.56);
+  for (const s of [0, 2, 3]) {
+    stab(CHORDS[1].notes, step(19, s), 0.2, 0.32, 5200 + s * 1200);
+    low(33, step(19, s), 0.18, 0.2);
+  }
+  for (let i = 0; i < 4; i++) hat(step(19, i), i === 2 ? 0.17 : 0.07, i === 2 ? 0.08 : 0.025, i % 2 ? -0.35 : 0.35);
+  // Full band. On the four fast screens the chord hits every time.
+  crash(at(20), 0.16);
+  bars(20, 0, { tune: true, up: 5 });
+  bars(22, 3, { every: [0, 2, 4, 6], open: 9800, v: 0.38 });
+  [10, 11, 12, 14].forEach((q, i) => lead(n(q), at(22 + i / 2), 0.19, 0.3, i * 0.2 - 0.3));
+  // The dance: everything at once, hands on every beat, and a run-up to the name.
+  crash(at(24), 0.22);
+  boom(at(24), 0.45, 0.9);
+  bars(24, 2, { tune: true, up: 5, hats: 2.3, claps: 0.3, v: 0.4, open: 9400 });
+  clap(at(24), 0.2);
+  for (const b of [24.5, 25.5]) clap(at(b), 0.12);
+  [0, 1, 2, 3].forEach((s) => {
+    stab(CHORDS[1].notes, step(26, s), 0.12, 0.28 + s * 0.03, 4200 + s * 1700);
+    low(33, step(26, s), 0.11, 0.2);
   });
-  for (const b of [23, 23.5, 24]) kickd(at(b), 0.46);
-  roll(23.5, 24.75, 0.22);
-  rise(at(23), 57, 81, at(1.9), 0.08);
-  air(at(23), at(1.95), 500, 9500, 0.2, { up: 0.985, q: 0.7 });
-  [7, 8, 9, 11, 12].forEach((q, i) => lead(n(q), at(23 + i * 0.375), 0.14, 0.22, i * 0.2 - 0.4));
+  for (const b of [26, 26.5]) kickd(at(b), 0.5);
+  roll(25.5, 26.9, 0.22);
+  rise(at(25), 57, 81, at(1.9), 0.08);
+  air(at(24.5), at(2.45), 500, 9500, 0.18, { up: 0.985, q: 0.7 });
+  [9, 11, 12, 14].forEach((q, i) => lead(n(q), at(26 + i / 4), 0.14, 0.2, i * 0.25 - 0.4));
 
   // Home.
-  kickd(at(25), 0.6);
-  stab(HOME.notes, at(25), 0.9, 0.42, 9000, { send: 0.5, fast: 3.2 });
-  low(38, at(25), 0.8, 0.2);
-  for (const [b, v] of [[26, 0.42], [27, 0.42]]) kickd(at(b), v);
-  clap(at(26.5), 0.1);
-  clap(at(27.5), 0.12);
-  stab([55, 59, 62, 66, 69], at(26.5), 0.22, 0.24, 5600);
-  low(31, at(26.5), 0.2, 0.17);
-  stab([57, 61, 64, 69], at(27.5), 0.2, 0.25, 6400);
-  low(33, at(27.5), 0.2, 0.17);
-  for (let i = 0; i < 12; i++) hat(step(25, i), i % 4 === 2 ? 0.12 : 0.05, i % 4 === 2 ? 0.07 : 0.022, i % 2 ? -0.35 : 0.35);
+  kickd(at(27), 0.6);
+  stab(HOME.notes, at(27), 0.9, 0.42, 9000, { send: 0.5, fast: 3.2 });
+  low(38, at(27), 0.8, 0.2);
+  for (const [b, v] of [[28, 0.42], [29, 0.42]]) kickd(at(b), v);
+  clap(at(28.5), 0.1);
+  clap(at(29.5), 0.12);
+  stab([55, 59, 62, 66, 69], at(28.5), 0.22, 0.24, 5600);
+  low(31, at(28.5), 0.2, 0.17);
+  stab([57, 61, 64, 69], at(29.5), 0.2, 0.25, 6400);
+  low(33, at(29.5), 0.2, 0.17);
+  for (let i = 0; i < 12; i++) hat(step(27, i), i % 4 === 2 ? 0.12 : 0.05, i % 4 === 2 ? 0.07 : 0.022, i % 2 ? -0.35 : 0.35);
   // The last word.
-  kickd(at(28), 0.6);
-  boom(at(28), 0.5, 1.8);
-  crash(at(28), 0.15, 2.2);
-  stab(HOME.notes, at(28), 0.5, 0.42, 9000, { send: 0.7, delay: 0.5, fast: 4 });
-  pad([50, 57, 62, 66, 69], at(28), at(2.6), 0.05, 1700, 0.02);
-  low(38, at(28), 1.1, 0.19);
-  [10, 12, 14, 15].forEach((q, i) => bell(n(q), at(28) + i * 0.05, 0.08, i * 0.3 - 0.45, 2.2));
+  kickd(at(30), 0.6);
+  boom(at(30), 0.5, 1.8);
+  crash(at(30), 0.15, 2.2);
+  stab(HOME.notes, at(30), 0.5, 0.42, 9000, { send: 0.7, delay: 0.5, fast: 4 });
+  pad([50, 57, 62, 66, 69], at(30), at(2.6), 0.05, 1700, 0.02);
+  low(38, at(30), 1.1, 0.19);
+  [10, 12, 14, 15].forEach((q, i) => bell(n(q), at(30) + i * 0.05, 0.08, i * 0.3 - 0.45, 2.2));
 }

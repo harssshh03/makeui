@@ -1,33 +1,38 @@
 // The timetable of the film, in seconds. The page, the 3D pictures and the music all read it here.
 export const FPS = 60;
-export const LENGTH = 16;
+export const LENGTH = 17;
 /** One beat of the music. */
 export const B = 0.5;
 /** The 3D worlds: when they start, how many frames each one stays, and their order. */
 export const WORLDS_AT = 0.5;
 export const WORLD_FRAMES = 15;
-export const WORLDS = ["bricks", "windows", "chocolate", "notes", "pads", "glaze", "discs", "paints", "chip", "knit", "puzzle", "letters"];
-export const AFTER = WORLDS_AT + (WORLDS.length * WORLD_FRAMES) / FPS;
+export const WORLDS = ["keys", "pool", "sprinkles", "city", "buttons", "grass", "pencils", "sand", "balls", "pins", "cups", "planes"];
+/** Two longer scenes that are 3D as well, in the middle of the page. Each of them starts with a picture of the scene before it, printed on paper.
+ * The scissors snip `times` times, and after `part` seconds the two halves come apart. */
+export const SNIP = { name: "snip", at: 4.5, frames: 90, every: 0.125, times: 8, part: 0.9 };
+/** The paper is a ball after `ball` seconds, it is thrown at `up`, and lands in the bin at `down`. */
+export const BIN = { name: "bin", at: 8.5, frames: 90, ball: 0.44, up: 0.5, down: 1 };
+/** Pictures of the page without the logo, for those two: the last moment before, or the first one after. */
+export const PLATES = { pieces: 4.5 - 1 / FPS, market: 6, command: 8.5 - 1 / FPS };
+/** Everything that is photographed in 3D, one after the other. */
+export const SHOTS = [...WORLDS.map((name, i) => ({ name, at: WORLDS_AT + (i * WORLD_FRAMES) / FPS, frames: WORLD_FRAMES })), SNIP, BIN];
 
 /** Every scene of the page: when it starts, and what the tile looks like in it. */
 export const CUTS = [
   { at: 0, name: "open", look: "white" },
-  { at: 3.5, name: "wall", look: "violet" },
-  { at: 4.5, name: "press", look: "white" },
-  { at: 5, name: "market", look: "violet" },
-  { at: 5.5, name: "dark", look: "violet" },
-  { at: 6, name: "spring", look: "ink" },
-  { at: 6.5, name: "week", look: "violet" },
-  { at: 7, name: "voice", look: "white" },
+  { at: 3.5, name: "ring", look: "violet" },
+  { at: 4.5, name: "snip", look: "violet" },
+  { at: 6, name: "market", look: "violet" },
+  { at: 6.5, name: "dark", look: "violet" },
   { at: 7.5, name: "command", look: "violet" },
-  { at: 8.5, name: "yours", look: "violet" },
-  { at: 9.5, name: "board", look: "violet" },
-  { at: 9.75, name: "month", look: "violet" },
-  { at: 10, name: "shop", look: "violet" },
-  { at: 10.25, name: "inbox", look: "violet" },
-  { at: 10.5, name: "zero", look: "violet" },
-  { at: 11.5, name: "here", look: "ink" },
-  { at: 12.5, name: "end", look: "violet" },
+  { at: 8.5, name: "bin", look: "violet" },
+  { at: 10, name: "yours", look: "violet" },
+  { at: 11, name: "board", look: "violet" },
+  { at: 11.25, name: "month", look: "violet" },
+  { at: 11.5, name: "shop", look: "violet" },
+  { at: 11.75, name: "inbox", look: "violet" },
+  { at: 12, name: "crowd", look: "white" },
+  { at: 13.5, name: "end", look: "violet" },
 ];
 /** What the tile is changed to in "yours", a quarter of a second each. */
 export const YOURS = [
@@ -37,7 +42,7 @@ export const YOURS = [
   { look: "ink", r: 0.3 },
 ];
 /** When the name comes out from behind the tile, and how far the tile moves for it, in pixels of a 1920 wide picture. */
-export const NAME_AT = 13;
+export const NAME_AT = 14;
 export const ASIDE = 404;
 
 export const clamp = (n, from = 0, to = 1) => Math.min(to, Math.max(from, n));
@@ -71,7 +76,8 @@ export function pose(t) {
   let y = turn * left * (quick ? 0.75 : 1.15) + calm * 0.13 * Math.sin(t * 1.9 + 0.6);
   let z = turn * left * 0.16;
   let size = 1 + 0.3 * left;
-  if (cut.name === "press") size = 1 - 0.2 * Math.exp(-9 * u) * Math.cos(14 * u);
+  // It nods along with the dancers.
+  if (cut.name === "crowd") size += 0.055 * Math.exp(-7 * ((u / B) % 1));
   if (cut.name === "open") size = clamp(spring(u + 0.03, 13, 9), 0, 2);
   if (cut.name === "end") {
     // It leans into the way while it moves aside.

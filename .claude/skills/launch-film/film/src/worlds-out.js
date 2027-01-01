@@ -2,7 +2,11 @@
 import { FPS } from "/src/cuts.js";
 import { world } from "/src/lens.js";
 import { ROOM, tile } from "/src/tile.js";
-import { WORLDS } from "/src/worlds.js";
+import { PLACES } from "/src/places.js";
+import { SCENES } from "/src/scenes.js";
+import { again, WORLDS } from "/src/worlds.js";
+
+const ALL = { ...WORLDS, ...PLACES, ...SCENES };
 
 const send = async (canvas, file, type, quality) => {
   const blob = await new Promise((done) => canvas.toBlob(done, type, quality));
@@ -13,7 +17,10 @@ const since = (start) => `${((performance.now() - start) / 1000).toFixed(1)} s`;
 /** `frames` pictures of one world, each the average of `n`. With `at` only the moments in it, for a quick look. */
 export async function photograph(name, { frames = 15, n = 48, at, folder = "out/worlds" }) {
   const start = performance.now();
-  const one = world(WORLDS[name]);
+  again();
+  // Some of them have to load a picture first.
+  const make = await ALL[name].ready?.();
+  const one = world(make ?? ALL[name]);
   const list = at ?? Array.from({ length: frames }, (_, i) => i / frames);
   // The shutter is open for 60% of a frame.
   for (const [i, u] of list.entries()) await send(one.photo(u, n, 0.6 / frames), `${folder}/${name}-${String(i).padStart(2, "0")}.jpg`, "image/jpeg", 0.97);

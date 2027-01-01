@@ -8,14 +8,16 @@ export const VIOLET = "#6c70f1";
 /* ---------- small helpers ---------- */
 
 let seed = 1;
-const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+export const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 export const between = (a, b) => a + (b - a) * chance();
 export const pick = (list) => list[Math.floor(chance() * list.length)];
-const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+/** The same world every time it is built. */
+export const again = () => (seed = 1);
+export const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 /** Falls into place, goes a little too deep and comes back. */
-const land = (u) => (u >= 1 ? 0 : Math.exp(-7 * u) * Math.cos(11 * u));
-const spring = (u) => (u <= 0 ? 0 : 1 - Math.exp(-7 * u) * Math.cos(11 * u));
-const ease = (u) => (clamp(u) < 0.5 ? 4 * clamp(u) ** 3 : 1 - (-2 * clamp(u) + 2) ** 3 / 2);
+export const land = (u) => (u >= 1 ? 0 : Math.exp(-7 * u) * Math.cos(11 * u));
+export const spring = (u) => (u <= 0 ? 0 : 1 - Math.exp(-7 * u) * Math.cos(11 * u));
+export const ease = (u) => (clamp(u) < 0.5 ? 4 * clamp(u) ** 3 : 1 - (-2 * clamp(u) + 2) ** 3 / 2);
 
 /** The lamp is many small lamps, one for each picture of a frame. A glossy coat would show every one of them as a bright dot,
  * so the coat only mirrors the windows of the room. */
@@ -256,13 +258,13 @@ export const repeat = (t, x, y = x) => {
   return t;
 };
 /** Every place of a grid except the middle one. */
-const around = (w, h, call) => {
+export const around = (w, h, call) => {
   const list = [];
   for (let y = -h; y <= h; y++) for (let x = -w; x <= w; x++) if (x || y) list.push(call(x, y));
   return list.filter(Boolean);
 };
 /** The tile and its letter, which fall in from above. */
-const mark = (scene, { tile = {}, ink = {}, deep = 0.4, r = 0.3, edge = 0.05, tall = 0.05, soft = 0.014, size = 1, drop = 0.9 } = {}) => {
+export const mark = (scene, { tile = {}, ink = {}, deep = 0.4, r = 0.3, edge = 0.05, tall = 0.05, soft = 0.014, size = 1, drop = 0.9 } = {}) => {
   const g = new THREE.Group();
   mesh(g, slab(size, size, deep, r * size, edge, 8), mat("#ffffff", { map: shades("#a0a3fb", "#6166ee"), roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.12, ...tile }));
   if (ink) glyph(g, mat("#ffffff", { roughness: 0.35, ...ink }), -0.004, tall, size, soft);

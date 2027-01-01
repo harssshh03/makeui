@@ -1,6 +1,7 @@
 // The one command for the film. Run it inside this folder, after `npm install`. In this order for a new film:
 //
 //   node film.mjs worlds all|a,b [quick]    the 3D pictures of the first part   -> out/worlds/
+//   node film.mjs plates                   the pictures of the page that snip and bin print on paper -> out/plates/ (after stage)
 //   node film.mjs tiles [3.5,8.5]           the logo for every frame of the page -> out/tiles/   (with seconds: only those, side by side)
 //   node film.mjs stage                     puts the film into the site, as the page /film (needs `npm run dev`)
 //   node film.mjs sheet 1.3,5.4,12.4        stills at those seconds             -> out/sheet.png
@@ -23,11 +24,13 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import path from "node:path";
 import { chrome, sleep } from "./chrome.mjs";
 import { music } from "./music.mjs";
-import { FPS, LENGTH, WORLDS, WORLDS_AT, WORLD_FRAMES } from "./src/cuts.js";
+import { FPS, LENGTH, PLATES, SHOTS, WORLDS, WORLDS_AT, WORLD_FRAMES } from "./src/cuts.js";
 
 const HERE = import.meta.dirname;
 const SITE = process.env.SITE ?? "http://localhost:3000";
 const APP = path.join(HERE, "../../../../src/app/film");
+/** The piece with the muse in it. */
+const MUSE = path.join(HERE, "../../../../src/components/ui/muse-trail.tsx");
 const PART = 480; // frames
 /** The film in both sizes. The names, the H.264 levels and the megabits per second belong together. */
 const SIZES = [
@@ -39,9 +42,8 @@ const FILE = SIZES[0].file;
 const SHARP = 2560 / 1920;
 /** The picture of the 3D world at frame n, or nothing when the page itself is the picture. */
 function worldAt(n) {
-  const i = n - Math.round(WORLDS_AT * FPS);
-  const name = i >= 0 && WORLDS[Math.floor(i / WORLD_FRAMES)];
-  if (name) return `out/worlds/${name}-${String(i % WORLD_FRAMES).padStart(2, "0")}.jpg`;
+  const shot = SHOTS.find(({ at, frames }) => n >= Math.round(at * FPS) && n < Math.round(at * FPS) + frames);
+  if (shot) return `out/worlds/${shot.name}-${String(n - Math.round(shot.at * FPS)).padStart(2, "0")}.jpg`;
 }
 /** The frames that the page draws. */
 const pageFrames = Array.from({ length: LENGTH * FPS }, (_, n) => n).filter((n) => !worldAt(n));
@@ -52,6 +54,8 @@ mkdirSync(path.join(HERE, "out/frames"), { recursive: true });
 mkdirSync(path.join(HERE, "out/worlds"), { recursive: true });
 mkdirSync(path.join(HERE, "out/tiles"), { recursive: true });
 mkdirSync(path.join(HERE, "out/share"), { recursive: true });
+mkdirSync(path.join(HERE, "out/quick"), { recursive: true });
+mkdirSync(path.join(HERE, "out/plates"), { recursive: true });
 
 /** Serves this folder to our own Chrome, and saves what the page sends back (only into out/). */
 const inside = (name, root) => {
@@ -116,11 +120,16 @@ async function facts() {
   return all;
 }
 
-/** Plays the film from its start and calls `at(n)` on every frame. */
-async function play(last, at) {
+/** Plays the film from its start and calls `at(n)` on every frame. With `bare` there is no logo in it.
+ * With `only`, the frames that somebody wants to see, it has the logo in those, and hurries through the time in between. */
+async function play(last, at, { bare = false, only } = {}) {
+  let before = 0;
   for (let n = 0; n <= last; n++) {
-    if (!worldAt(n)) await page.ev(`film.ready(${n})`);
-    await page.ev(`clock.step(${n ? 1000 / FPS : 0}, () => film.draw(${n})).then(() => 1)`);
+    if (only && n % 4 && !only.some((one) => one >= n && one - n < 24)) continue;
+    const logo = !bare && !worldAt(n) && (!only || only.includes(n));
+    if (logo) await page.ev(`film.ready(${n})`);
+    await page.ev(`clock.step(${((n - before) * 1000) / FPS}, () => film.draw(${n}, ${!logo})).then(() => 1)`);
+    before = n;
     await at(n);
   }
 }
@@ -146,17 +155,26 @@ const saved = () => JSON.parse(readFileSync(path.join(HERE, "out/facts.json"), "
 const jobs = {
   /** worlds [name,name|all] [quick]: the 3D pictures of the first half. "quick" makes one rough picture of each, side by side. */
   async worlds(which = "all", quick) {
-    const names = which === "all" ? WORLDS : which.split(",");
+    const names = which === "all" ? SHOTS.map((shot) => shot.name) : which.split(",");
     await studio();
     for (const name of names) {
-      const how = quick ? { at: quick === "quick" ? [0.75] : quick.split("/").map(Number), n: 16, frames: WORLD_FRAMES, folder: "out/quick" } : { frames: WORLD_FRAMES, n: 32 };
-      console.log(await run(`studio.photograph("${name}", ${JSON.stringify(how)})`, 6));
+      const frames = SHOTS.find((shot) => shot.name === name)?.frames ?? WORLD_FRAMES;
+      const how = quick ? { at: quick === "quick" ? [0.75] : quick.split("/").map(Number), n: 12, frames, folder: "out/quick" } : { frames, n: frames > 30 ? 24 : 32 };
+      console.log(await run(`studio.photograph("${name}", ${JSON.stringify(how)})`, 12));
       for (const line of new Set(page.log.splice(0))) console.log("  ", line.slice(0, 400));
     }
     if (!quick) return;
     const moments = quick === "quick" ? [0] : quick.split("/").map((_, i) => i);
     const list = names.flatMap((name) => moments.map((i) => ({ file: `/out/quick/${name}-0${i}.jpg`, name })));
     console.log(await run(`studio.sheet(${JSON.stringify(list)}, 3, 640, "out/sheet.png")`, 1));
+  },
+  /** plates: the pictures of the page that the scenes "snip" and "bin" print on paper. */
+  async plates() {
+    await set();
+    const wanted = new Map(Object.entries(PLATES).map(([name, t]) => [Math.round(t * FPS), name]));
+    await play(Math.max(...wanted.keys()), async (n) => wanted.has(n) && (await shot(`out/plates/${wanted.get(n)}.png`)), { bare: true });
+    for (const line of new Set(page.log)) console.log(line.slice(0, 300));
+    console.log(Object.keys(PLATES).join(", "));
   },
   /** tiles [3.5,3.55,...]: the logo on its own, for every frame of the page or only for those seconds, side by side. */
   async tiles(which) {
@@ -177,10 +195,17 @@ const jobs = {
     mkdirSync(APP, { recursive: true });
     copyFileSync(path.join(HERE, "src/film.tsx"), path.join(APP, "page.tsx"));
     copyFileSync(path.join(HERE, "src/cuts.js"), path.join(APP, "cuts.js"));
+    // The dancers are the muse of the library, so the code that draws it is taken from there.
+    const piece = readFileSync(MUSE, "utf8");
+    const [, vertex] = piece.match(/const VERTEX = (".*?");/) ?? [];
+    const [, fragment] = piece.match(/const FRAGMENT = `([\s\S]*?)`;/) ?? [];
+    const [, ground] = piece.match(/\[BOX, GROUND\] = \[[\d.]+, ([\d.]+)\]/) ?? [];
+    if (!vertex || !fragment || !ground) throw new Error("The code that draws the muse is not where it was in muse-trail.tsx.");
+    writeFileSync(path.join(APP, "muse.js"), `export const VERTEX = ${vertex};\nexport const FRAGMENT = ${JSON.stringify(fragment.replaceAll("\r\n", "\n").replaceAll("${GROUND}", ground))};\n`);
     console.log(`${SITE}/film`);
   },
   strike() {
-    for (const file of ["page.tsx", "cuts.js"]) rmSync(path.join(APP, file), { force: true });
+    for (const file of ["page.tsx", "cuts.js", "muse.js"]) rmSync(path.join(APP, file), { force: true });
     if (existsSync(APP) && !readdirSync(APP).length) rmSync(APP, { recursive: true });
   },
   async sheet(which = "all", tile) {
@@ -188,7 +213,7 @@ const jobs = {
     const all = which === "all";
     const times = all ? Array.from({ length: 48 }, (_, i) => 0.17 + (i * (LENGTH - 0.2)) / 47.5) : which.split(",").map(Number);
     const wanted = new Map(times.map((t) => [Math.round(t * FPS), t]));
-    await play(Math.max(...wanted.keys()), async (n) => wanted.has(n) && !worldAt(n) && (await shot(still(n))));
+    await play(Math.max(...wanted.keys()), async (n) => wanted.has(n) && !worldAt(n) && (await shot(still(n))), { only: [...wanted.keys()] });
     for (const line of new Set(page.log)) console.log(line.slice(0, 300));
     await page.close();
     await studio();
